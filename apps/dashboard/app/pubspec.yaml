@@ -1,0 +1,34 @@
+name: iam_dashboard_app
+description: Web dashboard for the remote_in_app_messaging package.
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.13.0
+  flutter: ">=3.47.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.6.0
+  iam_dashboard_shared:
+    path: ../shared
+  material_ui: ^1.11.1
+  remote_in_app_messaging:
+    path: ../../../packages/remote_in_app_messaging
+  web: ^1.1.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  pedantic_mono: ^1.34.0
+
+flutter:
+  uses-material-design: true
+  # Without its own Roboto, Flutter web loads it from fonts.gstatic.com.
+  fonts:
+    - family: Roboto
+      fonts:
+        - asset: fonts/Roboto-Regular.ttf
+        - asset: fonts/Roboto-Medium.ttf
+          weight: 500

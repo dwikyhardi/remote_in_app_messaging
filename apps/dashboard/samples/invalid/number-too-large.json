@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "messages": [
+    {
+      "id": "limit_too_large",
+      "frequency": {
+        "maxImpressions": 1e999
+      },
+      "variants": []
+    }
+  ]
+}

@@ -1,0 +1,189 @@
+{
+  "version": 1,
+  "messages": [
+    {
+      "id": "unknown_layout",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Skipped by apps"
+          }
+        }
+      ],
+      "layout": "popup"
+    },
+    {
+      "id": "layout_in_camel_case",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Skipped by apps"
+          }
+        }
+      ],
+      "layout": "bottomSheet"
+    },
+    {
+      "id": "empty_layout",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Skipped by apps"
+          }
+        }
+      ],
+      "layout": ""
+    },
+    {
+      "id": "unknown_trigger",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Skipped by apps"
+          }
+        }
+      ],
+      "trigger": {
+        "type": "on_click"
+      }
+    },
+    {
+      "id": "unknown_dismiss_behavior",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Skipped by apps"
+          }
+        }
+      ],
+      "frequency": {
+        "dismissBehavior": "never"
+      }
+    },
+    {
+      "id": "unknown_action",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "primaryCta": {
+              "label": "Open",
+              "action": "open"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "unknown_text_align",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Hi",
+            "style": {
+              "textAlign": "middle"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "font_weight_as_number",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Hi",
+            "style": {
+              "titleStyle": {
+                "fontWeight": 700
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "unknown_font_style",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Hi",
+            "style": {
+              "bodyStyle": {
+                "fontStyle": "oblique"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "unknown_image_fit",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Hi",
+            "style": {
+              "imageFit": "fitWidth"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "unknown_content_alignment",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Hi",
+            "style": {
+              "crossAxisAlignment": "left"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "unknown_close_button_place",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Hi",
+            "style": {
+              "closeButtonAlignment": {
+                "named": "top"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "unknown_icon_place",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "primaryCta": {
+              "label": "Open",
+              "style": {
+                "iconAlignment": "left"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

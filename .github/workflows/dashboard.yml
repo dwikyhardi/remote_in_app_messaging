@@ -1,0 +1,56 @@
+name: Dashboard
+
+# Separate from CI on purpose: the package's release waits for the workflow
+# named CI, and a problem in the dashboard must not block it.
+on:
+  pull_request:
+    paths:
+      - .fvmrc
+      - .github/actions/**
+      - .github/workflows/dashboard.yml
+      - apps/dashboard/**
+      - packages/remote_in_app_messaging/**
+  push:
+    branches: [main]
+    paths:
+      - .fvmrc
+      - .github/actions/**
+      - .github/workflows/dashboard.yml
+      - apps/dashboard/**
+      - packages/remote_in_app_messaging/**
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-flutter
+      - name: Shared checks
+        working-directory: apps/dashboard/shared
+        run: |
+          fvm dart pub get --enforce-lockfile
+          fvm dart format --output=none --set-exit-if-changed .
+          fvm dart analyze
+          fvm dart test
+      - name: Server
+        working-directory: apps/dashboard/server
+        run: |
+          fvm dart pub get --enforce-lockfile
+          fvm dart format --output=none --set-exit-if-changed .
+          fvm dart analyze
+          fvm dart test
+      - name: Web app
+        working-directory: apps/dashboard/app
+        run: |
+          fvm flutter pub get --enforce-lockfile
+          fvm dart format --output=none --set-exit-if-changed .
+          fvm flutter analyze --no-pub
+          fvm flutter test --no-pub
+      - name: Build everything
+        run: apps/dashboard/tool/build.sh

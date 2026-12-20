@@ -20,6 +20,8 @@
 - The repository is now a monorepo and the package lives in
   `packages/remote_in_app_messaging`. Installs from pub.dev are unaffected.
   Git dependencies must add `path: packages/remote_in_app_messaging`.
+- Docs: the quick start shows how to load messages from the dashboard, directly
+  or through Firebase Remote Config.
 
 ## 0.2.0 — 2026-11-18
 

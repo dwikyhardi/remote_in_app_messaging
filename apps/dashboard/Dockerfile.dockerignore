@@ -1,0 +1,21 @@
+# Everything stays out of the build except what it needs.
+*
+!.fvmrc
+!packages/remote_in_app_messaging
+!apps/dashboard/app
+!apps/dashboard/server
+!apps/dashboard/shared
+!apps/dashboard/tool
+
+packages/remote_in_app_messaging/doc
+packages/remote_in_app_messaging/example
+packages/remote_in_app_messaging/test
+apps/dashboard/*/test
+**/.dart_tool
+**/.flutter-plugins-dependencies
+**/.idea
+**/build
+**/data
+**/firebase-keys
+**/.env
+**/*.db*

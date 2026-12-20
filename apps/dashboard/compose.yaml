@@ -1,0 +1,42 @@
+name: iam-dashboard
+
+services:
+  dashboard:
+    image: iam-dashboard
+    build:
+      context: ../..
+      dockerfile: apps/dashboard/Dockerfile
+    # Only this computer can reach it. Put a reverse proxy with HTTPS in front
+    # before anyone else does: see docs/self-hosting.md.
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - data:/data
+      # Optional folders, explained in docs/self-hosting.md:
+      # - ./backups:/backups
+      # - ./firebase-keys:/data/firebase-keys:ro
+    env_file:
+      - path: .env
+        required: false
+    # These win over .env, because the lines above depend on them.
+    environment:
+      IAM_HOST: 0.0.0.0
+      IAM_PORT: "8080"
+      IAM_DATA_DIR: /data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+volumes:
+  data:

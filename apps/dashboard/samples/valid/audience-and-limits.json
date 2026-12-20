@@ -1,0 +1,147 @@
+{
+  "version": 1,
+  "messages": [
+    {
+      "id": "everyone_limit_3",
+      "targeting": {},
+      "frequency": {
+        "maxImpressions": 3,
+        "dismissBehavior": "do_not_show_again"
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Hello everyone"
+          }
+        }
+      ]
+    },
+    {
+      "id": "every_audience_field",
+      "targeting": {
+        "platforms": [
+          "android",
+          "ios"
+        ],
+        "envs": [
+          "production",
+          "staging"
+        ],
+        "minAppVersion": "1.13.0",
+        "maxAppVersion": "2.4",
+        "organizations": [
+          "org-north",
+          "org-south"
+        ],
+        "excludeOrganizations": [
+          "org-west"
+        ],
+        "roles": [
+          "admin",
+          "editor"
+        ],
+        "allowUserIds": [
+          "user-1",
+          "user-2",
+          "用户-3"
+        ],
+        "denyUserIds": [
+          "user-9"
+        ]
+      },
+      "frequency": {
+        "maxImpressions": 10,
+        "dismissBehavior": "allow_retry"
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Hello admins"
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty_audience_lists",
+      "targeting": {
+        "platforms": [],
+        "envs": [],
+        "minAppVersion": null,
+        "maxAppVersion": "",
+        "organizations": [],
+        "excludeOrganizations": [],
+        "roles": [],
+        "allowUserIds": [],
+        "denyUserIds": []
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Hello everyone again"
+          }
+        }
+      ]
+    },
+    {
+      "id": "never_shown_limit_0",
+      "frequency": {
+        "maxImpressions": 0
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Nobody sees this"
+          }
+        }
+      ]
+    },
+    {
+      "id": "three_variants",
+      "variants": [
+        {
+          "weight": 70,
+          "content": {
+            "title": "Variant A"
+          }
+        },
+        {
+          "weight": 30.0,
+          "content": {
+            "title": "Variant B"
+          }
+        },
+        {
+          "weight": 0,
+          "content": {
+            "title": "Never picked"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no_variant_can_be_picked",
+      "variants": [
+        {
+          "weight": 0,
+          "content": {
+            "title": "A"
+          }
+        },
+        {
+          "weight": -5,
+          "content": {
+            "title": "B"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no_variants",
+      "variants": []
+    }
+  ]
+}

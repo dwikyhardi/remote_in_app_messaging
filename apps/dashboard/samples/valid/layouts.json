@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "messages": [
+    {
+      "id": "layout_modal",
+      "layout": "modal",
+      "variants": [
+        {
+          "content": {
+            "title": "Summer sale",
+            "body": "Everything is cheaper until Sunday.",
+            "imageUrl": "https://example.com/images/sale.png",
+            "primaryCta": {
+              "label": "See offers",
+              "action": "deep_link",
+              "url": "/sale"
+            },
+            "secondaryCta": {
+              "label": "Later",
+              "action": "close"
+            }
+          }
+        }
+      ],
+      "frequency": {
+        "maxImpressions": 3
+      }
+    },
+    {
+      "id": "layout_bottom_sheet",
+      "layout": "bottom_sheet",
+      "showCloseButton": false,
+      "variants": [
+        {
+          "content": {
+            "title": "Try the new search",
+            "body": "Swipe down to close this."
+          }
+        }
+      ]
+    },
+    {
+      "id": "layout_fullscreen",
+      "layout": "fullscreen",
+      "showCloseButton": true,
+      "variants": [
+        {
+          "content": {
+            "title": "We have moved",
+            "body": "Your lists are now under Profile.",
+            "primaryCta": {
+              "label": "Read more",
+              "action": "external_url",
+              "url": "https://example.com/news?from=app&lang=en#moved"
+            },
+            "secondaryCta": {
+              "label": "Later",
+              "action": "close"
+            }
+          }
+        }
+      ],
+      "frequency": {
+        "maxImpressions": 1
+      }
+    },
+    {
+      "id": "layout_image_only",
+      "layout": "image_only_modal",
+      "variants": [
+        {
+          "content": {
+            "title": "Sale poster, for analytics only",
+            "imageUrl": "assets/sale.webp",
+            "primaryCta": {
+              "label": "Poster",
+              "action": "deep_link",
+              "url": "/sale"
+            },
+            "style": {
+              "imageFit": "contain",
+              "imageHeight": 320,
+              "imageWidth": 240.5
+            }
+          }
+        }
+      ],
+      "frequency": {
+        "maxImpressions": 2
+      }
+    },
+    {
+      "id": "only_an_id"
+    }
+  ]
+}
