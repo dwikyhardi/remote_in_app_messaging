@@ -1,6 +1,8 @@
 # Automated releases
 
-The release flow for this Flutter package:
+The release flow for this Flutter package. It lives in
+`packages/remote_in_app_messaging`; `.fvmrc` and the workflows stay at the
+repository root:
 
 1. `CI` runs on pull requests and pushes to `main`, using FVM and `.fvmrc`.
    It analyzes the package and example, runs tests, and validates a publish dry run.
@@ -29,7 +31,7 @@ the shared setup action installs FVM with its official installer.
 
 ## Releasing a version
 
-Update `pubspec.yaml` and `CHANGELOG.md`, then merge the change into `main`.
+Update the package's `pubspec.yaml` and `CHANGELOG.md`, then merge the change into `main`.
 Successful CI starts the tag/publish flow. Versions already on pub.dev are
 skipped. Version bumps remain an explicit maintainer decision.
 

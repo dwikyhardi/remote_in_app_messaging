@@ -1,5 +1,9 @@
 ## Unreleased
 
+- The repository is now a monorepo and the package lives in
+  `packages/remote_in_app_messaging`. Installs from pub.dev are unaffected.
+  Git dependencies must add `path: packages/remote_in_app_messaging`.
+
 ## 0.2.0 — 2026-11-18
 
 - Add GitHub Actions CI and automatic tag/pub.dev release workflows, with
