@@ -7,15 +7,22 @@ through Firebase Remote Config.
 
 ## Quick start
 
-With Docker, in this folder:
+With Docker running, in this folder:
 
 ```sh
-docker compose up -d --build
-docker compose logs dashboard
+docker compose up --build
 ```
 
-Open <http://localhost:8080> and enter the setup code from the log. Only this
-computer can open it until you set up HTTPS.
+The first start takes a few minutes, because it downloads Flutter. When the
+terminal shows a setup code, open <http://localhost:8080> and enter it. Ctrl+C
+stops the dashboard, and the same command starts it again with your messages.
+Only this computer can open it until you set up HTTPS.
+
+Is port 8080 in use? Choose another one, and open that address instead:
+
+```sh
+IAM_PORT=8090 docker compose up --build
+```
 
 ## Documentation
 

@@ -9,7 +9,7 @@ services:
     # Only this computer can reach it. Put a reverse proxy with HTTPS in front
     # before anyone else does: see docs/self-hosting.md.
     ports:
-      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:${IAM_PORT:-8080}:8080"
     volumes:
       - data:/data
       # Optional folders, explained in docs/self-hosting.md:
@@ -18,7 +18,8 @@ services:
     env_file:
       - path: .env
         required: false
-    # These win over .env, because the lines above depend on them.
+    # These win over .env, because the lines above depend on them. IAM_PORT in
+    # .env changes the port on this computer, not the one inside the container.
     environment:
       IAM_HOST: 0.0.0.0
       IAM_PORT: "8080"

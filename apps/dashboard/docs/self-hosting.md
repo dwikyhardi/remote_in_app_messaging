@@ -116,7 +116,6 @@ dist/
 To try it out, with the data in `./data`:
 
 ```sh
-mkdir -m 700 data
 dist/bin/iam_dashboard
 ```
 
@@ -221,7 +220,7 @@ With Docker, put settings in `.env` next to `compose.yaml`, then run
 | Name | Default | Meaning |
 |---|---|---|
 | `IAM_HOST` | `127.0.0.1` | Address to listen on. Docker: set by `compose.yaml` |
-| `IAM_PORT` | `8080` | Port to listen on. Docker: change the first `8080` under `ports` in `compose.yaml` instead |
+| `IAM_PORT` | `8080` | Port to listen on |
 | `IAM_DATA_DIR` | `./data` | Folder for the database and keys. Docker: `/data` |
 | `IAM_WEB_DIR` | `../web` next to the program | Folder of the built web app |
 | `IAM_PUBLIC_URL` | empty | Address people open, such as `https://iam.example.com`, without a path |
@@ -483,7 +482,7 @@ Look at the log first: `docker compose logs dashboard` or
 | Login works, but you are logged out at once | `IAM_PUBLIC_URL` starts with `https://`, but you opened an `http://` address |
 | "Too many wrong attempts" without your doing | Set `IAM_TRUST_PROXY=true` when a proxy is in front. Waiting 15 minutes or a restart clears the count |
 | "The built web app was not found" | `IAM_WEB_DIR` is wrong, or `web/` is not next to `bin/` |
-| "Cannot listen on ... port 8080" | Another program uses the port. Change `IAM_PORT`, or with Docker the first `8080` under `ports` |
+| "Cannot listen on ... port 8080", or with Docker "port is already allocated" or "address already in use" | Another program uses the port. Choose another one with `IAM_PORT` |
 | `sqlite3` or a library cannot be loaded | Keep `lib/` next to `bin/`, and build on the same system and CPU as the server |
 | "Cannot write to the data folder", or "SQLite error 14: unable to open database" during a backup | The dashboard may not write to the data folder or the backup folder. With Docker, both must belong to user 65532: `sudo chown -R 65532 <folder>` |
 | "Another dashboard is already running with the data folder" | Only one server may use a data folder. Stop the other one first. The `backup` and `reset-password` commands work while the server runs |
