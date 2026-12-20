@@ -1,5 +1,22 @@
 ## Unreleased
 
+- Fix: an SVG that cannot be loaded shows the error tile instead of spinning
+  forever. The `errorBuilder` of `buildIamImage` now works for SVG too.
+- Fix: `crossAxisAlignment: baseline` no longer crashes the message. It is drawn
+  like `start`.
+- Fix: `style.backgroundColor` follows the rounded corners of the modal, and also
+  colors the drag handle area of the bottom sheet and the safe areas of the
+  full screen.
+- Fix: `style.showCloseButton: false` hides the close button for that variant. It
+  had no effect before. The message's own `showCloseButton: false` still hides it
+  for every variant.
+- Fix: `minimumSize` in the style of a button works when `style.ctaMinimumSize`
+  is not set. It had no effect before.
+- Fix: an `image_only_modal` variant without an image is skipped. It used to
+  count as shown and dismissed, and kept the next message from showing.
+- Fix: in web apps compiled to JavaScript, people get the same variant as on a
+  phone. Phones and WebAssembly builds keep the variants they had.
+- Docs: the styling, schema and targeting pages now describe what the code does.
 - The repository is now a monorepo and the package lives in
   `packages/remote_in_app_messaging`. Installs from pub.dev are unaffected.
   Git dependencies must add `path: packages/remote_in_app_messaging`.

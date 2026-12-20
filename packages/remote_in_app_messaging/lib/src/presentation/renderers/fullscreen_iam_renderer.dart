@@ -18,12 +18,17 @@ class FullscreenIamRenderer implements IamRenderer {
       MaterialPageRoute<IamRenderResult>(
         fullscreenDialog: true,
         builder: (BuildContext ctx) => Scaffold(
+          backgroundColor: surfaceBackground(
+            content,
+            Theme.of(ctx).scaffoldBackgroundColor,
+          ),
           body: SafeArea(
             child: buildDispatchedIamBody(
               ctx,
               content,
               showCloseButton: showCloseButton,
               fullscreen: true,
+              surfacePaintsBackground: true,
             ),
           ),
         ),

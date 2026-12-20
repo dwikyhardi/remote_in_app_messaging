@@ -90,6 +90,31 @@ void main() {
     });
   });
 
+  // JavaScript rounds whole numbers above 2^53, so this only proves the web
+  // with: fvm flutter test --platform chrome test/variant_picker_test.dart
+  test('the variant follows the exact FNV-1a hash on every platform', () {
+    BigInt fnv1a(String input) {
+      var hash = BigInt.from(0x811C9DC5);
+      for (final unit in input.codeUnits) {
+        hash = (hash ^ BigInt.from(unit)) * BigInt.from(0x01000193);
+        hash = hash.toUnsigned(32);
+      }
+      return hash;
+    }
+
+    expect(fnv1a('foobar'), BigInt.from(0xBF9CF968));
+    final message = _msg(List<IamVariant>.filled(997, const IamVariant()));
+    for (var i = 0; i < 200; i++) {
+      final pick = const IamVariantPicker().pick(
+        message: message,
+        userId: 'user-$i-é-界',
+        state: const IamMessageState(),
+      )!;
+      final hash = fnv1a('user-$i-é-界|m');
+      expect(pick.index, (hash % BigInt.from(997)).toInt());
+    }
+  });
+
   group('IamVariantWeightExt.normalizedWeight', () {
     test('clamps negative + zero', () {
       expect(const IamVariant(weight: -1).normalizedWeight, 0);

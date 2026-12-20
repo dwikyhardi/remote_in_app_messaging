@@ -44,9 +44,8 @@ class IamImage extends StatelessWidget {
 /// Hosts can call this directly when they want the same source/format
 /// detection without instantiating an [IamImage].
 ///
-/// [errorBuilder] is forwarded to the underlying raster `Image.network` /
-/// `Image.asset` (it has no effect on the SVG branch). When omitted, a
-/// defensive built-in error tile is used.
+/// [errorBuilder] replaces the built-in error tile that is shown when the image
+/// cannot be loaded, for raster images and SVG alike.
 Widget buildIamImage({
   required String path,
   BoxFit fit = BoxFit.contain,
@@ -56,6 +55,8 @@ Widget buildIamImage({
 }) {
   final isNetwork = path.startsWith('http://') || path.startsWith('https://');
   final isSvg = path.toLowerCase().endsWith('.svg');
+  final effErrorBuilder =
+      errorBuilder ?? (_, _, _) => _errorTile(height: height, width: width);
 
   if (isSvg) {
     return isNetwork
@@ -64,6 +65,7 @@ Widget buildIamImage({
             fit: fit,
             height: height,
             width: width,
+            errorBuilder: effErrorBuilder,
             placeholderBuilder: (_) =>
                 _placeholder(height: height, width: width),
           )
@@ -72,13 +74,11 @@ Widget buildIamImage({
             fit: fit,
             height: height,
             width: width,
+            errorBuilder: effErrorBuilder,
             placeholderBuilder: (_) =>
                 _placeholder(height: height, width: width),
           );
   }
-
-  final effErrorBuilder =
-      errorBuilder ?? (_, _, _) => _errorTile(height: height, width: width);
 
   return isNetwork
       ? Image.network(

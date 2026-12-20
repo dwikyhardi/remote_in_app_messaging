@@ -192,6 +192,9 @@ class IamBody extends StatelessWidget {
   final ButtonStyle? secondaryCtaStyle;
 
   /// Optional minimum size forwarded to both CTA buttons.
+  ///
+  /// Falls back to [IamContent.style]`.ctaMinimumSize`, then to the
+  /// `minimumSize` of each button's own style, then to a height of 44.
   final Size? ctaMinimumSize;
 
   /// Optional corner radius forwarded to both CTA buttons.
@@ -302,6 +305,8 @@ class IamBody extends StatelessWidget {
     final Widget column = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: effCrossAxis,
+      // Required by `baseline`, which a column draws like `start`.
+      textBaseline: TextBaseline.alphabetic,
       children: children,
     );
 
@@ -447,11 +452,8 @@ class IamBody extends StatelessWidget {
     required IamCtaButtonStyle? fallbackStyle,
   }) {
     final js = content.style;
-    final effMin = resolveStyle<Size>(
-      ctaMinimumSize,
-      js?.ctaMinimumSize?.toSize(),
-      const Size.fromHeight(44),
-    );
+    // Null lets the button use its own `minimumSize`, then the default.
+    final effMin = ctaMinimumSize ?? js?.ctaMinimumSize?.toSize();
     final effRadius = ctaBorderRadius ?? js?.ctaBorderRadius?.toBorderRadius();
 
     final resolvedCta = cta.withFallbackStyle(fallbackStyle);

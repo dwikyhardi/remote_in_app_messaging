@@ -34,6 +34,11 @@ class IamRenderResult {
 /// perform analytics, persistence, or CTA dispatch. The coordinator awaits the
 /// future and acts on the returned [IamRenderResult].
 abstract class IamRenderer {
+  /// Shows [content] and completes once it is closed.
+  ///
+  /// [showCloseButton] is the setting of the whole message. `false` hides the
+  /// close button; `true` still lets `content.style.showCloseButton` hide it
+  /// for one variant.
   Future<IamRenderResult> show({
     required BuildContext context,
     required IamContent content,

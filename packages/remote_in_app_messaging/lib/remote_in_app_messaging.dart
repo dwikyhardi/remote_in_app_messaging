@@ -52,7 +52,8 @@ export 'src/infrastructure/util/semver.dart';
 // Presentation — renderers + widgets (Step 4)
 export 'src/presentation/renderers/bottom_sheet_iam_renderer.dart';
 export 'src/presentation/renderers/fullscreen_iam_renderer.dart';
-export 'src/presentation/renderers/iam_body_dispatcher.dart';
+export 'src/presentation/renderers/iam_body_dispatcher.dart'
+    hide surfaceBackground;
 export 'src/presentation/renderers/iam_renderer.dart';
 export 'src/presentation/renderers/image_only_modal_iam_renderer.dart';
 export 'src/presentation/renderers/modal_iam_renderer.dart';

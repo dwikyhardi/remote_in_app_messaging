@@ -46,8 +46,7 @@ unknown fields are ignored and malformed entries are skipped via
       "startAt": "2025-01-01T00:00:00Z",
       "endAt":   "2025-12-31T23:59:59Z",
       "trigger": {
-        "type": "on_launch",
-        "routePath": "/home",
+        "type": "on_event",
         "eventName": "card_activated",
         "eventParamsMatch": { "status": "success" },
         "delayMs": 0
@@ -86,6 +85,14 @@ unknown fields are ignored and malformed entries are skipped via
 }
 ```
 
+- `routePath` is only used by `on_route`, and `eventName` and `eventParamsMatch`
+  only by `on_event`.
+- `content.backgroundColor` colors the primary button and `content.textColor` the
+  text of the buttons. For the message itself use `style.backgroundColor`,
+  `style.titleStyle` and `style.bodyStyle`: see [Styling via JSON](styling.md).
+- `weight`, `delayMs` and `maxImpressions` are whole numbers. A fraction is cut,
+  not rounded: a `weight` of `0.5` counts as `0` and is never picked.
+
 ## Enums
 
 | Field                        | Values                                                       |
@@ -98,12 +105,12 @@ unknown fields are ignored and malformed entries are skipped via
 ## Notable optional fields
 
 - **`showCloseButton`** (`bool`, default `true`) — hides the top-right ×
-  icon on every variant of the message when set to `false`. Controlled
-  **per message** (not per variant), so all A/B variants behave the same.
+  icon on every variant of the message when set to `false`. To hide it for one
+  variant only, set `content.style.showCloseButton` to `false`.
   - Safe on `bottom_sheet` (drag handle / barrier tap still dismiss) and on
     `modal` with the default `barrierDismissible: true`.
-  - Avoid on `fullscreen` unless you also provide a CTA with
-    `action: "close"` — otherwise the user has no way out of the takeover.
+  - Avoid on `fullscreen` unless you also provide a CTA: a tap on any enabled
+    CTA closes the message. Otherwise the user has no way out of the takeover.
 
 ## `image_only_modal` layout
 
@@ -126,9 +133,8 @@ title, body, or CTA column — the image *is* the message.
 - Tapping the image fires `primaryCta` when present; otherwise the image
   is decorative and only the close button, the barrier, or the system
   back gesture dismisses.
-- A null / empty `imageUrl` resolves synchronously to dismissed without
-  ever opening a dialog, so a misconfigured campaign cannot wedge the
-  queue.
+- A variant with a null / empty `imageUrl` is skipped: it does not count as
+  shown or dismissed, and the next eligible message gets its turn.
 
 ```json
 {

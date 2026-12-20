@@ -16,7 +16,8 @@ import 'iam_renderer.dart';
 ///
 /// Empty / null `content.imageUrl` resolves synchronously to
 /// [IamRenderResult.dismissed] without opening a dialog, so the campaign
-/// cannot wedge the coordinator's `_showing` lock.
+/// cannot wedge the coordinator's `_showing` lock. `InAppMessagingEngine` skips
+/// such a message before it gets here.
 class ImageOnlyModalIamRenderer implements IamRenderer {
   const ImageOnlyModalIamRenderer({this.barrierDismissible = true});
 
@@ -71,7 +72,7 @@ class ImageOnlyModalIamRenderer implements IamRenderer {
                     ),
                   ),
                 ),
-                if (showCloseButton)
+                if (showCloseButton && (style?.showCloseButton ?? true))
                   Positioned(
                     top: 8,
                     right: 8,

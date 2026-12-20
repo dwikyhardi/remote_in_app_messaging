@@ -20,6 +20,8 @@ class ModalIamRenderer implements IamRenderer {
       barrierDismissible: barrierDismissible,
       builder: (BuildContext ctx) => Dialog(
         insetPadding: const EdgeInsets.all(24),
+        // Keeps a background color or image inside the rounded corners.
+        clipBehavior: Clip.antiAlias,
         child: buildDispatchedIamBody(
           ctx,
           content,

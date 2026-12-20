@@ -356,5 +356,34 @@ void main() {
       expect(r1!.variantIndex, equals(r2!.variantIndex));
       expect(store.read('m1')?.stickyVariantIndex, equals(r1.variantIndex));
     });
+
+    test('image-only without image → the next message gets its turn', () async {
+      final store = InMemoryIamStateStore();
+      final engine = InAppMessagingEngine(stateStore: store);
+      Future<EligibleMessage?> evaluate(String? imageUrl) => engine.evaluate(
+        messages: <InAppMessage>[
+          _baseMessage(
+            id: 'picture',
+            layout: IamLayout.imageOnlyModal,
+            variants: <IamVariant>[
+              IamVariant(content: IamContent(imageUrl: imageUrl)),
+            ],
+          ),
+          _baseMessage(id: 'next'),
+        ],
+        triggerCtx: const IamTriggerContext.launch(),
+        user: _androidProdUser,
+        globallyEnabled: true,
+      );
+
+      for (final missing in <String?>[null, '']) {
+        expect((await evaluate(missing))?.message.id, 'next');
+        expect(store.read('picture'), isNull);
+      }
+      expect(
+        (await evaluate('https://example.com/a.png'))?.message.id,
+        'picture',
+      );
+    });
   });
 }

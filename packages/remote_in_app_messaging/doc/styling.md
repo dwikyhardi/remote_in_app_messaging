@@ -146,18 +146,19 @@ value (if provided) and then to the built-in default.
 | `titleBottomSpacing`      | `double`                | `8`                                       |
 | `bodyBottomSpacing`       | `double`                | `16`                                      |
 | `primaryCtaBottomSpacing` | `double`                | `8`                                       |
-| `crossAxisAlignment`      | `IamCrossAxisAlignment` | `stretch`                                 |
+| `crossAxisAlignment`      | `IamCrossAxisAlignment` | `stretch` (`modal` always uses `center`)  |
 | `textAlign`               | `IamTextAlign`          | `center`                                  |
 | `scrollable`              | `bool`                  | `true` on `fullscreen`, else `false`      |
-| `backgroundColor`         | `#rrggbb` / `#aarrggbb` | `null` (transparent)                      |
+| `backgroundColor`         | `#rrggbb` / `#aarrggbb` | theme color of the dialog, sheet or screen |
 | `titleStyle`              | `IamTextStyle`          | `Theme.textTheme.titleLarge`              |
 | `bodyStyle`               | `IamTextStyle`          | `Theme.textTheme.bodyMedium`              |
 | `imageFit`                | `IamBoxFit`             | `cover` (`contain` on `image_only_modal`) |
 | `imageHeight`             | `double`                | intrinsic                                 |
-| `imageWidth`              | `double`                | intrinsic                                 |
-| `imageBorderRadius`       | `IamBorderRadius`       | `null` (square)                           |
+| `imageWidth`              | `double`                | intrinsic (`image_only_modal` only)       |
+| `imageBorderRadius`       | `IamBorderRadius`       | `null` (square); always 16 on `image_only_modal` |
 | `showCloseButton`         | `bool`                  | `true`                                    |
-| `closeIconColor`          | `#rrggbb` / `#aarrggbb` | theme default                             |
+| `closeIconColor`          | `#rrggbb` / `#aarrggbb` | theme default, or white with an image     |
+| `closeButtonBackgroundColor` | `#rrggbb` / `#aarrggbb` | none, or translucent black with an image |
 | `closeButtonAlignment`    | `IamAlignment`          | `top_right`                               |
 | `closeButtonTooltip`      | `string`                | App locale's close tooltip (`"Close"` in English) |
 | `primaryCtaStyle`         | `IamCtaButtonStyle`     | —                                         |
@@ -169,20 +170,34 @@ value (if provided) and then to the built-in default.
 > fallback for every CTA button of the variant. They are only used when the
 > corresponding `primaryCta.style` / `secondaryCta.style` is not set.
 
+- **`titleStyle` and `bodyStyle` replace the theme's style whole.** Set
+  `fontSize` too, or a title with only a `color` becomes as small as body text.
+- **`showCloseButton`** can only hide the × for one variant. When the message's
+  own [`showCloseButton`](json-schema.md#notable-optional-fields) is `false`, the
+  × stays hidden for every variant.
+- **`closeButtonAlignment`** always ends up in a corner. Only `top_left`,
+  `top_right`, `bottom_left` and `bottom_right` are exact: `center_left` gives top
+  left, `top_center`, `center` and `center_right` give top right, and
+  `bottom_center` gives bottom right. Of `x` and `y` only the sign counts: an `x`
+  below 0 is left, a `y` above 0 is bottom.
+- **`crossAxisAlignment: baseline`** is drawn like `start`.
+- `image_only_modal` uses only `imageFit`, `imageHeight`, `imageWidth` and
+  `showCloseButton`.
+
 ## `IamCtaButtonStyle` fields
 
 | JSON field        | Type                    | Notes                                 |
 |-------------------|-------------------------|---------------------------------------|
-| `backgroundColor` | `#rrggbb` / `#aarrggbb` | Overrides `content.backgroundColor`.  |
+| `backgroundColor` | `#rrggbb` / `#aarrggbb` | Overrides `content.backgroundColor`. Primary (elevated) variant only. |
 | `foregroundColor` | `#rrggbb` / `#aarrggbb` | Overrides `content.textColor`.        |
 | `overlayColor`    | `#rrggbb` / `#aarrggbb` | Ripple / hover color.                 |
 | `textStyle`       | `IamTextStyle`          | Merged with the button's text style.  |
 | `padding`         | `IamEdgeInsets`         | Internal padding.                     |
-| `minimumSize`     | `IamSize`               | Default: `Size.fromHeight(44)`.       |
-| `borderRadius`    | `IamBorderRadius`       | Applies a `RoundedRectangleBorder`.   |
+| `minimumSize`     | `IamSize`               | Default: `Size.fromHeight(44)`. `style.ctaMinimumSize` wins over it. |
+| `borderRadius`    | `IamBorderRadius`       | Applies a `RoundedRectangleBorder`. `style.ctaBorderRadius` wins over it. |
 | `border`          | `IamBorderSide`         | Applied together with `borderRadius`. |
 | `elevation`       | `double`                | Primary (elevated) variant only.      |
-| `iconAlignment`   | `start` \| `end`        | Position of an optional icon.         |
+| `iconAlignment`   | `start` \| `end`        | Position of `IamCtaButton.icon`, which only host code can set. |
 | `enabled`         | `bool`                  | `false` disables the button entirely. |
 
 ## JSON style primitives

@@ -194,6 +194,14 @@ class InAppMessagingEngine {
     );
     if (pick == null) return null;
 
+    // Nothing would appear, so the next message gets its turn. The pick is not
+    // saved: whoever corrects the message starts afresh.
+    if (m.layout == IamLayout.imageOnlyModal &&
+        (m.variants[pick.index].content.imageUrl ?? '').isEmpty) {
+      _log('IAM skipped ${m.id}: image_only_modal without an imageUrl');
+      return null;
+    }
+
     // Persist a fresh roll so subsequent ticks stay sticky. A sticky pick
     // already lives in the store, so it is safe to skip the write.
     if (!pick.sticky) {

@@ -17,16 +17,25 @@ class BottomSheetIamRenderer implements IamRenderer {
     bool isDismissible = true,
     bool showDragHandle = true,
   }) async {
+    final theme = Theme.of(context);
+    final sheetTheme = theme.bottomSheetTheme;
     final result = await showModalBottomSheet<IamRenderResult>(
       context: context,
       isScrollControlled: isScrollControlled,
       isDismissible: isDismissible,
       showDragHandle: showDragHandle,
+      backgroundColor: surfaceBackground(
+        content,
+        sheetTheme.modalBackgroundColor ??
+            sheetTheme.backgroundColor ??
+            theme.colorScheme.surfaceContainerLow,
+      ),
       builder: (BuildContext ctx) => SafeArea(
         child: buildDispatchedIamBody(
           ctx,
           content,
           showCloseButton: showCloseButton,
+          surfacePaintsBackground: true,
         ),
       ),
     );
