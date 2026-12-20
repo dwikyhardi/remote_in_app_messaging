@@ -291,6 +291,79 @@ void main() {
           'allowed_and_blocked targeting.excludeOrganizations[0]',
         ],
       ),
+      'rules without an oldest version': (
+        {
+          'targeting.rules': [
+            {
+              'attribute': 'plan',
+              'values': ['gold'],
+            },
+          ],
+        },
+        ['rules_need_version targeting.rules'],
+      ),
+      'rules that work': (
+        {
+          'targeting.minAppVersion': '2.0.0',
+          'targeting.rules': [
+            {
+              'attribute': 'plan',
+              'op': 'none_of',
+              'values': ['gold', 'silver'],
+            },
+            {
+              'attribute': 'points',
+              'op': 'at_least',
+              'values': ['-2.5'],
+            },
+            {'attribute': 'birthday', 'op': 'is_set'},
+          ],
+        },
+        [],
+      ),
+      'rules that are not finished': (
+        {
+          'targeting.minAppVersion': '2.0.0',
+          'targeting.rules': [
+            <String, Object?>{},
+            {'attribute': 'plan', 'op': 'none_of', 'values': <Object?>[]},
+            {'attribute': 'points', 'op': 'at_most'},
+            {
+              'attribute': 'points',
+              'op': 'at_least',
+              'values': ['many'],
+            },
+          ],
+        },
+        [
+          'attribute_missing targeting.rules[0].attribute',
+          'values_missing targeting.rules[0].values',
+          'values_missing targeting.rules[1].values',
+          'number_needed targeting.rules[2].values',
+          'number_needed targeting.rules[3].values',
+        ],
+      ),
+      'values a rule ignores': (
+        {
+          'targeting.minAppVersion': '2.0.0',
+          'targeting.rules': [
+            {
+              'attribute': 'plan',
+              'op': 'is_not_set',
+              'values': ['gold'],
+            },
+            {
+              'attribute': 'points',
+              'op': 'at_most',
+              'values': ['5', '9'],
+            },
+          ],
+        },
+        [
+          'no_effect targeting.rules[0].values',
+          'no_effect targeting.rules[1].values',
+        ],
+      ),
 
       // Variants.
       'no variants': ({'variants': null}, ['variants_missing variants']),

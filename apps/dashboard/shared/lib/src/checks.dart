@@ -441,6 +441,67 @@ void _checkWho(_Findings found, Map<String, dynamic> targeting) {
       );
     }
   }
+
+  final rules = [...?targeting['rules'] as List?].cast<Map<String, dynamic>>();
+  if (rules.isNotEmpty && min.isEmpty) {
+    found.warn(
+      'rules_need_version',
+      'targeting.rules',
+      'Apps with version 0.2.0 or older of the package ignore these rules, so '
+          'everyone who fits the rest sees the message there. Set the oldest '
+          'app version to the first one that has a newer package.',
+    );
+  }
+  for (final (i, rule) in rules.indexed) {
+    _checkRule(found, rule, 'targeting.rules[$i]');
+  }
+}
+
+void _checkRule(_Findings found, Map<String, dynamic> rule, String path) {
+  if (_blank(rule['attribute'])) {
+    found.warn(
+      'attribute_missing',
+      '$path.attribute',
+      'This rule does not say what to compare. Write the name your app '
+          'reports, such as plan.',
+    );
+  }
+  final values = _texts(rule['values']);
+  switch (rule['op'] ?? 'any_of') {
+    case 'is_set' || 'is_not_set':
+      if (values.isEmpty) return;
+      found.noEffect(
+        '$path.values',
+        'The values are ignored, because this rule only asks whether there is '
+            'one. Remove them or choose another comparison.',
+      );
+    case 'at_least' || 'at_most':
+      if (values.isEmpty || num.tryParse(values.first) == null) {
+        found.warn(
+          'number_needed',
+          '$path.values',
+          'This rule needs a number, such as 100. Without one the message '
+              'never shows.',
+        );
+      } else if (values.length > 1) {
+        found.noEffect(
+          '$path.values',
+          'Apps compare only with the first number, ${values.first}. Remove '
+              'the others.',
+        );
+      }
+    case final op:
+      if (values.isNotEmpty) return;
+      found.warn(
+        'values_missing',
+        '$path.values',
+        op == 'any_of'
+            ? 'Nobody fits a rule without values, so this message never shows. '
+                  'Add at least one value.'
+            : 'This rule names no values, so it hides the message from nobody. '
+                  'Add at least one value, or remove the rule.',
+      );
+  }
 }
 
 void _checkVariants(_Findings found, Map<String, dynamic> message) {

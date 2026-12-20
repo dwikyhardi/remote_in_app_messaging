@@ -250,6 +250,20 @@ const messageFields = ObjectType({
     'roles': TextListType(),
     'allowUserIds': TextListType(),
     'denyUserIds': TextListType(),
+    'rules': ObjectListType(
+      ObjectType({
+        'attribute': _text,
+        'op': ChoiceType([
+          'any_of',
+          'none_of',
+          'at_least',
+          'at_most',
+          'is_set',
+          'is_not_set',
+        ]),
+        'values': TextListType(),
+      }),
+    ),
   }),
   'frequency': ObjectType({
     'maxImpressions': WholeNumberType(),

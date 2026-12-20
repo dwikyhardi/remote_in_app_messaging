@@ -7,7 +7,7 @@ through Firebase Remote Config.
 
 ## Quick start
 
-With Docker running, in this folder:
+With Docker running, in this folder or at the top of the repository:
 
 ```sh
 docker compose up --build

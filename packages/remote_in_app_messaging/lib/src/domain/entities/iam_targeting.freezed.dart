@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$IamTargeting {
 
- List<String> get platforms; List<String> get envs; String? get minAppVersion; String? get maxAppVersion; List<String> get organizations; List<String> get excludeOrganizations; List<String> get roles; List<String> get allowUserIds; List<String> get denyUserIds;
+ List<String> get platforms; List<String> get envs; String? get minAppVersion; String? get maxAppVersion; List<String> get organizations; List<String> get excludeOrganizations; List<String> get roles; List<String> get allowUserIds; List<String> get denyUserIds; List<IamTargetingRule> get rules;
 /// Create a copy of IamTargeting
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +28,16 @@ $IamTargetingCopyWith<IamTargeting> get copyWith => _$IamTargetingCopyWithImpl<I
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is IamTargeting&&const DeepCollectionEquality().equals(other.platforms, platforms)&&const DeepCollectionEquality().equals(other.envs, envs)&&(identical(other.minAppVersion, minAppVersion) || other.minAppVersion == minAppVersion)&&(identical(other.maxAppVersion, maxAppVersion) || other.maxAppVersion == maxAppVersion)&&const DeepCollectionEquality().equals(other.organizations, organizations)&&const DeepCollectionEquality().equals(other.excludeOrganizations, excludeOrganizations)&&const DeepCollectionEquality().equals(other.roles, roles)&&const DeepCollectionEquality().equals(other.allowUserIds, allowUserIds)&&const DeepCollectionEquality().equals(other.denyUserIds, denyUserIds));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is IamTargeting&&const DeepCollectionEquality().equals(other.platforms, platforms)&&const DeepCollectionEquality().equals(other.envs, envs)&&(identical(other.minAppVersion, minAppVersion) || other.minAppVersion == minAppVersion)&&(identical(other.maxAppVersion, maxAppVersion) || other.maxAppVersion == maxAppVersion)&&const DeepCollectionEquality().equals(other.organizations, organizations)&&const DeepCollectionEquality().equals(other.excludeOrganizations, excludeOrganizations)&&const DeepCollectionEquality().equals(other.roles, roles)&&const DeepCollectionEquality().equals(other.allowUserIds, allowUserIds)&&const DeepCollectionEquality().equals(other.denyUserIds, denyUserIds)&&const DeepCollectionEquality().equals(other.rules, rules));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(platforms),const DeepCollectionEquality().hash(envs),minAppVersion,maxAppVersion,const DeepCollectionEquality().hash(organizations),const DeepCollectionEquality().hash(excludeOrganizations),const DeepCollectionEquality().hash(roles),const DeepCollectionEquality().hash(allowUserIds),const DeepCollectionEquality().hash(denyUserIds));
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(platforms),const DeepCollectionEquality().hash(envs),minAppVersion,maxAppVersion,const DeepCollectionEquality().hash(organizations),const DeepCollectionEquality().hash(excludeOrganizations),const DeepCollectionEquality().hash(roles),const DeepCollectionEquality().hash(allowUserIds),const DeepCollectionEquality().hash(denyUserIds),const DeepCollectionEquality().hash(rules));
 
 @override
 String toString() {
-  return 'IamTargeting(platforms: $platforms, envs: $envs, minAppVersion: $minAppVersion, maxAppVersion: $maxAppVersion, organizations: $organizations, excludeOrganizations: $excludeOrganizations, roles: $roles, allowUserIds: $allowUserIds, denyUserIds: $denyUserIds)';
+  return 'IamTargeting(platforms: $platforms, envs: $envs, minAppVersion: $minAppVersion, maxAppVersion: $maxAppVersion, organizations: $organizations, excludeOrganizations: $excludeOrganizations, roles: $roles, allowUserIds: $allowUserIds, denyUserIds: $denyUserIds, rules: $rules)';
 }
 
 
@@ -48,7 +48,7 @@ abstract mixin class $IamTargetingCopyWith<$Res>  {
   factory $IamTargetingCopyWith(IamTargeting value, $Res Function(IamTargeting) _then) = _$IamTargetingCopyWithImpl;
 @useResult
 $Res call({
- List<String> platforms, List<String> envs, String? minAppVersion, String? maxAppVersion, List<String> organizations, List<String> excludeOrganizations, List<String> roles, List<String> allowUserIds, List<String> denyUserIds
+ List<String> platforms, List<String> envs, String? minAppVersion, String? maxAppVersion, List<String> organizations, List<String> excludeOrganizations, List<String> roles, List<String> allowUserIds, List<String> denyUserIds, List<IamTargetingRule> rules
 });
 
 
@@ -65,7 +65,7 @@ class _$IamTargetingCopyWithImpl<$Res>
 
 /// Create a copy of IamTargeting
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? platforms = null,Object? envs = null,Object? minAppVersion = freezed,Object? maxAppVersion = freezed,Object? organizations = null,Object? excludeOrganizations = null,Object? roles = null,Object? allowUserIds = null,Object? denyUserIds = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? platforms = null,Object? envs = null,Object? minAppVersion = freezed,Object? maxAppVersion = freezed,Object? organizations = null,Object? excludeOrganizations = null,Object? roles = null,Object? allowUserIds = null,Object? denyUserIds = null,Object? rules = null,}) {
   return _then(_self.copyWith(
 platforms: null == platforms ? _self.platforms : platforms // ignore: cast_nullable_to_non_nullable
 as List<String>,envs: null == envs ? _self.envs : envs // ignore: cast_nullable_to_non_nullable
@@ -76,7 +76,8 @@ as List<String>,excludeOrganizations: null == excludeOrganizations ? _self.exclu
 as List<String>,roles: null == roles ? _self.roles : roles // ignore: cast_nullable_to_non_nullable
 as List<String>,allowUserIds: null == allowUserIds ? _self.allowUserIds : allowUserIds // ignore: cast_nullable_to_non_nullable
 as List<String>,denyUserIds: null == denyUserIds ? _self.denyUserIds : denyUserIds // ignore: cast_nullable_to_non_nullable
-as List<String>,
+as List<String>,rules: null == rules ? _self.rules : rules // ignore: cast_nullable_to_non_nullable
+as List<IamTargetingRule>,
   ));
 }
 
@@ -161,10 +162,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<String> platforms,  List<String> envs,  String? minAppVersion,  String? maxAppVersion,  List<String> organizations,  List<String> excludeOrganizations,  List<String> roles,  List<String> allowUserIds,  List<String> denyUserIds)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<String> platforms,  List<String> envs,  String? minAppVersion,  String? maxAppVersion,  List<String> organizations,  List<String> excludeOrganizations,  List<String> roles,  List<String> allowUserIds,  List<String> denyUserIds,  List<IamTargetingRule> rules)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _IamTargeting() when $default != null:
-return $default(_that.platforms,_that.envs,_that.minAppVersion,_that.maxAppVersion,_that.organizations,_that.excludeOrganizations,_that.roles,_that.allowUserIds,_that.denyUserIds);case _:
+return $default(_that.platforms,_that.envs,_that.minAppVersion,_that.maxAppVersion,_that.organizations,_that.excludeOrganizations,_that.roles,_that.allowUserIds,_that.denyUserIds,_that.rules);case _:
   return orElse();
 
 }
@@ -182,10 +183,10 @@ return $default(_that.platforms,_that.envs,_that.minAppVersion,_that.maxAppVersi
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<String> platforms,  List<String> envs,  String? minAppVersion,  String? maxAppVersion,  List<String> organizations,  List<String> excludeOrganizations,  List<String> roles,  List<String> allowUserIds,  List<String> denyUserIds)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<String> platforms,  List<String> envs,  String? minAppVersion,  String? maxAppVersion,  List<String> organizations,  List<String> excludeOrganizations,  List<String> roles,  List<String> allowUserIds,  List<String> denyUserIds,  List<IamTargetingRule> rules)  $default,) {final _that = this;
 switch (_that) {
 case _IamTargeting():
-return $default(_that.platforms,_that.envs,_that.minAppVersion,_that.maxAppVersion,_that.organizations,_that.excludeOrganizations,_that.roles,_that.allowUserIds,_that.denyUserIds);case _:
+return $default(_that.platforms,_that.envs,_that.minAppVersion,_that.maxAppVersion,_that.organizations,_that.excludeOrganizations,_that.roles,_that.allowUserIds,_that.denyUserIds,_that.rules);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -202,10 +203,10 @@ return $default(_that.platforms,_that.envs,_that.minAppVersion,_that.maxAppVersi
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<String> platforms,  List<String> envs,  String? minAppVersion,  String? maxAppVersion,  List<String> organizations,  List<String> excludeOrganizations,  List<String> roles,  List<String> allowUserIds,  List<String> denyUserIds)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<String> platforms,  List<String> envs,  String? minAppVersion,  String? maxAppVersion,  List<String> organizations,  List<String> excludeOrganizations,  List<String> roles,  List<String> allowUserIds,  List<String> denyUserIds,  List<IamTargetingRule> rules)?  $default,) {final _that = this;
 switch (_that) {
 case _IamTargeting() when $default != null:
-return $default(_that.platforms,_that.envs,_that.minAppVersion,_that.maxAppVersion,_that.organizations,_that.excludeOrganizations,_that.roles,_that.allowUserIds,_that.denyUserIds);case _:
+return $default(_that.platforms,_that.envs,_that.minAppVersion,_that.maxAppVersion,_that.organizations,_that.excludeOrganizations,_that.roles,_that.allowUserIds,_that.denyUserIds,_that.rules);case _:
   return null;
 
 }
@@ -217,7 +218,7 @@ return $default(_that.platforms,_that.envs,_that.minAppVersion,_that.maxAppVersi
 @JsonSerializable()
 
 class _IamTargeting implements IamTargeting {
-  const _IamTargeting({final  List<String> platforms = const <String>[], final  List<String> envs = const <String>[], this.minAppVersion, this.maxAppVersion, final  List<String> organizations = const <String>[], final  List<String> excludeOrganizations = const <String>[], final  List<String> roles = const <String>[], final  List<String> allowUserIds = const <String>[], final  List<String> denyUserIds = const <String>[]}): _platforms = platforms,_envs = envs,_organizations = organizations,_excludeOrganizations = excludeOrganizations,_roles = roles,_allowUserIds = allowUserIds,_denyUserIds = denyUserIds;
+  const _IamTargeting({final  List<String> platforms = const <String>[], final  List<String> envs = const <String>[], this.minAppVersion, this.maxAppVersion, final  List<String> organizations = const <String>[], final  List<String> excludeOrganizations = const <String>[], final  List<String> roles = const <String>[], final  List<String> allowUserIds = const <String>[], final  List<String> denyUserIds = const <String>[], final  List<IamTargetingRule> rules = const <IamTargetingRule>[]}): _platforms = platforms,_envs = envs,_organizations = organizations,_excludeOrganizations = excludeOrganizations,_roles = roles,_allowUserIds = allowUserIds,_denyUserIds = denyUserIds,_rules = rules;
   factory _IamTargeting.fromJson(Map<String, dynamic> json) => _$IamTargetingFromJson(json);
 
  final  List<String> _platforms;
@@ -271,6 +272,13 @@ class _IamTargeting implements IamTargeting {
   return EqualUnmodifiableListView(_denyUserIds);
 }
 
+ final  List<IamTargetingRule> _rules;
+@override@JsonKey() List<IamTargetingRule> get rules {
+  if (_rules is EqualUnmodifiableListView) return _rules;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_rules);
+}
+
 
 /// Create a copy of IamTargeting
 /// with the given fields replaced by the non-null parameter values.
@@ -285,16 +293,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _IamTargeting&&const DeepCollectionEquality().equals(other._platforms, _platforms)&&const DeepCollectionEquality().equals(other._envs, _envs)&&(identical(other.minAppVersion, minAppVersion) || other.minAppVersion == minAppVersion)&&(identical(other.maxAppVersion, maxAppVersion) || other.maxAppVersion == maxAppVersion)&&const DeepCollectionEquality().equals(other._organizations, _organizations)&&const DeepCollectionEquality().equals(other._excludeOrganizations, _excludeOrganizations)&&const DeepCollectionEquality().equals(other._roles, _roles)&&const DeepCollectionEquality().equals(other._allowUserIds, _allowUserIds)&&const DeepCollectionEquality().equals(other._denyUserIds, _denyUserIds));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _IamTargeting&&const DeepCollectionEquality().equals(other._platforms, _platforms)&&const DeepCollectionEquality().equals(other._envs, _envs)&&(identical(other.minAppVersion, minAppVersion) || other.minAppVersion == minAppVersion)&&(identical(other.maxAppVersion, maxAppVersion) || other.maxAppVersion == maxAppVersion)&&const DeepCollectionEquality().equals(other._organizations, _organizations)&&const DeepCollectionEquality().equals(other._excludeOrganizations, _excludeOrganizations)&&const DeepCollectionEquality().equals(other._roles, _roles)&&const DeepCollectionEquality().equals(other._allowUserIds, _allowUserIds)&&const DeepCollectionEquality().equals(other._denyUserIds, _denyUserIds)&&const DeepCollectionEquality().equals(other._rules, _rules));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_platforms),const DeepCollectionEquality().hash(_envs),minAppVersion,maxAppVersion,const DeepCollectionEquality().hash(_organizations),const DeepCollectionEquality().hash(_excludeOrganizations),const DeepCollectionEquality().hash(_roles),const DeepCollectionEquality().hash(_allowUserIds),const DeepCollectionEquality().hash(_denyUserIds));
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_platforms),const DeepCollectionEquality().hash(_envs),minAppVersion,maxAppVersion,const DeepCollectionEquality().hash(_organizations),const DeepCollectionEquality().hash(_excludeOrganizations),const DeepCollectionEquality().hash(_roles),const DeepCollectionEquality().hash(_allowUserIds),const DeepCollectionEquality().hash(_denyUserIds),const DeepCollectionEquality().hash(_rules));
 
 @override
 String toString() {
-  return 'IamTargeting(platforms: $platforms, envs: $envs, minAppVersion: $minAppVersion, maxAppVersion: $maxAppVersion, organizations: $organizations, excludeOrganizations: $excludeOrganizations, roles: $roles, allowUserIds: $allowUserIds, denyUserIds: $denyUserIds)';
+  return 'IamTargeting(platforms: $platforms, envs: $envs, minAppVersion: $minAppVersion, maxAppVersion: $maxAppVersion, organizations: $organizations, excludeOrganizations: $excludeOrganizations, roles: $roles, allowUserIds: $allowUserIds, denyUserIds: $denyUserIds, rules: $rules)';
 }
 
 
@@ -305,7 +313,7 @@ abstract mixin class _$IamTargetingCopyWith<$Res> implements $IamTargetingCopyWi
   factory _$IamTargetingCopyWith(_IamTargeting value, $Res Function(_IamTargeting) _then) = __$IamTargetingCopyWithImpl;
 @override @useResult
 $Res call({
- List<String> platforms, List<String> envs, String? minAppVersion, String? maxAppVersion, List<String> organizations, List<String> excludeOrganizations, List<String> roles, List<String> allowUserIds, List<String> denyUserIds
+ List<String> platforms, List<String> envs, String? minAppVersion, String? maxAppVersion, List<String> organizations, List<String> excludeOrganizations, List<String> roles, List<String> allowUserIds, List<String> denyUserIds, List<IamTargetingRule> rules
 });
 
 
@@ -322,7 +330,7 @@ class __$IamTargetingCopyWithImpl<$Res>
 
 /// Create a copy of IamTargeting
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? platforms = null,Object? envs = null,Object? minAppVersion = freezed,Object? maxAppVersion = freezed,Object? organizations = null,Object? excludeOrganizations = null,Object? roles = null,Object? allowUserIds = null,Object? denyUserIds = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? platforms = null,Object? envs = null,Object? minAppVersion = freezed,Object? maxAppVersion = freezed,Object? organizations = null,Object? excludeOrganizations = null,Object? roles = null,Object? allowUserIds = null,Object? denyUserIds = null,Object? rules = null,}) {
   return _then(_IamTargeting(
 platforms: null == platforms ? _self._platforms : platforms // ignore: cast_nullable_to_non_nullable
 as List<String>,envs: null == envs ? _self._envs : envs // ignore: cast_nullable_to_non_nullable
@@ -333,7 +341,8 @@ as List<String>,excludeOrganizations: null == excludeOrganizations ? _self._excl
 as List<String>,roles: null == roles ? _self._roles : roles // ignore: cast_nullable_to_non_nullable
 as List<String>,allowUserIds: null == allowUserIds ? _self._allowUserIds : allowUserIds // ignore: cast_nullable_to_non_nullable
 as List<String>,denyUserIds: null == denyUserIds ? _self._denyUserIds : denyUserIds // ignore: cast_nullable_to_non_nullable
-as List<String>,
+as List<String>,rules: null == rules ? _self._rules : rules // ignore: cast_nullable_to_non_nullable
+as List<IamTargetingRule>,
   ));
 }
 

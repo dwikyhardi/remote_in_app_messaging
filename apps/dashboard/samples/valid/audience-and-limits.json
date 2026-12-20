@@ -86,6 +86,82 @@
       ]
     },
     {
+      "id": "every_own_rule",
+      "targeting": {
+        "minAppVersion": "2.0.0",
+        "rules": [
+          {
+            "attribute": "plan",
+            "op": "any_of",
+            "values": [
+              "gold",
+              "silver"
+            ]
+          },
+          {
+            "attribute": "city",
+            "op": "none_of",
+            "values": [
+              "北京"
+            ]
+          },
+          {
+            "attribute": "points",
+            "op": "at_least",
+            "values": [
+              "100"
+            ]
+          },
+          {
+            "attribute": "points",
+            "op": "at_most",
+            "values": [
+              "2500.5"
+            ]
+          },
+          {
+            "attribute": "birthday",
+            "op": "is_set"
+          },
+          {
+            "attribute": "last_order",
+            "op": "is_not_set"
+          }
+        ]
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Hello regulars"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rules_that_never_fit",
+      "targeting": {
+        "rules": [
+          {},
+          {
+            "attribute": "points",
+            "op": "at_least",
+            "values": [
+              "many"
+            ]
+          }
+        ]
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Nobody sees this"
+          }
+        }
+      ]
+    },
+    {
       "id": "never_shown_limit_0",
       "frequency": {
         "maxImpressions": 0

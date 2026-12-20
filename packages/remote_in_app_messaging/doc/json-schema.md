@@ -60,7 +60,10 @@ unknown fields are ignored and malformed entries are skipped via
         "excludeOrganizations": [],
         "roles": [],
         "allowUserIds": [],
-        "denyUserIds": []
+        "denyUserIds": [],
+        "rules": [
+          { "attribute": "plan", "op": "any_of", "values": ["gold"] }
+        ]
       },
       "frequency": {
         "maxImpressions": 3,

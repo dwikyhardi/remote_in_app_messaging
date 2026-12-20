@@ -36,7 +36,12 @@ Future<Object?> _fill(EditorHarness editor, String path) async {
           : await editor.press(toggle);
       return false;
     case ChoiceType(:final values):
-      final value = path == 'trigger.type' ? 'on_route' : values.last;
+      final value = switch (path) {
+        'trigger.type' => 'on_route',
+        // The last comparison has no use for values.
+        'targeting.rules[0].op' => 'none_of',
+        _ => values.last,
+      };
       // "Image only" hides nothing, but another layout uses more fields.
       final choice = path == 'layout' ? 'bottom_sheet' : value;
       await editor.choose(path, words.choice(choice));
@@ -97,6 +102,7 @@ void main() {
     same('', const InAppMessage(id: 'a'));
     same('trigger', const IamTrigger());
     same('targeting', const IamTargeting());
+    same('targeting.rules', const IamTargetingRule());
     same('frequency', const IamFrequency());
     same('variants', const IamVariant());
     same(content, const IamContent());
@@ -131,6 +137,9 @@ void main() {
     final editor = EditorHarness(tester);
     await editor.open({
       'id': 'a',
+      'targeting': {
+        'rules': [<String, dynamic>{}],
+      },
       'variants': [
         {
           'content': {

@@ -1,5 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'iam_targeting_rule.dart';
+
 part 'iam_targeting.freezed.dart';
 part 'iam_targeting.g.dart';
 
@@ -15,6 +17,7 @@ abstract class IamTargeting with _$IamTargeting {
     @Default(<String>[]) List<String> roles,
     @Default(<String>[]) List<String> allowUserIds,
     @Default(<String>[]) List<String> denyUserIds,
+    @Default(<IamTargetingRule>[]) List<IamTargetingRule> rules,
   }) = _IamTargeting;
 
   factory IamTargeting.fromJson(Map<String, dynamic> json) =>

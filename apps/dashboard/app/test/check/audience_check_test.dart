@@ -126,6 +126,45 @@ void main() {
     expect(find.textContaining('Apps skip it because of "Layout"'), findsOne);
   });
 
+  testWidgets('asks for what your own rules compare', (tester) async {
+    await show(
+      tester,
+      list: [
+        {
+          'id': 'regulars',
+          'targeting': {
+            'rules': [
+              {
+                'attribute': 'plan',
+                'values': ['gold', 'silver'],
+              },
+              {
+                'attribute': 'points',
+                'op': 'at_least',
+                'values': ['100'],
+              },
+            ],
+          },
+          'variants': [
+            {
+              'content': {'title': 'Hello'},
+            },
+          ],
+        },
+      ],
+    );
+    expect(find.text('This person sees no message.'), findsOneWidget);
+    await tap(tester, find.widgetWithText(ActionChip, 'silver'));
+    expect(
+      find.text('Only when "points" is at least 100; this person has none.'),
+      findsOneWidget,
+    );
+    await type(tester, 'points', '120');
+    expect(find.text('This person sees "regulars".'), findsOneWidget);
+    await tap(tester, find.byTooltip('Remove silver'));
+    expect(find.text('This person sees no message.'), findsOneWidget);
+  });
+
   testWidgets('follows every change of the person', (tester) async {
     await show(tester);
     await type(tester, 'Phone system', 'ios');

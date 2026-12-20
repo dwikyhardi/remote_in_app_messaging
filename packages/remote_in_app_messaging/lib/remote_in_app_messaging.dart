@@ -20,6 +20,7 @@ export 'src/domain/entities/iam_frequency.dart';
 export 'src/domain/entities/iam_message_state.dart';
 export 'src/domain/entities/iam_style.dart';
 export 'src/domain/entities/iam_targeting.dart';
+export 'src/domain/entities/iam_targeting_rule.dart';
 export 'src/domain/entities/iam_trigger.dart';
 export 'src/domain/entities/iam_trigger_context.dart';
 export 'src/domain/entities/iam_trigger_context_ext.dart';

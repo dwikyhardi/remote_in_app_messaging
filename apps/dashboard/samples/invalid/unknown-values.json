@@ -184,6 +184,50 @@
           }
         }
       ]
+    },
+    {
+      "id": "unknown_rule_comparison",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Skipped by apps"
+          }
+        }
+      ],
+      "targeting": {
+        "rules": [
+          {
+            "attribute": "plan",
+            "op": "equals",
+            "values": [
+              "gold"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "rule_with_a_number_as_value",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Skipped by apps"
+          }
+        }
+      ],
+      "targeting": {
+        "rules": [
+          {
+            "attribute": "points",
+            "op": "at_least",
+            "values": [
+              100
+            ]
+          }
+        ]
+      }
     }
   ]
 }

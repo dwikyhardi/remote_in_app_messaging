@@ -14,5 +14,9 @@ abstract class IamUserContext with _$IamUserContext {
     @Default('0.0.0') String appVersion,
     String? organizationId,
     @Default(<String>[]) List<String> roles,
+
+    /// Anything else messages may target, under names of your own: texts,
+    /// numbers, booleans, or lists of these. See `IamTargeting.rules`.
+    @Default(<String, Object?>{}) Map<String, Object?> attributes,
   }) = _IamUserContext;
 }

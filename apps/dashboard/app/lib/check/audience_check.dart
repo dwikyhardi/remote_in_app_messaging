@@ -40,6 +40,7 @@ class _AudienceCheckState extends State<AudienceCheck> {
   final _version = TextEditingController(text: '1.0.0');
   final _organization = TextEditingController();
   List<String> _roles = const [];
+  final _attributes = <String, List<String>>{};
   final _when = TextEditingController();
 
   /// What earlier messages did to this person, by message id.
@@ -121,6 +122,7 @@ class _AudienceCheckState extends State<AudienceCheck> {
           appVersion: _version.text.trim(),
           organizationId: organization.isEmpty ? null : organization,
           roles: _roles,
+          attributes: _attributes,
         ),
         now: now,
         history: _history,
@@ -330,6 +332,21 @@ class _AudienceCheckState extends State<AudienceCheck> {
           _ask();
         },
       ),
+      if (_known.attributes.isNotEmpty)
+        const Text('What your own rules ask for:'),
+      for (final MapEntry(key: name, value: values)
+          in _known.attributes.entries)
+        ListInput(
+          key: ValueKey('attribute $name'),
+          label: name,
+          hint: 'Your app reports nothing',
+          value: _attributes[name] ?? const [],
+          suggestions: [...values],
+          onChanged: (reported) {
+            _attributes[name] = [...?reported?.cast<String>()];
+            _ask();
+          },
+        ),
     ],
   );
 

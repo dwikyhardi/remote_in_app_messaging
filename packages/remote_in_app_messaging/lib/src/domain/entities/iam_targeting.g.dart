@@ -41,6 +41,11 @@ _IamTargeting _$IamTargetingFromJson(Map<String, dynamic> json) =>
               ?.map((e) => e as String)
               .toList() ??
           const <String>[],
+      rules:
+          (json['rules'] as List<dynamic>?)
+              ?.map((e) => IamTargetingRule.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const <IamTargetingRule>[],
     );
 
 Map<String, dynamic> _$IamTargetingToJson(_IamTargeting instance) =>
@@ -54,4 +59,5 @@ Map<String, dynamic> _$IamTargetingToJson(_IamTargeting instance) =>
       'roles': instance.roles,
       'allowUserIds': instance.allowUserIds,
       'denyUserIds': instance.denyUserIds,
+      'rules': instance.rules,
     };

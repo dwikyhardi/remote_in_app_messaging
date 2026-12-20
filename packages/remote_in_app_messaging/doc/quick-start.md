@@ -29,7 +29,9 @@ class MyIamHostBindings extends IamHostBindings {
         platform: Platform.isIOS ? 'ios' : 'android',
         env: kReleaseMode ? 'production' : 'development',
         appVersion: packageInfo.version,
-        // organizations / roles if you use them…
+        // organizationId / roles if you use them, and anything else you want
+        // to target, under names of your own:
+        attributes: {'plan': session.plan, 'points': session.points},
       );
 
   @override

@@ -215,16 +215,16 @@ class _ListInputState extends State<ListInput> {
         TextField(
           controller: _typed,
           focusNode: _focus,
+          // "Done" ends the text session. A browser then loses the next keys,
+          // although the field still shows its cursor.
+          textInputAction: TextInputAction.none,
           decoration: fieldDecoration(
             widget.label,
             hint: _items.isEmpty ? widget.hint : null,
             suffix: IconButton(
               tooltip: 'Add to ${widget.label}',
               icon: const Icon(Icons.add),
-              onPressed: () {
-                _add();
-                _focus.requestFocus();
-              },
+              onPressed: _add,
             ),
           ),
           onChanged: (_) => _changed(),

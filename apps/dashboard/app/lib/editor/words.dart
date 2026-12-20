@@ -284,6 +284,30 @@ const messageWords = FieldWords(
           'User ids that never see it',
           hint: 'None',
         ),
+        'rules': FieldWords(
+          'Your own rules',
+          help:
+              'For anything else your app reports about a person, such as a '
+              'plan, a city or a number of points. Use exactly the names and '
+              'values your app reports: your developer knows them.',
+          fields: {
+            'attribute': FieldWords('What to compare', short: true),
+            'op': FieldWords(
+              'How',
+              hint: 'is one of',
+              short: true,
+              choices: {
+                'any_of': 'Is one of',
+                'none_of': 'Is none of',
+                'at_least': 'Is at least',
+                'at_most': 'Is at most',
+                'is_set': 'Has any value',
+                'is_not_set': 'Has no value',
+              },
+            ),
+            'values': FieldWords('Values'),
+          },
+        ),
       },
     ),
     'frequency': FieldWords(

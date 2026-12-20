@@ -1,5 +1,6 @@
 import '../../domain/entities/iam_enums.dart';
 import '../../domain/entities/iam_message_state.dart';
+import '../../domain/entities/iam_targeting_rule.dart';
 import '../../domain/entities/iam_trigger_context.dart';
 import '../../domain/entities/iam_user_context.dart';
 import '../../domain/entities/iam_variant.dart';
@@ -169,7 +170,34 @@ class InAppMessagingEngine {
       return false;
     }
     if (t.denyUserIds.contains(u.userId)) return false;
-    return true;
+    return t.rules.every((rule) => _matchesRule(rule, u.attributes));
+  }
+
+  bool _matchesRule(IamTargetingRule rule, Map<String, Object?> attributes) {
+    // One fitting item is enough when the host reports a list.
+    final reported = attributes[rule.attribute];
+    final actual = <Object>[
+      for (final Object? value in reported is Iterable ? reported : [reported])
+        if (value != null && value != '') value,
+    ];
+    // A number never compares as text: 3.0 prints as "3" on the web only.
+    bool isListed(Object value) => rule.values.any(
+      (wanted) =>
+          value is num ? num.tryParse(wanted) == value : '$value' == wanted,
+    );
+    // Every comparison with NaN is false.
+    num number(Object? value) =>
+        value is num ? value : num.tryParse('$value') ?? double.nan;
+    final limit = number(rule.values.firstOrNull);
+
+    return switch (rule.op) {
+      IamRuleOp.anyOf => actual.any(isListed),
+      IamRuleOp.noneOf => !actual.any(isListed),
+      IamRuleOp.atLeast => actual.any((value) => number(value) >= limit),
+      IamRuleOp.atMost => actual.any((value) => number(value) <= limit),
+      IamRuleOp.isSet => actual.isNotEmpty,
+      IamRuleOp.isNotSet => actual.isEmpty,
+    };
   }
 
   bool _passesFrequency(InAppMessage m, IamMessageState state) {

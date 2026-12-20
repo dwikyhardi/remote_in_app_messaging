@@ -257,6 +257,12 @@ Future<List<String>> _reasons(
     IamTargeting(denyUserIds: targeting.denyUserIds),
     'Hidden from the user ${_orNone(person.userId, 'without a user id')}.',
   );
+  for (final rule in targeting.rules) {
+    await onlyFor(
+      IamTargeting(rules: [rule]),
+      _ruleReason(rule, person.attributes[rule.attribute]),
+    );
+  }
 
   final closedRule = IamFrequency(dismissBehavior: frequency.dismissBehavior);
   if (!await passes(open.copyWith(frequency: closedRule), withHistory: true)) {
@@ -301,6 +307,30 @@ Future<List<String>> _reasons(
     );
   }
   return reasons;
+}
+
+String _ruleReason(IamTargetingRule rule, Object? reported) {
+  final what = '"${rule.attribute}"';
+  final has = switch (reported) {
+    null || '' || [] => 'none',
+    final List<Object?> values => _list([for (final v in values) '$v'], 'and'),
+    _ => '$reported',
+  };
+  final limit = rule.values.firstOrNull ?? '';
+  return switch (rule.op) {
+    .anyOf when rule.values.isEmpty =>
+      'It asks for $what without naming a value, so it never shows.',
+    .atLeast || .atMost when num.tryParse(limit) == null =>
+      'It compares $what with a number, but names none, so it never shows.',
+    .anyOf => 'Only when $what is ${_list(rule.values)}; this person has $has.',
+    .noneOf =>
+      'Hidden when $what is ${_list(rule.values)}; this person has '
+          '$has.',
+    .atLeast => 'Only when $what is at least $limit; this person has $has.',
+    .atMost => 'Only when $what is at most $limit; this person has $has.',
+    .isSet => 'Only when $what has a value; this person has $has.',
+    .isNotSet => 'Only when $what has no value; this person has $has.',
+  };
 }
 
 Future<List<String>> _triggerReasons(
@@ -398,7 +428,14 @@ class KnownValues {
           ...m.targeting.allowUserIds,
           ...m.targeting.denyUserIds,
         ],
-      };
+      } {
+    for (final message in messages) {
+      for (final rule in message.targeting.rules) {
+        if (rule.attribute.isEmpty) continue;
+        (attributes[rule.attribute] ??= {}).addAll(rule.values);
+      }
+    }
+  }
 
   final Set<String> routes;
   final Set<String> events;
@@ -409,4 +446,7 @@ class KnownValues {
   final Set<String> organizations;
   final Set<String> roles;
   final Set<String> userIds;
+
+  /// What rules ask for, with the values they name.
+  final attributes = <String, Set<String>>{};
 }

@@ -562,6 +562,151 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  // ---- Rules people make themselves ---------------------------------------
+
+  testWidgets('Enter in a list keeps the keyboard in the field', (
+    tester,
+  ) async {
+    final editor = EditorHarness(tester);
+    await editor.open(sampleMessage());
+    await editor.enter('targeting.roles', 'one');
+    final input = tester.testTextInput..log.clear();
+    final action = input.setClientArgs!['inputAction'] as String;
+    await input.receiveAction(
+      TextInputAction.values.singleWhere((value) => '$value' == action),
+    );
+    await tester.pump();
+    // A browser loses the next keys when the text session ends in between.
+    expect(
+      [for (final call in input.log) call.method],
+      isNot(contains('TextInput.clearClient')),
+    );
+    input.enterText('two');
+    await editor.save();
+    expect(editor.saved.single['targeting'], {
+      'roles': ['one', 'two'],
+    });
+  });
+
+  testWidgets('rules can be added, changed and removed', (tester) async {
+    final editor = EditorHarness(tester);
+    const rule = 'targeting.rules[0]';
+    await editor.open(sampleMessage());
+    await editor.press(find.text('Add a rule'));
+    await editor.enter('$rule.attribute', 'plan');
+    await editor.enter('$rule.values', 'gold');
+    await editor.press(find.text('Add a rule'));
+    await editor.enter('targeting.rules[1].attribute', 'points');
+    await editor.choose('targeting.rules[1].op', 'Is at least');
+    await editor.enter('targeting.rules[1].values', '100');
+    await editor.press(find.text('Add a rule'));
+    await editor.choose('targeting.rules[2].op', 'Has no value');
+    expect(editor.at('targeting.rules[2].values'), findsNothing);
+    await editor.enter('targeting.rules[2].attribute', 'last_order');
+    await editor.save();
+    expect(editor.saved.single['targeting'], {
+      'rules': [
+        {
+          'attribute': 'plan',
+          'op': 'any_of',
+          'values': ['gold'],
+        },
+        {
+          'attribute': 'points',
+          'op': 'at_least',
+          'values': ['100'],
+        },
+        {'op': 'is_not_set', 'attribute': 'last_order'},
+      ],
+    });
+
+    await editor.open(editor.saved.single);
+    await editor.press(find.text('Remove rule 1'));
+    await editor.press(find.text('Remove rule 2'));
+    expect(editor.preview.message!['targeting'], {
+      'rules': [
+        {
+          'attribute': 'points',
+          'op': 'at_least',
+          'values': ['100'],
+        },
+      ],
+    });
+    await editor.press(find.text('Remove rule 1'));
+    expect(editor.preview.message!.containsKey('targeting'), isFalse);
+  });
+
+  testWidgets('another comparison keeps the values until they change', (
+    tester,
+  ) async {
+    final editor = EditorHarness(tester);
+    const rule = 'targeting.rules[0]';
+    List<dynamic>? values() =>
+        getAt(editor.preview.message, parsePath('$rule.values')) as List?;
+    await editor.open(
+      sampleMessage({
+        'targeting': {
+          'rules': [
+            {
+              'attribute': 'plan',
+              'values': ['gold', 'silver'],
+            },
+          ],
+        },
+      }),
+    );
+    await editor.choose('$rule.op', 'Is at least');
+    expect(values(), ['gold', 'silver']);
+    expect(
+      editor.inside('$rule.values', find.text('gold, silver')),
+      findsOneWidget,
+    );
+    // Typing goes on in the same field, also once it is a number.
+    final field = editor.inside('$rule.values', find.byType(EditableText));
+    final before = tester.state(field);
+    await editor.enter('$rule.values', '1');
+    await editor.enter('$rule.values', '12.5');
+    expect(tester.state(field), same(before));
+    expect(values(), ['12.5']);
+    await editor.choose('$rule.op', 'Is one of');
+    expect(editor.inside('$rule.values', find.text('12.5')), findsOneWidget);
+  });
+
+  testWidgets('a number that cannot be used stays with its rule', (
+    tester,
+  ) async {
+    final editor = EditorHarness(tester);
+    await editor.open(
+      sampleMessage({
+        'targeting': {
+          'rules': [
+            {
+              'attribute': 'plan',
+              'values': ['gold'],
+            },
+            {'attribute': 'points', 'op': 'at_least'},
+          ],
+        },
+      }),
+    );
+    await editor.enter('targeting.rules[1].values', 'many');
+    await editor.press(find.text('Remove rule 1'));
+    expect(
+      editor.inside('targeting.rules[0].values', find.text('many')),
+      findsOneWidget,
+    );
+    await editor.save();
+    expect(editor.saved, isEmpty);
+    // Nothing is left to correct once the rule asks for something else.
+    await editor.choose('targeting.rules[0].op', 'Has any value');
+    await editor.save();
+    expect(editor.saved.single['targeting'], {
+      'rules': [
+        {'attribute': 'points', 'op': 'is_set'},
+      ],
+    });
+  });
+
   // ---- Saving and leaving -------------------------------------------------
 
   testWidgets('Ctrl+S and Cmd+S save once', (tester) async {

@@ -40,6 +40,15 @@
         ],
         "denyUserIds": [
           "user-9"
+        ],
+        "rules": [
+          {
+            "attribute": "plan",
+            "op": "any_of",
+            "values": [
+              "gold"
+            ]
+          }
         ]
       },
       "frequency": {

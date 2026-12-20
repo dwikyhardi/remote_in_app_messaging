@@ -193,6 +193,10 @@ class _MessageEditorState extends State<MessageEditor> {
 
   void _set(JsonPath path, Object? value) => _edit(() {
     _unused.remove(pathText(path));
+    // Another comparison does not take what was typed for this one.
+    if (path.last == 'op') {
+      _unused.remove(pathText([...path.take(path.length - 1), 'values']));
+    }
     value == null ? removeAt(_doc, path) : setAt(_doc, path, value);
   });
 
@@ -488,6 +492,7 @@ class _MessageEditorState extends State<MessageEditor> {
                   'all of them must fit.',
                 ),
                 ..._object(['targeting']),
+                _rules(),
               ]),
               _section('How often', _object(['frequency'])),
               _section('Content', _content()),
@@ -646,11 +651,93 @@ class _MessageEditorState extends State<MessageEditor> {
     return [
       _place(path, [
         _wrap([
-          for (final name in (type as ObjectType).fields.keys)
-            _field([...path, name]),
+          for (final MapEntry(key: name, value: field)
+              in (type as ObjectType).fields.entries)
+            if (field is! ObjectListType) _field([...path, name]),
         ]),
       ], isGroup: true),
     ];
+  }
+
+  // ---- Rules people make themselves -------------------------------------
+
+  static const _rulesPath = ['targeting', 'rules'];
+
+  Widget _rules() {
+    final (_, words) = fieldAt(_rulesPath)!;
+    final stored = getAt(_doc, _rulesPath);
+    final count = stored is List ? stored.length : 0;
+    return _place(_rulesPath, [
+      _heading(words.label, small: true),
+      _quietText(words.help!),
+      for (var i = 0; i < count; i++) _rule(i, count),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton.icon(
+          onPressed: () => _edit(() {
+            if (stored is! List) setAt(_doc, _rulesPath, <dynamic>[]);
+            (getAt(_doc, _rulesPath)! as List).add(<String, dynamic>{
+              'attribute': '',
+              'op': 'any_of',
+            });
+          }),
+          icon: const Icon(Icons.add),
+          label: const Text('Add a rule'),
+        ),
+      ),
+    ], isGroup: true);
+  }
+
+  Widget _rule(int index, int count) {
+    final path = [..._rulesPath, index];
+    final values = [...path, 'values'];
+    final op = getAt(_doc, [...path, 'op']);
+    final stored = getAt(_doc, values);
+    final needsNone = op == 'is_set' || op == 'is_not_set';
+    final number = switch (stored) {
+      [final String text] => parseNumber(text),
+      _ => null,
+    };
+    // What an earlier comparison left behind, such as "gold, silver".
+    final leftover = stored is List && stored.isNotEmpty && number == null
+        ? stored.join(', ')
+        : null;
+    return _place(path, [
+      _wrap([
+        _field([...path, 'attribute']),
+        _field([...path, 'op']),
+        if (op == 'at_least' || op == 'at_most')
+          _Narrow(
+            child: _place(values, [
+              NumberInput(
+                key: ValueKey('$_epoch ${pathText(values)} number'),
+                label: 'Number',
+                value: number,
+                onChanged: (number) => _set(
+                  values,
+                  number == null ? null : [numberText(number)],
+                ),
+                unused: _unused[pathText(values)] as String? ?? leftover,
+                onUnused: (input) =>
+                    setState(() => _unused[pathText(values)] = input),
+              ),
+            ]),
+          )
+        else if (!needsNone || stored != null)
+          _field(values),
+      ]),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton.icon(
+          onPressed: () {
+            _remove(count == 1 ? _rulesPath : path);
+            _moveUnused(_rulesPath, index + 1, -1);
+          },
+          icon: const Icon(Icons.delete_outline),
+          label: Text('Remove rule ${index + 1}'),
+        ),
+      ),
+    ], isGroup: true);
   }
 
   /// Puts narrow fields next to each other where there is room.
@@ -849,23 +936,28 @@ class _MessageEditorState extends State<MessageEditor> {
   void _addVariant(Object variant, {required int at}) => _edit(() {
     if (_doc['variants'] is! List) setAt(_doc, ['variants'], <dynamic>[]);
     _variants.insert(at, variant);
-    _moveUnused(at, 1);
+    _moveUnused(['variants'], at, 1);
     _variant = at;
   }, restart: true);
 
-  /// What was typed stays with its variant when variants from [first] on move
-  /// [by] places.
-  void _moveUnused(int first, int by) {
+  /// What was typed stays with its item when the items of [list] from [first]
+  /// on move [by] places.
+  void _moveUnused(JsonPath list, int first, int by) {
+    String move(String path) {
+      if (!_isInside(path, pathText(list))) return path;
+      return switch (parsePath(path).sublist(list.length)) {
+        [final int i, ...final rest] when i >= first => pathText([
+          ...list,
+          i + by,
+          ...rest,
+        ]),
+        _ => path,
+      };
+    }
+
     final moved = {
       for (final MapEntry(key: path, value: input) in _unused.entries)
-        switch (parsePath(path)) {
-          ['variants', final int i, ...final rest] when i >= first => pathText([
-            'variants',
-            i + by,
-            ...rest,
-          ]),
-          _ => path,
-        }: input,
+        move(path): input,
     };
     _unused
       ..clear()
@@ -882,7 +974,7 @@ class _MessageEditorState extends State<MessageEditor> {
     if (!sure || !mounted) return;
     final index = _variant;
     _remove(['variants', index]);
-    _moveUnused(index + 1, -1);
+    _moveUnused(['variants'], index + 1, -1);
   }
 
   List<Widget> _content() {

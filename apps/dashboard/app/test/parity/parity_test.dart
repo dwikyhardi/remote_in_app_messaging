@@ -322,6 +322,7 @@ void main() {
       for (final (place, values) in [
         (['layout'], IamLayout.values),
         (['trigger', 'type'], IamTriggerType.values),
+        (['targeting', 'rules', 0, 'op'], IamRuleOp.values),
         (['frequency', 'dismissBehavior'], IamDismissBehavior.values),
         (_content(['primaryCta', 'action']), IamActionType.values),
         (_content(['style', 'imageFit']), IamBoxFit.values),

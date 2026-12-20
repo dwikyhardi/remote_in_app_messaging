@@ -104,6 +104,22 @@ Map<String, dynamic> randomMessage(Random random, int number) {
       if (rarely()) 'roles': someOf(random, ['admin', 'editor', 'viewer']),
       if (rarely()) 'allowUserIds': someOf(random, ['user-1', 'user-2']),
       if (rarely()) 'denyUserIds': someOf(random, ['user-1', 'user-2']),
+      if (random.nextInt(16) == 0)
+        'rules': [
+          for (var i = random.nextInt(3); i > 0; i--)
+            {
+              'attribute': oneOf(random, ['plan', 'points', '']),
+              'op': oneOf(random, [
+                'any_of',
+                'none_of',
+                'at_least',
+                'at_most',
+                'is_set',
+                'is_not_set',
+              ]),
+              'values': someOf(random, ['gold', '10', '99.5']),
+            },
+        ],
     },
     'frequency': {
       if (random.nextBool()) 'maxImpressions': random.nextInt(4),
@@ -152,6 +168,17 @@ void main() {
         appVersion: oneOf(random, ['1.2.0', '2.1', '0.2.0', '3.0.0-beta']),
         organizationId: oneOf(random, [null, 'north', 'south']),
         roles: someOf(random, ['admin', 'editor']),
+        attributes: {
+          'plan': oneOf<Object?>(random, ['gold', '', null, true]),
+          if (random.nextBool())
+            'points': oneOf<Object?>(random, [
+              10,
+              99.5,
+              '10',
+              <Object?>[],
+              [5, 200],
+            ]),
+        },
       );
       final history = {
         for (var i = 0; i < 6; i++)
@@ -252,6 +279,82 @@ void main() {
     expect(answer.variant?.delay, const Duration(milliseconds: 1500));
     expect([for (final m in answer.messages) m.fits], [false, true, true]);
     expect([for (final m in answer.messages) m.shows], [false, true, false]);
+  });
+
+  test('a rule of your own says why it does not fit', () async {
+    const member = IamUserContext(
+      attributes: {
+        'plan': 'bronze',
+        'points': 50,
+        'interests': ['food', 'travel'],
+      },
+    );
+    for (final (attribute, op, values, reason) in [
+      (
+        'plan',
+        'any_of',
+        ['gold', 'silver'],
+        'Only when "plan" is gold or silver; this person has bronze.',
+      ),
+      (
+        'city',
+        'any_of',
+        ['north'],
+        'Only when "city" is north; this person has none.',
+      ),
+      (
+        'plan',
+        'any_of',
+        <String>[],
+        'It asks for "plan" without naming a value, so it never shows.',
+      ),
+      (
+        'interests',
+        'none_of',
+        ['food'],
+        'Hidden when "interests" is food; this person has food and travel.',
+      ),
+      (
+        'points',
+        'at_least',
+        ['100'],
+        'Only when "points" is at least 100; this person has 50.',
+      ),
+      (
+        'points',
+        'at_most',
+        ['10'],
+        'Only when "points" is at most 10; this person has 50.',
+      ),
+      (
+        'points',
+        'at_least',
+        ['many'],
+        'It compares "points" with a number, but names none, so it never '
+            'shows.',
+      ),
+      (
+        'city',
+        'is_set',
+        <String>[],
+        'Only when "city" has a value; this person has none.',
+      ),
+      (
+        'plan',
+        'is_not_set',
+        <String>[],
+        'Only when "plan" has no value; this person has bronze.',
+      ),
+    ]) {
+      final rules = {
+        'targeting': {
+          'rules': [
+            {'attribute': attribute, 'op': op, 'values': values},
+          ],
+        },
+      };
+      expect(await reasonsFor(rules, person: member), [reason]);
+    }
   });
 
   test('two equal messages do not both show', () async {

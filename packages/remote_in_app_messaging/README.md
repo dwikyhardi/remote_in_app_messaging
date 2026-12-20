@@ -46,7 +46,7 @@
 |-------------------|----------------------------------------------------------------------------|
 | Layouts           | `modal`, `bottom_sheet`, `fullscreen`, `image_only_modal`                  |
 | Triggers          | `on_launch`, `on_route`, `on_event` (with param matching + optional delay) |
-| Targeting         | Platform · env · app-version range · orgs · roles · allow / deny user ids  |
+| Targeting         | Platform · env · app-version range · orgs · roles · allow / deny user ids · your own attributes |
 | A/B               | Weighted random variants, **sticky per user + message**                    |
 | Frequency         | `maxImpressions` + `dismissBehavior` (`do_not_show_again` / `allow_retry`) |
 | Schedule          | `startAt` / `endAt` (ISO-8601, UTC)                                        |

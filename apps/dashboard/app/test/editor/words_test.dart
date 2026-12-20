@@ -11,6 +11,8 @@ void main() {
       'trigger.delayMs': 'When it shows: wait first (milliseconds)',
       'targeting.roles': 'Who sees it: roles',
       'targeting.roles[1]': 'Who sees it: roles, number 2',
+      'targeting.rules[0].values':
+          'Who sees it, your own rules, number 1: values',
       'trigger.eventParamsMatch.plan':
           'When it shows, only when the event has these details: "plan"',
       'variants': 'Variants',

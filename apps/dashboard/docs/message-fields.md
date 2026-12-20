@@ -103,6 +103,7 @@ All rules must fit. An empty list or a missing field means no limit.
 | `roles` | list of texts | Only people with at least one of these roles |
 | `allowUserIds` | list of texts | Only these users. The other rules still count too |
 | `denyUserIds` | list of texts | Never these users, even when `allowUserIds` names them |
+| `rules` | list of [rules](#your-own-rules) | Anything else the app reports about a person |
 
 Versions are numbers with dots, such as `1.13.0`:
 
@@ -111,6 +112,43 @@ Versions are numbers with dots, such as `1.13.0`:
   `2.0.0`.
 - A part that is not a number counts as 0: `v1.2` is read as `0.2`.
 - An empty text means no limit.
+
+### Your own rules
+
+For everything the fields above do not cover, such as a plan, a city or a number
+of points. The app decides what it reports, and under which names: see
+[Your own attributes](../../../packages/remote_in_app_messaging/doc/targeting-and-frequency.md#your-own-attributes).
+
+```json
+"rules": [
+  {"attribute": "plan", "op": "any_of", "values": ["gold", "silver"]},
+  {"attribute": "points", "op": "at_least", "values": ["100"]}
+]
+```
+
+| Field | Type | Default | What it does |
+|---|---|---|---|
+| `attribute` | text | empty | The name the app reports |
+| `op` | see below | `any_of` | How to compare |
+| `values` | list of texts | empty | What to compare with. Numbers are written as text too |
+
+| `op` | The person sees the message when the attribute |
+|---|---|
+| `any_of` | is one of the values. Without values: nobody |
+| `none_of` | is none of the values, or is not reported |
+| `at_least` | is this number or higher |
+| `at_most` | is this number or lower |
+| `is_set` | has any value |
+| `is_not_set` | is not reported, or is empty |
+
+- All rules must fit. For "one or the other", make two messages.
+- Names and texts must be exactly equal, including capital letters. Numbers are
+  compared by value: `"3"` fits `3` and `3.0`.
+- True or false is written as `"true"` or `"false"`.
+- When the app reports a list, one fitting item is enough. For `none_of`, one
+  listed item is enough to hide the message.
+- `at_least` and `at_most` use only the first value. When it is not a number, the
+  message never shows.
 
 ## `frequency`
 
@@ -317,6 +355,9 @@ warnings.
 The preview and the checks follow the current package. Apps that still use an
 older version differ here, until they update:
 
+- **`targeting.rules` is ignored**, so everyone who fits the other fields sees the
+  message. Set `minAppVersion` to the first version of your app with a newer
+  package. The dashboard warns while that field is empty.
 - `crossAxisAlignment: baseline` makes the message fail to draw, except on
   `modal`. The dashboard warns about it.
 - `style.showCloseButton` and the `minimumSize` of a button have no effect.

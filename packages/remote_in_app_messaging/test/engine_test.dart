@@ -44,6 +44,22 @@ const IamUserContext _androidProdUser = IamUserContext(
   roles: <String>['member'],
 );
 
+Future<bool> _fits(
+  List<IamTargetingRule> rules,
+  Map<String, Object?> attributes,
+) async {
+  final engine = InAppMessagingEngine(stateStore: InMemoryIamStateStore());
+  final res = await engine.evaluate(
+    messages: <InAppMessage>[
+      _baseMessage(targeting: IamTargeting(rules: rules)),
+    ],
+    triggerCtx: const IamTriggerContext.launch(),
+    user: _androidProdUser.copyWith(attributes: attributes),
+    globallyEnabled: true,
+  );
+  return res != null;
+}
+
 void main() {
   group('InAppMessagingEngine - gates', () {
     test('global disabled → null', () async {
@@ -243,6 +259,80 @@ void main() {
         globallyEnabled: true,
       );
       expect(res, isNotNull);
+    });
+
+    test('rules compare what the host reports', () async {
+      const reported = <String, Object?>{
+        'plan': 'gold',
+        'points': 250,
+        'rating': 4.5,
+        'whole': 3.0,
+        'typed': '90',
+        'member': true,
+        'interests': ['food', 'travel'],
+        'scores': [10, 80],
+        'nothing': null,
+        'blank': '',
+        'empty': <String>[],
+      };
+      for (final (attribute, op, values, shows) in [
+        ('plan', IamRuleOp.anyOf, ['silver', 'gold'], true),
+        ('plan', IamRuleOp.anyOf, ['Gold'], false),
+        ('plan', IamRuleOp.anyOf, <String>[], false),
+        ('points', IamRuleOp.anyOf, ['250'], true),
+        ('points', IamRuleOp.anyOf, ['250.0'], true),
+        ('rating', IamRuleOp.anyOf, ['4.5'], true),
+        ('whole', IamRuleOp.anyOf, ['3'], true),
+        ('member', IamRuleOp.anyOf, ['true'], true),
+        ('interests', IamRuleOp.anyOf, ['music', 'travel'], true),
+        ('interests', IamRuleOp.anyOf, ['music'], false),
+        ('missing', IamRuleOp.anyOf, ['gold'], false),
+        ('plan', IamRuleOp.noneOf, ['silver'], true),
+        ('plan', IamRuleOp.noneOf, ['gold'], false),
+        ('interests', IamRuleOp.noneOf, ['travel'], false),
+        ('missing', IamRuleOp.noneOf, ['gold'], true),
+        ('points', IamRuleOp.atLeast, ['250'], true),
+        ('points', IamRuleOp.atLeast, ['250.5'], false),
+        ('typed', IamRuleOp.atLeast, ['100'], false),
+        ('scores', IamRuleOp.atLeast, ['50'], true),
+        ('plan', IamRuleOp.atLeast, ['0'], false),
+        ('missing', IamRuleOp.atLeast, ['0'], false),
+        ('points', IamRuleOp.atLeast, ['many'], false),
+        ('points', IamRuleOp.atLeast, <String>[], false),
+        ('points', IamRuleOp.atMost, ['250'], true),
+        ('points', IamRuleOp.atMost, ['249'], false),
+        ('missing', IamRuleOp.atMost, ['1000'], false),
+        ('plan', IamRuleOp.isSet, <String>[], true),
+        ('nothing', IamRuleOp.isSet, <String>[], false),
+        ('blank', IamRuleOp.isSet, <String>[], false),
+        ('empty', IamRuleOp.isSet, <String>[], false),
+        ('missing', IamRuleOp.isNotSet, <String>[], true),
+        ('plan', IamRuleOp.isNotSet, <String>[], false),
+      ]) {
+        final rule = IamTargetingRule(
+          attribute: attribute,
+          op: op,
+          values: values,
+        );
+        expect(
+          await _fits([rule], reported),
+          shows,
+          reason: '$rule',
+        );
+      }
+    });
+
+    test('every rule must fit', () async {
+      const gold = IamTargetingRule(attribute: 'plan', values: ['gold']);
+      const rich = IamTargetingRule(
+        attribute: 'points',
+        op: IamRuleOp.atLeast,
+        values: ['100'],
+      );
+      const person = {'plan': 'gold', 'points': 50};
+      expect(await _fits([gold], person), isTrue);
+      expect(await _fits([gold, rich], person), isFalse);
+      expect(await _fits([gold, rich], {...person, 'points': 100}), isTrue);
     });
   });
 

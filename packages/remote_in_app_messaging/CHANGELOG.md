@@ -1,5 +1,9 @@
 ## Unreleased
 
+- Add `targeting.rules`, which target anything the app reports about a user,
+  such as a plan, a city or a number of points. Report it in the new
+  `IamUserContext.attributes`. See `doc/targeting-and-frequency.md`. Older
+  versions of the package ignore `rules`, so set `minAppVersion` too.
 - Fix: an SVG that cannot be loaded shows the error tile instead of spinning
   forever. The `errorBuilder` of `buildIamImage` now works for SVG too.
 - Fix: `crossAxisAlignment: baseline` no longer crashes the message. It is drawn

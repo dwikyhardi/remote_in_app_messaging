@@ -39,3 +39,19 @@ enum IamDismissBehavior {
   @JsonValue('allow_retry')
   allowRetry,
 }
+
+/// How an `IamTargetingRule` compares an attribute of the user.
+enum IamRuleOp {
+  @JsonValue('any_of')
+  anyOf,
+  @JsonValue('none_of')
+  noneOf,
+  @JsonValue('at_least')
+  atLeast,
+  @JsonValue('at_most')
+  atMost,
+  @JsonValue('is_set')
+  isSet,
+  @JsonValue('is_not_set')
+  isNotSet,
+}
