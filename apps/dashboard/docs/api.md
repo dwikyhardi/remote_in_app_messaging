@@ -141,7 +141,8 @@ Version = {"number":int,"kind":"publish"|"rollback","sourceNumber":int|null,"not
            "createdAt":s,"createdBy":s,"messageCount":int,"current":bool}
 ```
 
-Publishing refuses any error-level issue with `422`. A rollback does not touch drafts.
+Publishing refuses any error-level issue with `422`, and so does a rollback, with
+the checks of today. A rollback does not touch drafts.
 Both answer `409 nothing_to_publish` when apps already get the same document.
 
 ## Read tokens

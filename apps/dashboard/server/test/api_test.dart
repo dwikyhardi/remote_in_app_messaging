@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:test/test.dart';
 
 import 'support.dart';
@@ -481,6 +483,55 @@ void main() {
         409,
         'nothing_to_publish',
       );
+    });
+
+    test('rollback is refused when today\'s checks find an error', () async {
+      await add('hello');
+      await dashboard.publish();
+      await add('second');
+      await dashboard.publish();
+      // As if version 1 was published before the checks became stricter.
+      final row = dashboard.db
+          .select('SELECT rowid, document FROM versions WHERE number = 1')
+          .singleWhere((row) => (row['document'] as String).contains('hello'));
+      final old = jsonDecode(row['document'] as String) as Map;
+      ((old['messages'] as List).single['variants'][0]['content']
+          as Map)['primaryCta'] = {
+        'label': 'Open',
+        'action': 'deep_link',
+        'url': 'JavaScript:alert(1)',
+      };
+      dashboard.db.execute('UPDATE versions SET document = ? WHERE rowid = ?', [
+        jsonEncode(old),
+        row['rowid'],
+      ]);
+      final served = (await dashboard.get(readProduction)).text;
+
+      final refused = await dashboard.send(
+        'POST',
+        '$shopProduction/versions/1/rollback',
+        body: {'publishedNumber': 2},
+      );
+      expectError(refused, 422, 'invalid');
+      final error = refused.json['error'];
+      expect(
+        error['message'],
+        allOf(
+          startsWith(
+            'Version 1 cannot be made live again. Message "hello", link '
+            '"JavaScript:alert(1)": Apps refuse an address',
+          ),
+          endsWith(
+            'Open version 1, choose Copy into drafts, fix it in the editor, '
+            'and publish.',
+          ),
+        ),
+      );
+      expect(error['issues'][0]['code'], 'unsafe_address');
+      expect((await dashboard.get(readProduction)).text, served);
+      final versions =
+          await dashboard.ok('GET', '$shopProduction/versions') as List;
+      expect([for (final v in versions) v['number']], [2, 1]);
     });
 
     test('discard and to-draft replace the draft', () async {

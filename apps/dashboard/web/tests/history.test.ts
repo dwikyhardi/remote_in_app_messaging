@@ -1,5 +1,7 @@
 // The History page and one version, in real Chrome against the real server. Build first, see harness.ts.
 import assert from 'node:assert/strict';
+import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { after, before, test } from 'node:test';
 import type { Page } from 'playwright-core';
 import { openPage, startDashboard } from './harness.ts';
@@ -55,6 +57,27 @@ test('makes an old version live after one yes', async (t) => {
 
   await page.getByRole('link', { name: 'View version 1' }).click();
   await text(page, 'It has the same content as version 3, which is live now.').waitFor();
+});
+
+test('an old version that today\'s checks refuse does not go live, and says what to do', async (t) => {
+  const { env, at } = await twoVersions();
+  // As if version 1 was published before the checks became stricter.
+  const db = new DatabaseSync(join(dashboard.dataDir, 'dashboard.db'));
+  const where = `number = 1 AND env_id = (SELECT envs.id FROM envs JOIN apps ON apps.id = envs.app_id WHERE apps.slug = ? AND envs.slug = 'production')`;
+  const slug = env.split('/')[3]!;
+  const old = JSON.parse((db.prepare(`SELECT document FROM versions WHERE ${where}`).get(slug) as { document: string }).document);
+  old.messages[0].variants[0].content.primaryCta = { label: 'Open', action: 'deep_link', url: 'javascript:alert(1)' };
+  db.prepare(`UPDATE versions SET document = ? WHERE ${where}`).run(JSON.stringify(old), slug);
+  db.close();
+
+  const page = await openPage(t, dashboard, at('history'));
+  await page.getByRole('button', { name: 'Make this version live again' }).click();
+  await page.getByRole('dialog', { name: 'Make version 1 live again?' }).getByRole('button', { name: 'Make it live' }).click();
+  const notice = page.getByRole('alert').filter({ hasText: 'Version 1 cannot be made live again. Message "promo", link "javascript:alert(1)": Apps refuse an address' });
+  await notice.getByText(/Open version 1, choose Copy into drafts, fix it in the editor, and publish\.$/).waitFor();
+  await heading(page, 'Version 2 (live now)').waitFor();
+  assert.equal(await heading(page, 'Version 3 (live now)').count(), 0);
+  assert.equal((await draftOf(env)).published.number, 2, 'apps still get version 2');
 });
 
 test('compares with the live version and shows the raw messages', async (t) => {

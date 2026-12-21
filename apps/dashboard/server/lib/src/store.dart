@@ -514,6 +514,16 @@ FROM envs e JOIN apps a ON a.id = e.app_id''';
     final row = _env(app, env);
     _expect(row['published_number'], publishedNumber);
     final old = _version(row, number);
+    // The same checks as publishing: they may have become stricter since.
+    final document = jsonDecode(old['document'] as String);
+    final messages =
+        (document is Json ? document['messages'] : document) as List;
+    final errors = checkMessages(
+      messages,
+    ).where((issue) => issue.level == IssueLevel.error).toList();
+    if (errors.isNotEmpty) {
+      throw ApiError.invalid(_notAgain(number, messages, errors.first), errors);
+    }
     return _addVersion(
       row,
       'rollback',
@@ -524,6 +534,38 @@ FROM envs e JOIN apps a ON a.id = e.app_id''';
       by: by,
     );
   });
+
+  /// Says what in version [number] stops it from going live again, and how to
+  /// go on.
+  static String _notAgain(int number, List<Object?> messages, Issue issue) {
+    final where = RegExp(r'^messages\[(\d+)\]\.?(.*)$').firstMatch(issue.path);
+    final message = where == null ? null : messages[int.parse(where[1]!)];
+    final id = message is Map ? message['id'] : null;
+    var value = message;
+    for (final step in RegExp(r'\w+').allMatches(where?[2] ?? '')) {
+      final key = step[0]!;
+      value = value is List
+          ? value.elementAtOrNull(int.tryParse(key) ?? -1)
+          : value is Map
+          ? value[key]
+          : null;
+    }
+    final kind = issue.path.endsWith('.imageUrl')
+        ? 'image'
+        : issue.path.endsWith('.url')
+        ? 'link'
+        : null;
+    final shown = value is String && value.length > 80
+        ? '${value.substring(0, 80)}...'
+        : value;
+    final what = [
+      if (id is String) 'Message "$id"',
+      if (kind != null && shown is String) '$kind "$shown"' else issue.path,
+    ].join(', ');
+    return 'Version $number cannot be made live again. $what: '
+        '${issue.message} Open version $number, choose Copy into drafts, fix '
+        'it in the editor, and publish.';
+  }
 
   Json _addVersion(
     Row env,
