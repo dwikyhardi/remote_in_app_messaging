@@ -104,6 +104,8 @@ export async function openPage(t: TestContext, dashboard: Dashboard, address = '
   // Chrome logs every answer above 399, which many tests want.
   page.on('console', (message) => message.type() === 'error' && !message.text().startsWith('Failed to load resource') && add(message.text()));
   t.after(async () => {
+    // A route of the test may still be reading an answer; closing first would break it after the test ended.
+    if (!page.isClosed()) await page.unrouteAll({ behavior: 'wait' });
     await context.close();
     assert.deepEqual(faults, [], 'the page logged errors');
   });

@@ -83,7 +83,7 @@ export function AppsPage() {
   return (
     <div className="apps">
       <header className="bar">
-        <span className="apps-name">In-app messages</span>
+        <span className="apps-name ellipsis">In-app messages</span>
         <span className="grow" />
         <BarActions />
       </header>
