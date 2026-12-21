@@ -8,7 +8,8 @@ In-app messages for Flutter, driven by JSON.
 | [`apps/dashboard`](apps/dashboard) | A self-hosted web dashboard for writing, previewing and publishing the messages. |
 
 Flutter is pinned in [`.fvmrc`](.fvmrc). Run every Flutter and Dart command through
-[FVM](https://fvm.app), from inside the folder you are working on.
+[FVM](https://fvm.app), from inside the folder you are working on. The dashboard's
+web page also needs Node: see [its README](apps/dashboard/README.md#development).
 
 ## License
 

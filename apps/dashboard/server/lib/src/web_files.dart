@@ -39,7 +39,11 @@ class WebFiles {
     final etag = await served.etag;
     final headers = {
       'etag': etag,
-      'cache-control': 'no-cache',
+      // The page's own files in assets/ carry a hash of their content in
+      // their name, so a new version never reuses one of their names.
+      'cache-control': address.startsWith('assets/')
+          ? 'public, max-age=31536000, immutable'
+          : 'no-cache',
       'vary': 'Accept-Encoding',
     };
     if (etagMatches(request.headers['if-none-match'], etag)) {

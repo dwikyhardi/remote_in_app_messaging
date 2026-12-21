@@ -72,10 +72,10 @@ docker compose up -d --build
 docker compose logs dashboard
 ```
 
-The first build takes a while, because it downloads Flutter. The log ends with a
-setup code: go on with [First start](#first-start-make-your-account). Until you
-set up [HTTPS](#https), it also warns that passwords travel unprotected. That is
-fine while only this computer can open the dashboard.
+The first build takes a while, because it downloads Flutter and Node. The log ends
+with a setup code: go on with [First start](#first-start-make-your-account). Until
+you set up [HTTPS](#https), it also warns that passwords travel unprotected. That
+is fine while only this computer can open the dashboard.
 
 `compose.yaml` keeps the dashboard on `127.0.0.1:8080`, so only the same computer
 can open it. All data is in the Docker volume `iam-dashboard_data`. The container
@@ -97,8 +97,9 @@ on it.
 ## Start without Docker
 
 You need Flutter in the version named in [`.fvmrc`](../../../.fvmrc), with
-[FVM](https://fvm.app) or installed directly. Build on the same kind of computer
-(system and CPU) as the server:
+[FVM](https://fvm.app) or installed directly, and [Node](https://nodejs.org) 24 or
+newer. Both are needed only to build: the server runs without them. Build on the
+same kind of computer (system and CPU) as the server:
 
 ```sh
 tool/build.sh
@@ -222,7 +223,7 @@ With Docker, put settings in `.env` next to `compose.yaml`, then run
 | `IAM_HOST` | `127.0.0.1` | Address to listen on. Docker: set by `compose.yaml` |
 | `IAM_PORT` | `8080` | Port to listen on |
 | `IAM_DATA_DIR` | `./data` | Folder for the database and keys. Docker: `/data` |
-| `IAM_WEB_DIR` | `../web` next to the program | Folder of the built web app |
+| `IAM_WEB_DIR` | `../web` next to the program | Folder of the built web page |
 | `IAM_PUBLIC_URL` | empty | Address people open, such as `https://iam.example.com`, without a path |
 | `IAM_TRUST_PROXY` | `false` | `true` when a reverse proxy is in front. See [HTTPS](#https) |
 | `IAM_SESSION_DAYS` | `7` | How many days a login lasts, 1 to 365 |

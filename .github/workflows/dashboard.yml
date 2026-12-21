@@ -45,12 +45,27 @@ jobs:
           fvm dart format --output=none --set-exit-if-changed .
           fvm dart analyze
           fvm dart test
-      - name: Web app
-        working-directory: apps/dashboard/app
+      - name: Rules and phone preview
+        working-directory: apps/dashboard/flutter
         run: |
           fvm flutter pub get --enforce-lockfile
           fvm dart format --output=none --set-exit-if-changed .
           fvm flutter analyze --no-pub
           fvm flutter test --no-pub
+      - uses: actions/setup-node@v4
+        with:
+          # The version in "engines".
+          node-version-file: apps/dashboard/web/package.json
+          cache: npm
+          cache-dependency-path: apps/dashboard/web/package-lock.json
+      - name: Web page
+        working-directory: apps/dashboard/web
+        run: |
+          npm ci
+          npm run check
       - name: Build everything
         run: apps/dashboard/tool/build.sh
+      # In the Google Chrome that GitHub's Ubuntu runners come with.
+      - name: Browser tests
+        working-directory: apps/dashboard/web
+        run: npm test

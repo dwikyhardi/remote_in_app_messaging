@@ -46,6 +46,72 @@ void main() {
     expect((await dashboard.get('/assets/a%20b.json')).text, '{}');
   });
 
+  test('only files of the preview may be framed, by the dashboard', () async {
+    write('web/preview/index.html', '<p>Hello</p>');
+    dashboard.restart();
+    // Nothing from elsewhere, and no inline styles, for the page itself.
+    const strict =
+        "default-src 'self'; script-src 'self'; style-src 'self'; "
+        "img-src 'self'; connect-src 'self'; font-src 'self'; "
+        "object-src 'none'; base-uri 'self'; form-action 'self'; "
+        "frame-ancestors 'none'";
+    final page = await dashboard.get('/index.html');
+    final preview = await dashboard.get('/preview/index.html');
+    expect(page.headers['content-security-policy'], strict);
+    expect(page.headers['access-control-allow-origin'], isNull);
+    // The same file elsewhere has the same headers, except these two.
+    expect(preview.headers, {
+      ...page.headers,
+      'content-security-policy':
+          "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; "
+          "style-src 'self' 'unsafe-inline'; "
+          "img-src 'self' data: blob: http: https:; "
+          "connect-src 'self' data: blob: http: https:; "
+          "font-src 'self' data:; object-src 'none'; base-uri 'self'; "
+          "form-action 'self'; frame-ancestors 'self'",
+      'access-control-allow-origin': '*',
+    });
+
+    for (final path in [
+      '/', '/main.dart.mjs', '/previews', '/Preview/index.html', //
+      '/assets/preview/x', '/nothing', '/healthz', '/api/session',
+      '/api/preview/x',
+    ]) {
+      final answer = await dashboard.get(path);
+      expect(
+        answer.headers['content-security-policy'],
+        strict,
+        reason: path,
+      );
+      expect(
+        answer.headers['access-control-allow-origin'],
+        isNull,
+        reason: path,
+      );
+    }
+    // Apps read published files from anywhere, the preview or not.
+    final read = await dashboard.get('/v1/preview/x');
+    expect(read.headers['content-security-policy'], strict);
+  });
+
+  test('keeps only the hashed files of the page for good', () async {
+    write('web/assets/index-Ab12.js', '1');
+    write('web/preview/assets/FontManifest.json', '[]');
+    dashboard.restart();
+    expect(
+      (await dashboard.get('/assets/index-Ab12.js')).headers['cache-control'],
+      'public, max-age=31536000, immutable',
+    );
+    for (final path in [
+      '/',
+      '/index.html',
+      '/preview/assets/FontManifest.json',
+    ]) {
+      final answer = await dashboard.get(path);
+      expect(answer.headers['cache-control'], 'no-cache', reason: path);
+    }
+  });
+
   test('serves the packed file only to browsers that accept it', () async {
     Future<Answer> get(String path, String accept) => dashboard.send(
       'GET',

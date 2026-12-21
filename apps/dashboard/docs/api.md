@@ -180,7 +180,7 @@ Environment variables win over the config file (`KEY=value` lines) named by
 | `IAM_HOST` | `127.0.0.1` | Address to listen on |
 | `IAM_PORT` | `8080` | Port to listen on |
 | `IAM_DATA_DIR` | `./data` | Folder for the database and keys |
-| `IAM_WEB_DIR` | `../web` next to the program | Built web app |
+| `IAM_WEB_DIR` | `../web` next to the program | Built web page |
 | `IAM_PUBLIC_URL` | empty | Address people open, such as `https://iam.example.com` |
 | `IAM_TRUST_PROXY` | `false` | Use the last `X-Forwarded-For` entry as the client address for login limits |
 | `IAM_SESSION_DAYS` | `7` | How long a login lasts |

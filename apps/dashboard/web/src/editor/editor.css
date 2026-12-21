@@ -1,0 +1,72 @@
+/* The message editor: the form at the left, the phone at the right from 1000 px, and its buttons at the bottom. */
+
+/* The summary of problems keeps the field people type in where it is by itself; the browser must not add to that. */
+html:has(.editor) { overflow-anchor: none; }
+
+.editor-main { display: flex; flex-direction: column; min-width: 0; min-height: calc(100dvh - var(--bar)); }
+.editor-form { flex: 1; display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-content: start; width: 100%; max-width: 892px; margin: 0 auto; padding: 16px; }
+.editor-form .card { gap: 16px; }
+
+.editor-bar { position: sticky; bottom: 0; z-index: 5; display: grid; gap: 8px; padding: 12px 16px; background: var(--surface); border-top: 1px solid var(--line); }
+.editor-problem { max-height: 120px; overflow-y: auto; }
+.editor-show { margin-right: auto; }
+/* All three buttons in one line on a small phone. */
+@media (max-width: 400px) {
+  .editor-bar { padding-inline: 8px; }
+}
+
+/* The phone places itself: beside the page from 1000 px, over it below that. */
+@media (min-width: 1000px) {
+  .editor-show { display: none; }
+  /* The room of the phone, before it has loaded, so that the form does not move when it comes. */
+  .shell:has(.editor) { padding-right: 380px; }
+}
+/* With the phone beside the form there is no room for the pages at the left as well. */
+@media (min-width: 1000px) and (max-width: 1219px) {
+  .shell:has(.editor) { grid-template-columns: minmax(0, 1fr); }
+  .shell:has(.editor) .side { display: none; }
+  .shell:has(.editor) .only-narrow { display: contents; }
+}
+
+/* Problems */
+.editor-summary:empty { display: none; }
+.editor-headline { font-size: 1rem; font-weight: 600; }
+.editor-problems { display: grid; }
+.editor-problems .btn { justify-content: flex-start; padding-inline: 0; color: inherit; font-weight: 400; text-align: left; }
+.editor-issue { display: flex; gap: 8px; align-items: start; font-size: 0.875rem; line-height: 1.25rem; overflow-wrap: anywhere; }
+.editor-issue.error { color: var(--bad); }
+.editor-issue.warning > .icon { color: var(--warn); }
+.editor-notes { display: grid; gap: 4px; }
+.editor-notes > p { font-size: 0.875rem; }
+.editor-notes > p > .btn { vertical-align: middle; }
+
+/* Fields */
+.editor-group, .editor-place { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.editor-group { gap: 12px; }
+.editor-place { gap: 4px; }
+.editor-fields { display: flex; flex-wrap: wrap; gap: 16px 12px; }
+.editor-fields > * { flex: 1 1 100%; }
+.editor-fields > .narrow { flex: 0 1 240px; }
+.editor-line { display: block; }
+.editor-look { font-size: 1.0625rem; }
+.editor-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+.editor-chips { gap: 8px; }
+.editor-tag { display: inline-flex; align-items: center; max-width: 100%; min-height: 32px; padding-left: 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-m); font-size: 0.875rem; line-height: 1.25rem; overflow-wrap: anywhere; }
+.editor-tag.error { border-color: var(--bad); color: var(--bad); }
+.editor-tag > .btn { margin-block: -5px; }
+
+.editor-date { align-items: end; gap: 8px 12px; }
+.editor-date > .field { flex: 0 1 200px; }
+.editor-param > .row { align-items: end; gap: 8px; }
+.editor-param .field { flex: 1 1 160px; }
+
+.editor-swatch { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border: 1px solid var(--line-strong); border-radius: 4px; }
+.editor-swatch.big { width: 48px; height: 48px; }
+.editor-palette { gap: 0; }
+
+/* Layouts of a new message */
+.editor-layout { display: flex; gap: 16px; align-items: center; color: inherit; text-decoration: none; }
+.editor-layout:hover { background: var(--sunken); }
+.editor-layout > .icon { color: var(--accent); }
+.editor-layout small { display: block; }

@@ -1,14 +1,18 @@
-# Build from the repository root, because the web app uses packages/:
+# Build from the repository root, because the web page uses packages/:
 #   docker build -f apps/dashboard/Dockerfile -t iam-dashboard .
 # or run `docker compose build` in apps/dashboard.
 
-# The web app is the same for every CPU, so it is built once, on the CPU of the
-# computer that builds. Flutter comes from git because its ready-made Linux
-# archives exist only for x64.
+# The web page is the same for every CPU, so it is built once, on the CPU of the
+# computer that builds. Node builds the page; Flutter builds its checks and the
+# phone preview. Neither is in the final image.
+FROM --platform=$BUILDPLATFORM node:26.15.1-trixie-slim AS node
+
+# Flutter comes from git because its ready-made Linux archives exist only for x64.
+# Node needs libatomic1.
 FROM --platform=$BUILDPLATFORM debian:trixie-20261218-slim AS web
 RUN apt-get update \
   && apt-get install -y --no-install-recommends \
-    brotli ca-certificates curl git unzip \
+    brotli ca-certificates curl git libatomic1 unzip \
   && rm -rf /var/lib/apt/lists/*
 ENV PATH=/opt/flutter/bin:$PATH
 WORKDIR /src
@@ -18,15 +22,20 @@ RUN version=$(sed -n 's/.*"flutter": *"\([^"]*\)".*/\1/p' .fvmrc) \
     https://github.com/flutter/flutter.git /opt/flutter \
   && flutter precache --web
 
-# Only the files `pub get` reads, so a code change does not download again.
+# Only the files `pub get` and `npm ci` read, so a code change does not
+# download again.
 COPY packages/remote_in_app_messaging/pubspec.yaml packages/remote_in_app_messaging/
 COPY apps/dashboard/shared/pubspec.yaml apps/dashboard/shared/
-COPY apps/dashboard/app/pubspec.yaml apps/dashboard/app/pubspec.lock apps/dashboard/app/
-RUN cd apps/dashboard/app && flutter pub get --enforce-lockfile
+COPY apps/dashboard/flutter/pubspec.yaml apps/dashboard/flutter/pubspec.lock apps/dashboard/flutter/
+RUN cd apps/dashboard/flutter && flutter pub get --enforce-lockfile
+COPY --from=node /usr/local /usr/local
+COPY apps/dashboard/web/package.json apps/dashboard/web/package-lock.json apps/dashboard/web/
+RUN cd apps/dashboard/web && npm ci
 
 COPY packages/remote_in_app_messaging packages/remote_in_app_messaging
 COPY apps/dashboard/shared apps/dashboard/shared
-COPY apps/dashboard/app apps/dashboard/app
+COPY apps/dashboard/flutter apps/dashboard/flutter
+COPY apps/dashboard/web apps/dashboard/web
 COPY apps/dashboard/tool apps/dashboard/tool
 RUN apps/dashboard/tool/build.sh web
 

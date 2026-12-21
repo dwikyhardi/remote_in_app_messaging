@@ -2,9 +2,11 @@
 # Builds the dashboard into apps/dashboard/dist:
 #   bin/iam_dashboard   the server program
 #   lib/                SQLite, loaded by the server
-#   web/                the web app, with compressed copies next to the files
+#   web/                the web page, with compressed copies next to the files;
+#                       web/preview/ is the phone preview, in Flutter
 #
 # Usage: tool/build.sh [server|web]     without an argument: both
+# The web page needs Flutter (see .fvmrc) and Node (see web/package.json).
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -25,13 +27,26 @@ if command -v fvm >/dev/null; then
   flutter() { fvm flutter "$@"; }
 fi
 
+# Also finds the Flutter folder, with FVM or without.
 check_flutter_version() {
-  local wanted actual
+  local wanted actual about
   wanted=$(sed -n 's/.*"flutter": *"\([^"]*\)".*/\1/p' ../../.fvmrc)
-  actual=$(flutter --version --machine |
-    sed -n 's/.*"frameworkVersion": *"\([^"]*\)".*/\1/p')
+  about=$(flutter --version --machine)
+  actual=$(sed -n 's/.*"frameworkVersion": *"\([^"]*\)".*/\1/p' <<<"$about")
   if [ "$wanted" != "$actual" ]; then
     echo "This project needs Flutter $wanted (see .fvmrc), found '$actual'." >&2
+    exit 1
+  fi
+  flutter_root=$(sed -n 's/.*"flutterRoot": *"\([^"]*\)".*/\1/p' <<<"$about")
+}
+
+check_node_version() {
+  local wanted actual
+  wanted=$(sed -n 's/.*"node": *">=\([0-9]*\).*/\1/p' web/package.json)
+  actual=$(node --version 2>/dev/null | sed -n 's/^v\([0-9]*\).*/\1/p') || true
+  if [ -z "$actual" ] || [ "$actual" -lt "$wanted" ]; then
+    echo "The web page needs Node $wanted or newer (see web/package.json)," \
+      "found '${actual:-no Node}'. Get it from https://nodejs.org." >&2
     exit 1
   fi
 }
@@ -50,16 +65,33 @@ build_server() {
 }
 
 build_web() {
-  echo "==> Web app"
+  echo "==> Web page"
+  check_node_version
   check_flutter_version
+  local kernel=$flutter_root/bin/cache/flutter_web_sdk/kernel
+  [ -d "$kernel" ] || flutter precache --web
   (
-    cd app
+    cd flutter
     flutter pub get --enforce-lockfile
-    flutter build web --release --wasm --no-web-resources-cdn --no-pub
+    # The checks of the server, as JavaScript for the page. They use Flutter's
+    # web libraries, so only the dart of this Flutter can compile them.
+    "$flutter_root/bin/dart" compile js -O2 --no-source-maps \
+      --platform-binaries="$kernel" -o ../web/public/rules.js lib/rules.dart
+    rm -f ../web/public/rules.js.deps
+    flutter build web --release --wasm --no-web-resources-cdn --no-pub \
+      --base-href /preview/
+  )
+  rm -rf web/public/preview
+  cp -R flutter/build/web web/public/preview
+  (
+    cd web
+    npm ci
+    npm run check
+    npm run build
   )
   rm -rf "$dist/web"
   mkdir -p "$dist"
-  cp -R app/build/web "$dist/web"
+  cp -R web/dist "$dist/web"
   remove_unused_files
   echo "==> Compressing"
   # A compressed copy that saves less than a tenth is not worth keeping.
@@ -86,9 +118,10 @@ remove_unused_files() {
   # The Flutter loader asks for these two engines only when the app turns them
   # on. canvaskit/ and skwasm_heavy stay: Firefox, Safari and older browsers
   # use them.
+  local preview=$dist/web/preview
   if ! grep -Eq 'enableWimp["'\'']?: *(true|!0)|preferWebParagraph["'\'']?: *(true|!0)' \
-    "$dist/web/index.html" "$dist/web/flutter_bootstrap.js"; then
-    rm -rf "$dist"/web/canvaskit/wimp.* "$dist/web/canvaskit/webparagraph"
+    "$preview/index.html" "$preview/flutter_bootstrap.js"; then
+    rm -rf "$preview"/canvaskit/wimp.* "$preview/canvaskit/webparagraph"
   fi
 }
 
@@ -103,12 +136,24 @@ total_bytes() {
   echo "$sum"
 }
 
-megabytes() {
-  awk -v bytes="$1" 'BEGIN { printf "%.1f MB", bytes / 1000000 }'
+size() {
+  awk -v bytes="$1" 'BEGIN {
+    if (bytes < 1000000) printf "%d kB", bytes / 1000
+    else printf "%.1f MB", bytes / 1000000
+  }'
 }
 
+# What the page needs before people can type, and apart from it what the phone
+# preview needs to show its first message.
 first_load_files() {
   local web=$dist/web
+  if [ "$1" = page ]; then
+    # Parts loaded later, such as the preview panel, are not named here.
+    printf '%s\n' "$web/index.html" "$web/rules.js"
+    grep -o '/assets/[^"]*' "$web/index.html" | sed "s|^|$web|"
+    return
+  fi
+  web=$web/preview
   printf '%s\n' "$web/index.html" "$web/flutter_bootstrap.js" \
     "$web/main.dart.mjs" "$web/main.dart.wasm" \
     "$web/canvaskit/skwasm.js" "$web/canvaskit/skwasm.wasm" \
@@ -119,13 +164,16 @@ first_load_files() {
 
 print_sizes() {
   echo "==> Sizes"
-  echo "dist, everything:       $(megabytes "$(find "$dist" -type f | total_bytes)")"
+  printf '%-30s%s\n' "dist, everything:" "$(size "$(find "$dist" -type f | total_bytes)")"
   [ -d "$dist/web" ] || return 0
-  echo "first load, raw:        $(megabytes "$(first_load_files | total_bytes)")"
-  echo "first load, gzip:       $(megabytes "$(first_load_files | total_bytes .gz)")"
-  if [ -f "$dist/web/main.dart.wasm.br" ]; then
-    echo "first load, brotli:     $(megabytes "$(first_load_files | total_bytes .br)")"
-  fi
+  local part kind
+  for part in page preview; do
+    for kind in raw gzip brotli; do
+      [ $kind != brotli ] || command -v brotli >/dev/null || continue
+      printf '%-30s%s\n' "$part, first load, $kind:" "$(size "$(first_load_files $part |
+        total_bytes "$(sed 's/raw//; s/gzip/.gz/; s/brotli/.br/' <<<$kind)")")"
+    done
+  done
 }
 
 [ "$part" = web ] || build_server

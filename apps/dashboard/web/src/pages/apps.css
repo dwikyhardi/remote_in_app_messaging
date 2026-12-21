@@ -1,0 +1,7 @@
+.apps-name { padding-left: 8px; font-size: 1.125rem; line-height: 1.5rem; font-weight: 600; }
+.apps-envs { display: grid; margin: 0 -8px; }
+.apps-env { display: flex; align-items: center; gap: 16px; min-height: 56px; padding: 8px; border-radius: var(--radius-m); color: var(--ink); text-decoration: none; }
+.apps-env:hover { background: var(--sunken); }
+.apps-env > span { flex: 1; min-width: 0; display: grid; }
+.apps-env b { font-weight: 550; }
+.apps-env > .icon { color: var(--ink-2); }

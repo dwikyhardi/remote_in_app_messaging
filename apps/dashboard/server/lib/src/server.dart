@@ -15,16 +15,33 @@ import 'remote_config/remote_config.dart';
 import 'store.dart';
 import 'web_files.dart';
 
+// The page loads its own files only: untrusted text in a message can neither
+// run, nor load or send anything elsewhere.
 const _securityHeaders = {
+  'content-security-policy':
+      "default-src 'self'; script-src 'self'; style-src 'self'; "
+      "img-src 'self'; connect-src 'self'; font-src 'self'; "
+      "object-src 'none'; base-uri 'self'; form-action 'self'; "
+      "frame-ancestors 'none'",
+  'x-content-type-options': 'nosniff',
+  'referrer-policy': 'no-referrer',
+};
+
+/// For the files of the phone preview. Its page runs in a sandboxed frame of
+/// the dashboard, so that a message can reach neither the login nor the API. To
+/// the browser such a frame belongs to another website, which is why loading
+/// these public files needs the second header. Flutter needs WebAssembly and
+/// inline styles, and the phone shows the pictures of a message from anywhere.
+final Map<String, String> _previewHeaders = {
+  ..._securityHeaders,
   'content-security-policy':
       "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; "
       "style-src 'self' 'unsafe-inline'; "
       "img-src 'self' data: blob: http: https:; "
       "connect-src 'self' data: blob: http: https:; "
       "font-src 'self' data:; object-src 'none'; base-uri 'self'; "
-      "form-action 'self'; frame-ancestors 'none'",
-  'x-content-type-options': 'nosniff',
-  'referrer-policy': 'no-referrer',
+      "form-action 'self'; frame-ancestors 'self'",
+  'access-control-allow-origin': '*',
 };
 
 /// Answers every request of the program.
@@ -78,7 +95,10 @@ Handler dashboardHandler({
     if (!const ['GET', 'HEAD'].contains(request.method)) {
       await discardBody(request);
     }
-    return response.change(headers: _securityHeaders);
+    final isPreview = request.url.pathSegments.firstOrNull == 'preview';
+    return response.change(
+      headers: isPreview ? _previewHeaders : _securityHeaders,
+    );
   };
 }
 

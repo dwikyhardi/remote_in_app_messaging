@@ -149,7 +149,7 @@ void _checkField(_Findings found, FieldType type, Object value, String path) {
     case ColorType():
       if (value is! String) {
         found.wrongType(path, 'a color in quotes, such as "#1E88E5"');
-      } else if (value.isNotEmpty && !_isColor(value)) {
+      } else if (value.isNotEmpty && colorDigits(value) == null) {
         found.warn(
           'color_invalid',
           path,
@@ -305,11 +305,16 @@ void _checkDate(_Findings found, String value, String path) {
   }
 }
 
-/// The same steps as the package's `parseIamColor`.
-bool _isColor(String value) {
+/// The digits of a color as `AARRGGBB`, or null when apps ignore it. The same
+/// steps as the package's `parseIamColor`.
+String? colorDigits(String value) {
   final digits = value.replaceFirst('#', '').trim();
-  return (digits.length == 6 || digits.length == 8) &&
-      int.tryParse(digits, radix: 16) != null;
+  if (int.tryParse(digits, radix: 16) == null) return null;
+  return switch (digits.length) {
+    6 => 'FF$digits',
+    8 => digits,
+    _ => null,
+  };
 }
 
 void _checkWhen(_Findings found, Map<String, dynamic> message) {

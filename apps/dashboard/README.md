@@ -13,8 +13,8 @@ With Docker running, in this folder or at the top of the repository:
 docker compose up --build
 ```
 
-The first start takes a few minutes, because it downloads Flutter. When the
-terminal shows a setup code, open <http://localhost:8080> and enter it. Ctrl+C
+The first start takes a few minutes, because it downloads Flutter and Node. When
+the terminal shows a setup code, open <http://localhost:8080> and enter it. Ctrl+C
 stops the dashboard, and the same command starts it again with your messages.
 Only this computer can open it until you set up HTTPS.
 
@@ -38,17 +38,20 @@ IAM_PORT=8090 docker compose up --build
 |---|---|
 | `shared/` | Checks and comparisons of messages, used by both sides |
 | `server/` | The server: API, database, and the link apps read |
-| `app/` | The web page, in Flutter |
+| `web/` | The web page, in React and TypeScript |
+| `flutter/` | The phone preview, and the checks of `shared/` as JavaScript for the page |
 | `samples/` | Message files the tests use |
 | `tool/` | `build.sh` builds all into `dist/`, `measure.dart` measures it |
 
-Run every command through [FVM](https://fvm.app), after `fvm flutter pub get`
-(`fvm dart pub get` in `shared/` and `server/`):
+Run every Dart and Flutter command through [FVM](https://fvm.app), after
+`fvm flutter pub get` (`fvm dart pub get` in `shared/` and `server/`). The web page
+needs [Node](https://nodejs.org) 24 or newer: run `npm ci` in `web/` first.
 
 | In | Check | Test |
 |---|---|---|
 | `shared/`, `server/` | `fvm dart analyze` | `fvm dart test` |
-| `app/` | `fvm flutter analyze` | `fvm flutter test` |
+| `flutter/` | `fvm flutter analyze` | `fvm flutter test` |
+| `web/` | `npm run check` | `npm test` |
 
 To see your changes in the browser, build and start everything:
 
@@ -59,3 +62,13 @@ dist/bin/iam_dashboard
 
 After a change to only one side, `tool/build.sh server` or `tool/build.sh web` is
 enough. The data is in `data/`, which Git ignores.
+
+While you work on the page, `npm run dev` in `web/` shows every change at once, at
+the address it prints. It needs the server above, and what `tool/build.sh web`
+put into `web/public/`.
+
+`npm test` opens the page in Google Chrome, which must be installed, with the real
+server. It uses `dist/bin` and `web/dist`: run `tool/build.sh` once, and
+`npm run build` after a change to the page. `HEADED=1 npm test` shows the browser.
+To compare the speed of two builds, see the first lines of
+`web/tests/bench/bench.ts`.
