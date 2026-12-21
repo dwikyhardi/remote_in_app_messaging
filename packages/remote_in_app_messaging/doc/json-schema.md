@@ -136,8 +136,9 @@ title, body, or CTA column — the image *is* the message.
 - Tapping the image fires `primaryCta` when present; otherwise the image
   is decorative and only the close button, the barrier, or the system
   back gesture dismisses.
-- A variant with a null / empty `imageUrl` is skipped: it does not count as
-  shown or dismissed, and the next eligible message gets its turn.
+- A variant with a null / empty `imageUrl`, or one that starts with
+  `javascript:`, `data:`, `vbscript:` or `file:`, is skipped: it does not count
+  as shown or dismissed, and the next eligible message gets its turn.
 
 ```json
 {

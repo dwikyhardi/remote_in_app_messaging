@@ -3,7 +3,8 @@ import 'fields.dart';
 
 /// How serious an [Issue] is.
 enum IssueLevel {
-  /// The package would skip the whole message. Blocks publishing.
+  /// The package would skip the whole message, or refuse what it asks for.
+  /// Blocks publishing.
   error,
 
   /// The message loads, but probably does not do what its author wants.
@@ -42,9 +43,9 @@ class Issue {
 
 /// Checks one raw message.
 ///
-/// Reports an [IssueLevel.error] exactly when the package's
-/// `InAppMessagesParser` would skip the message. A message with errors never
-/// shows, so warnings about how it behaves only appear once they are gone.
+/// Reports an [IssueLevel.error] when the package's `InAppMessagesParser`
+/// would skip the message, or when apps refuse an address in it. Warnings
+/// about how it behaves only appear once the errors are gone.
 List<Issue> checkMessage(Object? entry) {
   if (entry is! Map || entry.keys.any((key) => key is! String)) {
     return const [
@@ -75,7 +76,7 @@ List<Issue> checkMessage(Object? entry) {
   _checkWhen(found, message);
   _checkWho(found, message['targeting'] as Map<String, dynamic>? ?? const {});
   _checkVariants(found, message);
-  return found.warnings;
+  return found.errors.isNotEmpty ? found.errors : found.warnings;
 }
 
 /// Checks a list of raw messages, including ids used twice. Paths start with
@@ -661,6 +662,17 @@ void _checkImage(
   required bool imageOnly,
 }) {
   final imageUrl = content['imageUrl'] as String? ?? '';
+  if (_isUnsafeAddress(imageUrl)) {
+    found.error(
+      'unsafe_address',
+      '$path.imageUrl',
+      'Apps refuse an image address that starts with javascript:, data:, '
+          'vbscript: or file:, because it can run code or read files on the '
+          'phone. Use a web address that starts with https://, or the name of '
+          'an image in your app, such as assets/sale.png.',
+    );
+    return;
+  }
   if (imageUrl.isEmpty) {
     if (!imageOnly) return;
     found.warn(
@@ -810,13 +822,37 @@ void _checkAddress(_Findings found, Map<String, dynamic> button, String path) {
     );
   } else if (action == 'external_url' &&
       !RegExp(r'^https?://[^/\s]', caseSensitive: false).hasMatch(url)) {
-    found.warn(
+    found.error(
       'url_not_web',
       '$path.url',
-      'A web address starts with https://. Use deep_link to open a screen in '
-          'your app.',
+      'Apps open only web addresses here, and a web address starts with '
+          'https://. To open a screen in your app, set the action to '
+          'deep_link.',
+    );
+  } else if (action == 'deep_link' && _isUnsafeAddress(url)) {
+    found.error(
+      'unsafe_address',
+      '$path.url',
+      'Apps refuse an address that starts with javascript:, data:, vbscript: '
+          'or file:, because it can run code or read files on the phone. Use '
+          'a screen path, such as /sale, or your app\'s own address, such as '
+          'myapp://sale.',
     );
   }
+}
+
+/// Whether [address] starts with a kind that runs code or reads files where
+/// an app opens it. Like browsers, it ignores case, and spaces, tabs, line
+/// breaks and other control characters, wherever they are.
+bool _isUnsafeAddress(String address) {
+  final bare = address
+      .replaceAll(RegExp(r'[\s\x00-\x1f\x7f]'), '')
+      .toLowerCase();
+  final colon = bare.indexOf(':');
+  return colon > 0 &&
+      const {'javascript', 'data', 'vbscript', 'file'}.contains(
+        bare.substring(0, colon),
+      );
 }
 
 void _checkStyle(

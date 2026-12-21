@@ -199,6 +199,8 @@ Images:
 
 - An address that starts with `http://` or `https://` is loaded from the
   internet. Everything else is the name of an image inside the app.
+- An address that starts with `javascript:`, `data:`, `vbscript:` or `file:` is
+  an error, and apps leave such an image out.
 - PNG, JPEG, WebP, GIF, BMP and SVG work. `.webm` is a video and does not.
 - SVG is recognized by the last four letters of the address. `logo.svg?v=2` is
   not recognized.
@@ -217,6 +219,10 @@ Images:
 - `deep_link` or `external_url` without `url` opens nothing. The app only reports
   `iam_cta_invalid_path` to analytics.
 - The app opens the address, so it decides which addresses work.
+- For `external_url`, an address that does not start with `http://` or
+  `https://` is an error. For `deep_link`, one that starts with `javascript:`,
+  `data:`, `vbscript:` or `file:` is an error, and apps never open it. Your
+  app's own addresses, such as `myapp://sale`, work.
 
 ## Layouts
 

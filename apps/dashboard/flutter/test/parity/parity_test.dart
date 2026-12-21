@@ -8,8 +8,14 @@ import 'package:remote_in_app_messaging/remote_in_app_messaging.dart';
 
 import 'parity.dart';
 
-bool hasError(Object? message) =>
-    checkMessage(message).any((issue) => issue.level == IssueLevel.error);
+/// Errors about an address apps refuse: the package still reads the message,
+/// and leaves the address out instead.
+const _refusedAddress = {'url_not_web', 'unsafe_address'};
+
+bool hasError(Object? message) => checkMessage(message).any(
+  (issue) =>
+      issue.level == IssueLevel.error && !_refusedAddress.contains(issue.code),
+);
 
 /// Fails when the checks and the real parser disagree about [message].
 void expectSameVerdict(Object? message, String what) {

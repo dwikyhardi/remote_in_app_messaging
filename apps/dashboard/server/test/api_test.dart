@@ -397,6 +397,44 @@ void main() {
       );
     });
 
+    test(
+      'is refused while a link could run code, and the live one stays',
+      () async {
+        await add('hello');
+        await dashboard.publish();
+        final saved = await dashboard.ok(
+          'POST',
+          '$shopProduction/draft/messages',
+          {
+            'json': {
+              'id': 'sneaky',
+              'variants': [
+                {
+                  'content': {
+                    'title': 'Hi',
+                    'primaryCta': {
+                      'label': 'Open',
+                      'action': 'deep_link',
+                      'url': 'JavaScript:alert(1)',
+                    },
+                  },
+                },
+              ],
+            },
+          },
+        );
+        // Drafts may hold errors: the editor shows it and says what to do.
+        expect(saved['issues'][0]['code'], 'unsafe_address');
+        final refused = await dashboard.publish();
+        expectError(refused, 422, 'invalid');
+        expect(refused.json['error']['issues'][0]['code'], 'unsafe_address');
+        expect(
+          (await dashboard.get(readProduction)).json['messages'],
+          hasLength(1),
+        );
+      },
+    );
+
     test('needs a change', () async {
       await add('hello');
       expect((await dashboard.publish()).status, 201);

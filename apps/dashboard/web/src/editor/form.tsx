@@ -433,7 +433,7 @@ class Summary extends Component<{ issues: readonly LabelledIssue[]; onGo: (path:
     const { kept } = this.state;
     const errors = issues.filter((issue) => issue.level === 'error').length;
     const headline = !issues.length ? 'The message can be published.'
-      : errors ? `Apps would skip this message: ${count(errors, 'problem')}. You can save it as a draft, but not publish it.`
+      : errors ? `Apps would skip this message, or refuse what it asks for: ${count(errors, 'problem')}. You can save it as a draft, but not publish it.`
       : `${count(issues.length, 'warning')}. The message can be published.`;
     return (
       <div ref={this.box} className="editor-summary" style={kept ? { minHeight: kept } : undefined}>

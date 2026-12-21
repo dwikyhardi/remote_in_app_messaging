@@ -414,13 +414,6 @@ void main() {
         {'$content.primaryCta.action': null},
         ['no_effect $c.primaryCta.url'],
       ),
-      'external address without https': (
-        {
-          '$content.primaryCta.action': 'external_url',
-          '$content.primaryCta.url': 'example.com',
-        },
-        ['url_not_web $c.primaryCta.url'],
-      ),
       'external address with https': (
         {
           '$content.primaryCta.action': 'external_url',
@@ -636,6 +629,83 @@ void main() {
         }
       });
     }
+  });
+
+  group('addresses apps refuse', () {
+    const url = '$content.primaryCta.url';
+    final refused = <String, (Map<String, Object?>, String)>{
+      'web button without https': (
+        {'$content.primaryCta.action': 'external_url', url: 'example.com'},
+        'url_not_web $c.primaryCta.url',
+      ),
+      'web button with a mail address': (
+        {'$content.primaryCta.action': 'external_url', url: 'mailto:a@b.c'},
+        'url_not_web $c.primaryCta.url',
+      ),
+      'web button that runs code, said once': (
+        {
+          '$content.primaryCta.action': 'external_url',
+          url: 'javascript:alert(1)',
+        },
+        'url_not_web $c.primaryCta.url',
+      ),
+      for (final address in [
+        'javascript:alert(1)',
+        'JavaScript:alert(1)',
+        ' java\tscript:alert(1)',
+        '\njavascript:alert(1)',
+        '\u0000javascript:alert(1)',
+        'java\r\nscript:alert(1)',
+        'data:text/html,<b>hi</b>',
+        'VBScript:msgbox(1)',
+        'file:///etc/passwd',
+      ])
+        'in-app link ${jsonEncode(address)}': (
+          {url: address},
+          'unsafe_address $c.primaryCta.url',
+        ),
+      for (final address in ['data:image/png;base64,AAAA', 'FILE:/a.svg'])
+        'image ${jsonEncode(address)}': (
+          {'$content.imageUrl': address},
+          'unsafe_address $c.imageUrl',
+        ),
+    };
+    for (final MapEntry(key: name, value: (changes, expected))
+        in refused.entries) {
+      test(name, () {
+        final issues = checkMessage(message(changes));
+        expect(found(message(changes)), [expected]);
+        expect(issues.single.level, IssueLevel.error);
+        expect(issues.single.message, matches(RegExp(r'\.$')));
+      });
+    }
+
+    for (final (action, address) in [
+      ('deep_link', '/sale'),
+      ('deep_link', 'myapp://sale'),
+      ('deep_link', 'javascript-tips'),
+      ('deep_link', '/help?topic=javascript:alert(1)'),
+      ('external_url', 'https://example.com/data:x'),
+    ]) {
+      test('$action ${jsonEncode(address)} is fine', () {
+        expect(
+          found(
+            message({'$content.primaryCta.action': action, url: address}),
+          ),
+          isEmpty,
+        );
+      });
+    }
+
+    test('warnings wait until a refused address is fixed', () {
+      final changes = {
+        url: 'javascript:alert(1)',
+        'endAt': '2026-01-02T10:00:00',
+      };
+      expect(found(message(changes)), ['unsafe_address $c.primaryCta.url']);
+      changes[url] = '/sale';
+      expect(found(message(changes)), ['time_zone_missing endAt']);
+    });
   });
 
   test('checkMessages adds the place in the list and finds ids used twice', () {

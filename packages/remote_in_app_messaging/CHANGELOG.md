@@ -1,5 +1,11 @@
 ## Unreleased
 
+- Security: a button never hands an address that starts with `javascript:`,
+  `data:`, `vbscript:` or `file:` to `openDeepLink` or `openExternalUrl`. The tap
+  counts as `iam_cta_invalid_path`. An image with such an address is left out,
+  also for a custom `imageBuilder`, and an `image_only_modal` variant with one is
+  skipped. Case, spaces and control characters in the address do not matter.
+  The dashboard refuses to publish such addresses too.
 - Add `targeting.rules`, which target anything the app reports about a user,
   such as a plan, a city or a number of points. Report it in the new
   `IamUserContext.attributes`. See `doc/targeting-and-frequency.md`. Older

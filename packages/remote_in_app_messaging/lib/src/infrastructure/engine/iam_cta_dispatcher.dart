@@ -2,6 +2,7 @@ import 'dart:async';
 
 import '../../domain/entities/iam_cta.dart';
 import '../../domain/entities/iam_enums.dart';
+import '../../domain/iam_address.dart';
 import '../../domain/iam_host_bindings.dart';
 
 /// Outcome of a CTA dispatch.
@@ -54,7 +55,10 @@ class IamCtaDispatcher {
     IamCtaActionParams params,
   ) async {
     final url = params.cta.url;
-    if (url == null || url.isEmpty) return IamCtaResult.invalidPath;
+    // Never handed to the host: such an address could run code or read files.
+    if (url == null || url.isEmpty || isUnsafeAddress(url)) {
+      return IamCtaResult.invalidPath;
+    }
     final ok = await opener(url);
     return ok ? IamCtaResult.success : IamCtaResult.invalidPath;
   }

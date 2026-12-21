@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/iam_content.dart';
+import '../../domain/iam_address.dart';
 import '../widgets/iam_image.dart';
 import '../widgets/iam_style_ext.dart';
 import 'iam_body_dispatcher.dart';
@@ -29,11 +30,11 @@ class ImageOnlyModalIamRenderer implements IamRenderer {
     required IamContent content,
     bool showCloseButton = true,
   }) async {
-    final imageUrl = content.imageUrl;
-    if (imageUrl == null || imageUrl.isEmpty) {
+    final imageUrl = usableImageAddress(content.imageUrl);
+    if (imageUrl == null) {
       debugPrint(
         '[remote_in_app_messaging] ImageOnlyModalIamRenderer: '
-        'empty imageUrl, skipping display',
+        'empty or refused imageUrl, skipping display',
       );
       return const IamRenderResult.dismissed();
     }

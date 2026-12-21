@@ -4,6 +4,7 @@ import '../../domain/entities/iam_content.dart';
 import '../../domain/entities/iam_cta.dart';
 import '../../domain/entities/iam_cta_ext.dart';
 import '../../domain/entities/iam_style.dart';
+import '../../domain/iam_address.dart';
 import 'iam_cta_button.dart';
 import 'iam_image.dart';
 import 'iam_style_ext.dart';
@@ -336,8 +337,7 @@ class IamBody extends StatelessWidget {
     return stacked;
   }
 
-  bool get _hasImage =>
-      content.imageUrl != null && content.imageUrl!.isNotEmpty;
+  bool get _hasImage => usableImageAddress(content.imageUrl) != null;
 
   /// Builds the close button wrapped in a [Positioned] so it does not force
   /// the parent [Stack] to expand to the maximum available constraints.

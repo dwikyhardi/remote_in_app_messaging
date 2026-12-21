@@ -5,6 +5,7 @@ import '../../domain/entities/iam_trigger_context.dart';
 import '../../domain/entities/iam_user_context.dart';
 import '../../domain/entities/iam_variant.dart';
 import '../../domain/entities/in_app_message.dart';
+import '../../domain/iam_address.dart';
 import '../state/iam_state_store.dart';
 import '../util/semver.dart';
 import 'iam_variant_picker.dart';
@@ -225,8 +226,8 @@ class InAppMessagingEngine {
     // Nothing would appear, so the next message gets its turn. The pick is not
     // saved: whoever corrects the message starts afresh.
     if (m.layout == IamLayout.imageOnlyModal &&
-        (m.variants[pick.index].content.imageUrl ?? '').isEmpty) {
-      _log('IAM skipped ${m.id}: image_only_modal without an imageUrl');
+        usableImageAddress(m.variants[pick.index].content.imageUrl) == null) {
+      _log('IAM skipped ${m.id}: image_only_modal without a usable imageUrl');
       return null;
     }
 

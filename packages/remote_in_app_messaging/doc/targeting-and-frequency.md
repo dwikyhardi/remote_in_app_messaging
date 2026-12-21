@@ -90,7 +90,8 @@ Then use those names in a message:
 | `external_url` | Calls `IamHostBindings.openExternalUrl(url)` (system browser).    |
 
 A failed `deep_link` or `external_url` emits an `iam_cta_invalid_path` analytics
-event.
+event. So does an address that starts with `javascript:`, `data:`, `vbscript:`
+or `file:`: the package never hands it to the host.
 
 See the [JSON schema full example](json-schema.md#full-example) for the
 exact field layout under `targeting`, `frequency`, `startAt` / `endAt`

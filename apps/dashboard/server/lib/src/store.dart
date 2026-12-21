@@ -489,7 +489,8 @@ FROM envs e JOIN apps a ON a.id = e.app_id''';
     ).where((issue) => issue.level == IssueLevel.error).toList();
     if (errors.isNotEmpty) {
       throw ApiError.invalid(
-        'Apps would skip a message like this. Fix the errors first.',
+        'Apps would skip a message like this, or refuse what it asks for. '
+        'Fix the errors first.',
         errors,
       );
     }

@@ -466,7 +466,7 @@ void main() {
         globallyEnabled: true,
       );
 
-      for (final missing in <String?>[null, '']) {
+      for (final missing in <String?>[null, '', 'data:image/png;base64,AA']) {
         expect((await evaluate(missing))?.message.id, 'next');
         expect(store.read('picture'), isNull);
       }

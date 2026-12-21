@@ -397,6 +397,19 @@ test('a problem leads to its field', async (t) => {
   assert(top >= 0 && bottom <= 900, `${top} ${bottom}`);
 });
 
+test('a link that could run code is an error that says what to do', async (t) => {
+  const { page } = await edit(t, [sampleMessage({ variants: [{ content: { title: 'Hello', primaryCta: { label: 'Open', action: 'deep_link', url: '/sale' } } }] })]);
+  const url = 'variants[0].content.primaryCta.url';
+  await type(page, url, ' JavaScript:alert(1)');
+  await at(page, url).getByText('Apps refuse an address that starts with javascript:').waitFor();
+  await at(page, url).getByText('such as /sale, or your app\'s own address, such as myapp://sale.').waitFor();
+  await page.getByText(/^Apps would skip this message, or refuse what it asks for: 1 problem\./).waitFor();
+  assert.equal(await box(page, url).getAttribute('aria-invalid'), 'true');
+  await type(page, url, 'myapp://sale');
+  await page.getByText(/refuse what it asks for/).waitFor({ state: 'detached' });
+  assert.equal(JSON.parse(await save(page)).variants[0].content.primaryCta.url, 'myapp://sale');
+});
+
 test('needs an id of its own to save', async (t) => {
   const { page, writes } = await edit(t, [sampleMessage(), sampleMessage({ id: 'b' })]);
   for (const id of ['', 'b']) {
