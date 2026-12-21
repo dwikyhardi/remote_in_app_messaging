@@ -1,4 +1,4 @@
-## Unreleased
+## 0.3.0
 
 - Security: a button never hands an address that starts with `javascript:`,
   `data:`, `vbscript:` or `file:` to `openDeepLink` or `openExternalUrl`. The tap
