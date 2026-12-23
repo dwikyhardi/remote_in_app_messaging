@@ -1,0 +1,22 @@
+include: package:pedantic_mono/analysis_options.yaml
+
+linter:
+  rules:
+    always_put_control_body_on_new_line: false
+    always_specify_types: false
+    avoid_dynamic_calls: false
+    avoid_positional_boolean_parameters: false
+    document_ignores: false
+    omit_obvious_local_variable_types: false
+    omit_obvious_property_types: false
+    unnecessary_type_name_in_constructor: false
+    unreachable_from_main: false
+    use_primary_constructors: false
+
+analyzer:
+  exclude:
+    - build/**
+  language:
+    strict-casts: false
+    strict-inference: false
+    strict-raw-types: false

@@ -20,6 +20,9 @@ jobs:
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.head_branch == 'main'
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/remote_in_app_messaging
     steps:
       - uses: actions/checkout@v4
         with:

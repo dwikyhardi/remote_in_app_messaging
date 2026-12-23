@@ -1,0 +1,98 @@
+# Targeting, frequency & schedule
+
+All three blocks are **optional**. When omitted (or set to an empty list /
+`null`) the message has no constraint on that dimension.
+
+## Targeting
+
+- All fields are optional. Empty list / `null` means "no constraint".
+- `minAppVersion` / `maxAppVersion` are numbers with dots (`1.13.0`), both
+  included. Everything from the first `-` or `+` is ignored, so `2.0.0-beta`
+  counts as `2.0.0`. A part that is not a number counts as 0, so `v1.2` is read
+  as `0.2`.
+- Available filters: `platforms`, `envs`, `minAppVersion`, `maxAppVersion`,
+  `organizations`, `excludeOrganizations`, `roles`, `allowUserIds`,
+  `denyUserIds`, `rules`.
+
+### Your own attributes
+
+`rules` target anything your app knows about a user. Report it under names of
+your own in `IamHostBindings.currentUser()`:
+
+```dart
+IamUserContext(
+  // userId, platform, env, appVersion…
+  attributes: {
+    'plan': user.plan,            // 'gold'
+    'points': user.points,        // 250
+    'has_ordered': user.orders.isNotEmpty,
+    'interests': user.interests,  // ['food', 'travel']
+  },
+)
+```
+
+Then use those names in a message:
+
+```json
+"targeting": {
+  "rules": [
+    { "attribute": "plan",   "op": "any_of",   "values": ["gold", "silver"] },
+    { "attribute": "points", "op": "at_least", "values": ["100"] }
+  ]
+}
+```
+
+| `op`         | Fits when the attribute                                         |
+|--------------|-----------------------------------------------------------------|
+| `any_of`     | is one of `values`. The default.                                |
+| `none_of`    | is none of `values`, or is missing.                             |
+| `at_least`   | is a number equal to or above the one in `values`.              |
+| `at_most`    | is a number equal to or below the one in `values`.              |
+| `is_set`     | has a value. `values` is not used.                              |
+| `is_not_set` | is missing, `null`, or an empty text or list. `values` is not used. |
+
+- Every rule must fit, together with the other filters.
+- `values` is always a list of texts, also for numbers and for `"true"` and
+  `"false"`. Numbers compare by value: `"250"` fits `250` and `250.0`.
+- Texts must be equal, including capital letters.
+- When your app reports a list, one fitting item is enough for `any_of`,
+  `at_least` and `at_most`, and one listed item is enough to fail `none_of`.
+- `any_of`, `at_least` and `at_most` never fit a missing attribute.
+- **Package version 0.2.0 and older ignore `rules`** and show the message to
+  everybody who passes the other filters. Set `minAppVersion` to the first
+  version of your app with a newer package.
+- A later package version may add values for `op`. This version skips a message
+  with an `op` it does not know.
+
+## Frequency
+
+- `maxImpressions` caps the number of times a message is shown per user.
+- `dismissBehavior` decides what happens after the user dismisses the message
+  with the ×, a tap outside, a swipe or the back gesture. A tap on a CTA is not
+  a dismiss, not even with the action `close`, so the message can return after
+  it. Use `maxImpressions` to limit that.
+  - `do_not_show_again` — the message is locked out for the user.
+  - `allow_retry` — the message is eligible again on the next trigger.
+
+## Schedule
+
+- `startAt` / `endAt` are ISO-8601 timestamps. End them with `Z` for UTC or with
+  an offset such as `+07:00`. Without either, every phone reads them in its own
+  time zone.
+- Both are optional and independent — set only the bound you need.
+
+## CTA actions
+
+| Action         | Behavior                                                          |
+|----------------|-------------------------------------------------------------------|
+| `close`        | Closes the message. Does not count as a dismiss: see above.       |
+| `deep_link`    | Calls `IamHostBindings.openDeepLink(url)` (in-app route).         |
+| `external_url` | Calls `IamHostBindings.openExternalUrl(url)` (system browser).    |
+
+A failed `deep_link` or `external_url` emits an `iam_cta_invalid_path` analytics
+event. So does an address that starts with `javascript:`, `data:`, `vbscript:`
+or `file:`: the package never hands it to the host.
+
+See the [JSON schema full example](json-schema.md#full-example) for the
+exact field layout under `targeting`, `frequency`, `startAt` / `endAt`
+and CTA blocks.

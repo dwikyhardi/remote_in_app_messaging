@@ -1,0 +1,6 @@
+.delivery-tokens { display: grid; list-style: none; }
+.delivery-tokens li { display: flex; align-items: center; gap: 16px; min-height: 56px; padding: 4px 0; }
+.delivery-tokens li + li { border-top: 1px solid var(--line); }
+.delivery-tokens li > span { flex: 1; min-width: 0; display: grid; }
+.delivery-tokens b { font-weight: 550; overflow-wrap: anywhere; }
+.delivery-tokens li > .icon { color: var(--ink-2); }

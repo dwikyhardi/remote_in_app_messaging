@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "$schema": "https://example.com/schema.json",
+  "owner": {
+    "team": "growth"
+  },
+  "messages": [
+    {
+      "id": "has_unknown_fields",
+      "x_note": "kept",
+      "x_empty": null,
+      "trigger": {
+        "type": "on_launch",
+        "x_note": 1
+      },
+      "targeting": {
+        "platforms": [
+          "ios"
+        ],
+        "x_countries": [
+          "NL",
+          "ID"
+        ]
+      },
+      "frequency": {
+        "maxImpressions": 2,
+        "x_perDay": 1
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "x_name": "A",
+          "content": {
+            "title": "Unknown fields stay",
+            "x_subtitle": "kept",
+            "primaryCta": {
+              "label": "OK",
+              "action": "close",
+              "x_tracking": {
+                "a": [
+                  1,
+                  {
+                    "b": null
+                  }
+                ]
+              },
+              "style": {
+                "x_shadow": true,
+                "textStyle": {
+                  "x_underline": true,
+                  "fontSize": 14
+                },
+                "padding": {
+                  "all": 8,
+                  "x_start": 1
+                },
+                "minimumSize": {
+                  "height": 44,
+                  "x_depth": 1
+                },
+                "borderRadius": {
+                  "all": 8,
+                  "x_smooth": true
+                },
+                "border": {
+                  "width": 1,
+                  "x_dash": [
+                    2,
+                    2
+                  ]
+                }
+              }
+            },
+            "style": {
+              "x_theme": "dark",
+              "padding": {
+                "all": 20,
+                "x_safe": true
+              },
+              "closeButtonAlignment": {
+                "named": "top_left",
+                "x_offset": [
+                  1,
+                  2
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

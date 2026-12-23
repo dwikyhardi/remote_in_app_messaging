@@ -1,0 +1,23 @@
+[
+  {
+    "id": "from_a_bare_list",
+    "variants": [
+      {
+        "content": {
+          "title": "This file is only a list"
+        }
+      }
+    ]
+  },
+  {
+    "id": "second_in_the_list",
+    "layout": "bottom_sheet",
+    "variants": [
+      {
+        "content": {
+          "title": "Also fine"
+        }
+      }
+    ]
+  }
+]
