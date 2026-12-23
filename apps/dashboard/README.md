@@ -5,6 +5,12 @@ that the [`remote_in_app_messaging`](../../packages/remote_in_app_messaging)
 Flutter package shows. Your app reads the published messages from a link, or
 through Firebase Remote Config.
 
+![The message editor, with a live preview on a phone](docs/images/editor.png)
+
+| All messages of an app | Who sees which message, and why |
+|---|---|
+| ![The list of messages](docs/images/messages.png) | ![The page that checks who sees a message](docs/images/who-sees-it.png) |
+
 ## Quick start
 
 With Docker running, in this folder or at the top of the repository:
