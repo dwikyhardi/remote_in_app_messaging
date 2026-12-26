@@ -63,19 +63,17 @@ appId: ${APP_ID}
 - takeScreenshot: 03_event_params_miss
 
 # 5. Triggers — on_route by navigating to /details.
-#    `details_route_sheet` exposes secondaryCta="Dismiss" → swipe from
-#    `iam-secondary-cta` to dismiss the sheet.
+#    primaryCta="Back home" is a deep_link to `/`, which returns to the home
+#    screen.
 - tapOn: "on_route → push /details"
 - extendedWaitUntil:
     visible:
       id: "iam-title"
     timeout: 5000
 - takeScreenshot: 04_route_bottom_sheet
-- swipe:
-    from:
-      id: "iam-secondary-cta"
-    direction: DOWN
-- tapOn: "Back"
+- tapOn:
+    id: "iam-primary-cta"
+- assertVisible: "remote_in_app_messaging demo"
 
 # 6. Layouts — each of the 4 IamLayout values fired via on_event.
 - scrollUntilVisible:
@@ -137,18 +135,19 @@ appId: ${APP_ID}
     visible:
       id: "iam-title"
     timeout: 5000
-- takeScreenshot: 9_cta_external_url
+- takeScreenshot: 09_cta_external_url
 - tapOn:
     id: "iam-primary-cta" # demo no-op; closes the modal
 
-# 7.b CTA deep_link (fullscreen). secondaryCta="Close".
+# 7.b The message with the deep_link button, closed with secondaryCta="Close".
+#     Step 5 follows a deep link.
 - tapOn: "deep_link (fullscreen)"
 - assertVisible:
     id: "iam-title"
 - tapOn:
     id: "iam-secondary-cta"
 
-# 7.c CTA external_url (image_only). image_only_modal renderer doesn't
+# 7.c The image_only_modal with an external_url. image_only_modal renderer doesn't
 #     expose iam-* Semantics ids → keep text selectors.
 - tapOn: "external_url (image_only)"
 - tapOn: "Close"
@@ -191,7 +190,7 @@ appId: ${APP_ID}
     text: ".*production.*"
 - tapOn: ".*development.*"
 
-# 9. Remote Config refresh — swaps the title of variant A in the payload.
+# 9. Remote Config refresh — swaps the title of both welcome variants.
 - scrollUntilVisible:
     element:
       text: "Remote Config"
