@@ -110,7 +110,7 @@ void main() {
       final host = Host([onDetails]);
       await pumpApp(tester, host, observers: [_PushObserver()]);
       start(host);
-      unawaited(host.navigator.pushNamed('/details'));
+      host.navigator.pushNamed('/details');
       await tester.pump(const Duration(milliseconds: 100));
       return host;
     }
@@ -131,7 +131,7 @@ void main() {
 
     testWidgets('a user who goes on does not get it', (tester) async {
       final host = await openDetails(tester);
-      unawaited(host.navigator.pushNamed('/login'));
+      host.navigator.pushNamed('/login');
       await passDelay(tester);
       expect(find.byType(Dialog), findsNothing);
     });
@@ -140,11 +140,9 @@ void main() {
       tester,
     ) async {
       final host = await openDetails(tester);
-      unawaited(
-        showDialog<void>(
-          context: host.navigatorKey.currentContext!,
-          builder: (_) => const Text('own dialog'),
-        ),
+      showDialog<void>(
+        context: host.navigatorKey.currentContext!,
+        builder: (_) => const Text('own dialog'),
       );
       await passDelay(tester);
       expect(find.text('m'), findsOneWidget);
