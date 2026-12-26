@@ -1,9 +1,9 @@
 # remote_in_app_messaging
 
 > Host-agnostic, JSON-driven **in-app messaging** for Flutter.
-> Drive **modal**, **bottom sheet** and **fullscreen** messages from a remote
-> payload (e.g. Firebase Remote Config) — with targeting, A/B variants,
-> frequency caps and full visual styling from JSON.
+> Drive **modal**, **bottom sheet**, **fullscreen** and **image-only** messages
+> from a remote payload (e.g. Firebase Remote Config) — with targeting, A/B
+> variants, frequency caps and full visual styling from JSON.
 >
 > The host supplies remote configuration, analytics, and navigation.
 
@@ -15,7 +15,7 @@
 
 1. Host loads a JSON payload (from Remote Config, a CDN, a file, …).
 2. Package parses it, decides **what to show / when / to whom**.
-3. Package renders a **modal / bottom sheet / fullscreen** message.
+3. Package renders a **modal / bottom sheet / fullscreen / image-only** message.
 4. Host handles side-effects (analytics, deep links, URLs, logs) via a single
    `IamHostBindings` contract.
 

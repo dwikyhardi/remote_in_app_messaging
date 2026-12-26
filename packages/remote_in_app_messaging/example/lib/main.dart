@@ -84,7 +84,11 @@ class DemoIamHostBindings extends IamHostBindings {
   Future<bool> openDeepLink(String url) async {
     final nav = navigatorKey.currentState;
     if (nav == null) return false;
-    await nav.pushNamed(url);
+    if (url == '/') {
+      nav.popUntil((route) => route.isFirst);
+    } else {
+      nav.pushNamed(url);
+    }
     return true;
   }
 
@@ -201,12 +205,14 @@ class _HomePageState extends State<HomePage> {
   String _pocImagePath = 'assets/parrot.jpg';
 
   Future<void> _refreshRemoteConfig() async {
-    // Simulate a Remote Config activate by toggling a variant's title.
-    final flip = _remoteConfig.payload.contains('Welcome 👋');
-    _remoteConfig.payload = _remoteConfig.payload.replaceAll(
-      flip ? 'Welcome 👋 (variant A)' : 'Welcome from Remote Config',
-      flip ? 'Welcome from Remote Config' : 'Welcome 👋 (variant A)',
-    );
+    // Simulate a Remote Config activate by toggling the title of the welcome
+    // message. Both variants change, because a user keeps the same one.
+    const old = '(variant ';
+    const fresh = '(from Remote Config, variant ';
+    final payload = _remoteConfig.payload;
+    _remoteConfig.payload = payload.contains(fresh)
+        ? payload.replaceAll(fresh, old)
+        : payload.replaceAll(old, fresh);
     IamService.instance?.invalidateCache();
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
@@ -545,14 +551,6 @@ class _LabeledTextFieldState extends State<_LabeledTextField> {
   late final TextEditingController _controller = TextEditingController(
     text: widget.value,
   );
-
-  @override
-  void didUpdateWidget(covariant _LabeledTextField oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.value != _controller.text) {
-      _controller.text = widget.value;
-    }
-  }
 
   @override
   void dispose() {
