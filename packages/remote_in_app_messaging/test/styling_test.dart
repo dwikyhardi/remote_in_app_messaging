@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:remote_in_app_messaging/remote_in_app_messaging.dart';
 
+import 'support/images.dart';
+
 Future<void> _show(
   WidgetTester tester,
   IamRenderer renderer,
@@ -266,11 +268,13 @@ void main() {
   testWidgets('a screen reader reads a tappable image as a button', (
     tester,
   ) async {
+    const imageUrl = 'https://example.com/a.png';
+    await cacheImage(tester, imageUrl);
     final semantics = tester.ensureSemantics();
     await _show(
       tester,
       const ImageOnlyModalIamRenderer(),
-      const IamContent(imageUrl: 'assets/a.png', primaryCta: _go),
+      const IamContent(imageUrl: imageUrl, primaryCta: _go),
     );
     final node = tester.getSemantics(find.bySemanticsLabel('Go'));
     expect(

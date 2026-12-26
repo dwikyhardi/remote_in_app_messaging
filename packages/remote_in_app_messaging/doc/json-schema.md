@@ -118,6 +118,9 @@ title, body, or CTA column — the image *is* the message.
 - A variant with a null / empty `imageUrl`, or one that starts with
   `javascript:`, `data:`, `vbscript:` or `file:`, is skipped: it does not count
   as shown or dismissed, and the next eligible message gets its turn.
+- When the image cannot be loaded, the modal closes itself. It counts as shown,
+  also for `maxImpressions`, but not as dismissed. The other layouts show the rest
+  of the message without the image.
 
 ```json
 {

@@ -243,6 +243,9 @@ message's `showCloseButton`:
 - A tap on the image is a tap on `primaryCta`, even when that button has
   `enabled: false`. Its `label` is not shown, but goes to analytics.
 - The image is never higher than 70% of the screen.
+- When the image cannot be loaded, the message closes itself. It counts as shown,
+  also for `maxImpressions`, but not as closed by that person. The other layouts
+  show the rest of the message without the image.
 - People who get a variant without `imageUrl` do not see the message. It does not
   count as shown, and the next message that fits gets its turn.
 
