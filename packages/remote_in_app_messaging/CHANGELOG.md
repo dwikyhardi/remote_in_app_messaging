@@ -1,4 +1,4 @@
-## 0.3.0
+## 0.3.1
 
 - Fix: two triggers at the same moment show one message. They used to show two on
   top of each other, or one message more often than `maxImpressions`.
