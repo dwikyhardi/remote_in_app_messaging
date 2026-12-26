@@ -50,7 +50,7 @@ void main() {
 }
 ''';
 
-    test('canonical JSON round-trips into a single InAppMessage', () {
+    test('canonical JSON parses into a single InAppMessage', () {
       const parser = InAppMessagesParser();
       final messages = parser.parse(canonical);
 
@@ -105,6 +105,7 @@ void main() {
       expect(messages.single.id, 'with_extras');
       expect(messages.single.layout, IamLayout.bottomSheet);
       expect(messages.single.trigger.type, IamTriggerType.onLaunch);
+      expect(messages.single.variants, isEmpty);
     });
 
     test('layout "image_only_modal" parses to IamLayout.imageOnlyModal', () {
@@ -129,23 +130,6 @@ void main() {
 
       expect(messages, hasLength(1));
       expect(messages.single.layout, IamLayout.imageOnlyModal);
-    });
-
-    test('missing variants defaults to empty list (campaign loads)', () {
-      final src = jsonEncode({
-        'messages': [
-          {
-            'id': 'no_variants',
-            'trigger': {'type': 'on_launch'},
-          },
-        ],
-      });
-
-      const parser = InAppMessagesParser();
-      final messages = parser.parse(src);
-
-      expect(messages, hasLength(1));
-      expect(messages.single.variants, isEmpty);
     });
 
     test('malformed entry is skipped, others still load, logError called', () {

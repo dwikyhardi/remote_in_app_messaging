@@ -1,15 +1,8 @@
-import 'dart:async';
-
 import '../../domain/entities/in_app_message.dart';
 import '../../domain/iam_host_bindings.dart';
 import '../parser/in_app_messages_parser.dart';
 
 /// Owns parsed-messages caching and reload semantics.
-///
-/// Extracted from `InAppMessagingCoordinator` to satisfy SRP: the coordinator
-/// orchestrates trigger ticks, this class handles "where do messages come
-/// from + how are they cached".
-///
 class IamMessageRepository {
   IamMessageRepository({
     required IamHostBindings bindings,

@@ -27,7 +27,7 @@ abstract class IamStateStore {
 
 /// In-memory implementation of [IamStateStore].
 ///
-/// Used in unit tests and as a safe no-op fallback before Hive is initialized.
+/// Default store of `IamService.init`. State is lost when the app restarts.
 class InMemoryIamStateStore implements IamStateStore {
   final Map<String, IamMessageState> _data = <String, IamMessageState>{};
 

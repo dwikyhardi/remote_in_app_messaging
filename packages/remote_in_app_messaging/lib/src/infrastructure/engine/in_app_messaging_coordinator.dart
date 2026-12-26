@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/widgets.dart';
 
 import '../../domain/entities/iam_cta.dart';
@@ -21,12 +19,6 @@ import 'in_app_messaging_engine.dart';
 
 /// Orchestrates evaluation → render → analytics → persistence for a single
 /// trigger tick. Only one message is ever on screen at a time.
-///
-/// Responsibilities are split across collaborators (SRP):
-/// - [IamMessageRepository] — JSON load + parse + cache.
-/// - [InAppMessagingEngine] — eligibility evaluation + variant selection.
-/// - [IamCtaDispatcher] — action map for `close` / `deepLink` / `externalUrl`.
-/// - [IamAnalyticsMapper] — analytics parameter shaping.
 class InAppMessagingCoordinator {
   InAppMessagingCoordinator({
     required IamHostBindings bindings,
@@ -77,7 +69,7 @@ class InAppMessagingCoordinator {
     if (!_bindings.isEnabled()) return;
 
     try {
-      final eligible = await _evaluate(await _loadMessages(), ctx);
+      final eligible = await _evaluate(await _repository.load(), ctx);
       if (eligible == null) return;
 
       // Honor `trigger.delayMs` from Remote Config. Nothing is on screen yet,
@@ -94,8 +86,6 @@ class InAppMessagingCoordinator {
       _bindings.logError(e, st, 'InAppMessagingCoordinator.onTrigger');
     }
   }
-
-  Future<List<InAppMessage>> _loadMessages() => _repository.load();
 
   Future<EligibleMessage?> _evaluate(
     List<InAppMessage> messages,

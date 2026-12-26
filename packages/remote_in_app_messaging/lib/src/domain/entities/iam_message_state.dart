@@ -4,8 +4,6 @@ part 'iam_message_state.freezed.dart';
 part 'iam_message_state.g.dart';
 
 /// Per-message persisted state. Keyed by `InAppMessage.id` in the state store.
-///
-/// The Hive adapter for this model is registered by the state store in Step 3.
 @freezed
 abstract class IamMessageState with _$IamMessageState {
   const factory IamMessageState({

@@ -46,7 +46,7 @@ class IamRenderResult {
   final bool closedByApp;
 }
 
-/// Contract every IAM renderer (modal / bottom sheet / fullscreen) satisfies.
+/// Contract every IAM renderer satisfies.
 ///
 /// Implementations are responsible only for **presentation** — they do not
 /// perform analytics, persistence, or CTA dispatch. The coordinator awaits the

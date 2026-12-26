@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../domain/entities/iam_content.dart';
 import '../../domain/entities/iam_cta.dart';
 import '../../domain/entities/iam_cta_ext.dart';
-import '../../domain/entities/iam_style.dart';
 import '../../domain/iam_address.dart';
 import 'iam_cta_button.dart';
 import 'iam_image.dart';
@@ -27,8 +26,7 @@ typedef IamBodyCloseButtonBuilder =
 /// Shared body layout for modal / bottom sheet / fullscreen renderers:
 /// optional image → title → body → up to two CTAs.
 ///
-/// All layout / styling parameters are optional and default to the original
-/// centered design so existing renderers keep working unchanged.
+/// All styling parameters are optional and default to a centered design.
 class IamBody extends StatelessWidget {
   const IamBody({
     super.key,
@@ -37,7 +35,6 @@ class IamBody extends StatelessWidget {
     required this.onSecondaryCta,
     required this.onClose,
     this.fullscreen = false,
-    // --- Layout / spacing --------------------------------------------------
     this.padding,
     this.imageBottomSpacing,
     this.titleBottomSpacing,
@@ -46,19 +43,15 @@ class IamBody extends StatelessWidget {
     this.crossAxisAlignment,
     this.textAlign,
     this.scrollable,
-    // --- Background --------------------------------------------------------
     this.backgroundColor,
     this.decoration,
-    // --- Text styles -------------------------------------------------------
     this.titleStyle,
     this.bodyStyle,
-    // --- Image -------------------------------------------------------------
     this.imageFit,
     this.imageHeight,
     this.imageBorderRadius,
     this.imageErrorBuilder,
     this.imageBuilder,
-    // --- Close button ------------------------------------------------------
     this.showCloseButton,
     this.closeIcon = const Icon(Icons.close),
     this.closeIconColor,
@@ -66,7 +59,6 @@ class IamBody extends StatelessWidget {
     this.closeButtonAlignment,
     this.closeButtonTooltip,
     this.closeButtonBuilder,
-    // --- CTA passthrough ---------------------------------------------------
     this.primaryCtaStyle,
     this.secondaryCtaStyle,
     this.ctaMinimumSize,
@@ -133,22 +125,21 @@ class IamBody extends StatelessWidget {
   /// Text style for the body. Defaults to `Theme.textTheme.bodyMedium`.
   final TextStyle? bodyStyle;
 
-  /// [BoxFit] for the network image.
+  /// [BoxFit] for the image.
   ///
   /// Falls back to [IamContent.style]`.imageFit` then to [BoxFit.cover].
   final BoxFit? imageFit;
 
-  /// Fixed height for the network image (null = intrinsic).
+  /// Fixed height for the image (null = intrinsic).
   final double? imageHeight;
 
   /// Corner radius applied to the image (uses [ClipRRect]).
   final BorderRadius? imageBorderRadius;
 
-  /// Custom error builder for the network image. Defaults to an empty widget.
+  /// Error builder for the image. Defaults to a broken-image tile.
   final ImageErrorWidgetBuilder? imageErrorBuilder;
 
-  /// Full custom builder for the image slot. Replaces the default
-  /// [Image.network].
+  /// Full custom builder for the image slot. Replaces [buildIamImage].
   final IamBodyImageBuilder? imageBuilder;
 
   /// Whether to render the top-right close button.
@@ -206,8 +197,6 @@ class IamBody extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final js = content.style;
 
-    // Style precedence is centralized in [resolveStyle]:
-    //   widget-level argument > JSON-payload `style` > built-in default.
     final effPadding = resolveStyle<EdgeInsetsGeometry>(
       padding,
       js?.padding?.toEdgeInsets(),
@@ -234,14 +223,24 @@ class IamBody extends StatelessWidget {
       js?.textAlign?.toTextAlign(),
       TextAlign.center,
     );
-    final effScrollable = scrollable ?? js?.scrollable;
     final effShowClose =
         resolveStyle<bool>(showCloseButton, js?.showCloseButton, true);
     final effBackground = backgroundColor ?? parseIamColor(js?.backgroundColor);
-    final effTitleStyle = titleStyle ?? js?.titleStyle?.toTextStyle();
-    final effBodyStyle = bodyStyle ?? js?.bodyStyle?.toTextStyle();
+    final effTitleStyle =
+        titleStyle ?? js?.titleStyle?.toTextStyle() ?? text.titleLarge;
+    final effBodyStyle =
+        bodyStyle ?? js?.bodyStyle?.toTextStyle() ?? text.bodyMedium;
 
-    final useScroll = effScrollable ?? fullscreen;
+    final useScroll = scrollable ?? js?.scrollable ?? fullscreen;
+
+    Widget textBlock(String id, String data, TextStyle? style, double bottom) =>
+        Padding(
+          padding: EdgeInsets.only(bottom: bottom),
+          child: Semantics(
+            identifier: id,
+            child: Text(data, style: style, textAlign: effTextAlign),
+          ),
+        );
 
     final children = <Widget>[
       if (_hasImage)
@@ -253,54 +252,21 @@ class IamBody extends StatelessWidget {
           ),
         ),
       if (content.title.isNotEmpty)
-        Padding(
-          padding: EdgeInsets.only(bottom: effTitleBottom),
-          child: Semantics(
-            identifier: 'iam-title',
-            child: Text(
-              content.title,
-              style: effTitleStyle ?? text.titleLarge,
-              textAlign: effTextAlign,
-            ),
-          ),
-        ),
+        textBlock('iam-title', content.title, effTitleStyle, effTitleBottom),
       if (content.body.isNotEmpty)
-        Padding(
-          padding: EdgeInsets.only(bottom: effBodyBottom),
-          child: Semantics(
-            identifier: 'iam-body-content',
-            child: Text(
-              content.body,
-              style: effBodyStyle ?? text.bodyMedium,
-              textAlign: effTextAlign,
-            ),
-          ),
+        textBlock(
+          'iam-body-content',
+          content.body,
+          effBodyStyle,
+          effBodyBottom,
         ),
       if (content.primaryCta != null)
         Padding(
           padding: EdgeInsets.only(bottom: effPrimaryCtaBottom),
-          child: Semantics(
-            identifier: 'iam-primary-cta',
-            button: true,
-            child: _buildCta(
-              context,
-              cta: content.primaryCta!,
-              primary: true,
-              fallbackStyle: js?.primaryCtaStyle,
-            ),
-          ),
+          child: _buildCta(content.primaryCta!, primary: true),
         ),
       if (content.secondaryCta != null)
-        Semantics(
-          identifier: 'iam-secondary-cta',
-          button: true,
-          child: _buildCta(
-            context,
-            cta: content.secondaryCta!,
-            primary: false,
-            fallbackStyle: js?.secondaryCtaStyle,
-          ),
-        ),
+        _buildCta(content.secondaryCta!, primary: false),
     ];
 
     final Widget column = Column(
@@ -347,9 +313,8 @@ class IamBody extends StatelessWidget {
   /// Builds the close button wrapped in a [Positioned] so it does not force
   /// the parent [Stack] to expand to the maximum available constraints.
   ///
-  /// [closeButtonAlignment] stays fully configurable: we resolve the
-  /// [AlignmentGeometry] against the current [Directionality] and map the
-  /// resulting `x`/`y` in `[-1, 1]` to `left/right/top/bottom` edge insets.
+  /// Only the sign of the resolved [closeButtonAlignment] counts: a centered
+  /// `x` maps to the right edge and a centered `y` to the top edge.
   Widget _buildPositionedClose(BuildContext context) {
     final js = content.style;
     final effAlignment = resolveStyle<AlignmentGeometry>(
@@ -380,11 +345,9 @@ class IamBody extends StatelessWidget {
 
     const double edgeInset = 4;
 
-    // Vertical: -1 = top, 0 = center, 1 = bottom.
     final top = resolved.y <= 0 ? edgeInset : null;
     final bottom = resolved.y > 0 ? edgeInset : null;
 
-    // Horizontal: -1 = left, 0 = center, 1 = right.
     final left = resolved.x < 0 ? edgeInset : null;
     final right = resolved.x >= 0 ? edgeInset : null;
 
@@ -449,29 +412,30 @@ class IamBody extends StatelessWidget {
   }
 
   /// Single CTA builder that renders either the primary or the secondary
-  /// button. Per-CTA JSON `style` wins over the body-level [fallbackStyle].
-  Widget _buildCta(
-    BuildContext context, {
-    required IamCta cta,
-    required bool primary,
-    required IamCtaButtonStyle? fallbackStyle,
-  }) {
+  /// button. Per-CTA JSON `style` wins over the body-level CTA style.
+  Widget _buildCta(IamCta cta, {required bool primary}) {
     final js = content.style;
     // Null lets the button use its own `minimumSize`, then the default.
     final effMin = ctaMinimumSize ?? js?.ctaMinimumSize?.toSize();
     final effRadius = ctaBorderRadius ?? js?.ctaBorderRadius?.toBorderRadius();
 
-    final resolvedCta = cta.withFallbackStyle(fallbackStyle);
+    final resolvedCta = cta.withFallbackStyle(
+      primary ? js?.primaryCtaStyle : js?.secondaryCtaStyle,
+    );
 
-    return IamCtaButton(
-      cta: resolvedCta,
-      onPressed: primary ? onPrimaryCta : onSecondaryCta,
-      isPrimary: primary,
-      content: content,
-      primaryStyle: primary ? primaryCtaStyle : null,
-      secondaryStyle: primary ? null : secondaryCtaStyle,
-      minimumSize: effMin,
-      borderRadius: effRadius,
+    return Semantics(
+      identifier: primary ? 'iam-primary-cta' : 'iam-secondary-cta',
+      button: true,
+      child: IamCtaButton(
+        cta: resolvedCta,
+        onPressed: primary ? onPrimaryCta : onSecondaryCta,
+        isPrimary: primary,
+        content: content,
+        primaryStyle: primary ? primaryCtaStyle : null,
+        secondaryStyle: primary ? null : secondaryCtaStyle,
+        minimumSize: effMin,
+        borderRadius: effRadius,
+      ),
     );
   }
 }

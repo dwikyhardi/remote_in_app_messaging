@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import '../../domain/entities/iam_cta.dart';
 import '../../domain/entities/iam_enums.dart';
 import '../../domain/iam_address.dart';
@@ -18,36 +16,23 @@ class IamCtaActionParams {
   final IamCta cta;
 }
 
-typedef _ActionHandler =
-    Future<IamCtaResult> Function(IamCtaActionParams params);
-
 /// Translates a tapped [IamCta] into a side effect on the host (open deep
 /// link, open external URL, or no-op for `close`).
-///
-/// Implementation is table-driven via an action map, replacing the previous
-/// `switch (action)` block in the coordinator. New action types only need a
-/// new entry in [_handlers] (OCP-friendly).
 class IamCtaDispatcher {
-  IamCtaDispatcher({required IamHostBindings bindings}) : _bindings = bindings {
-    _handlers = <IamActionType, _ActionHandler>{
-      IamActionType.close: (_) async => IamCtaResult.success,
-      IamActionType.deepLink: (params) =>
-          _dispatchUrlAction(_bindings.openDeepLink, params),
-      IamActionType.externalUrl: (params) =>
-          _dispatchUrlAction(_bindings.openExternalUrl, params),
-    };
-  }
+  IamCtaDispatcher({required IamHostBindings bindings}) : _bindings = bindings;
 
   final IamHostBindings _bindings;
-  late final Map<IamActionType, _ActionHandler> _handlers;
 
-  /// Dispatches `params.cta`. Falls back to [IamCtaResult.success] when an
-  /// unknown action type is encountered (forward-compat with future schema
-  /// additions).
+  /// Dispatches `params.cta`.
   Future<IamCtaResult> dispatch(IamCtaActionParams params) async {
-    final handler = _handlers[params.cta.action];
-    if (handler == null) return IamCtaResult.success;
-    return handler(params);
+    switch (params.cta.action) {
+      case IamActionType.close:
+        return IamCtaResult.success;
+      case IamActionType.deepLink:
+        return _dispatchUrlAction(_bindings.openDeepLink, params);
+      case IamActionType.externalUrl:
+        return _dispatchUrlAction(_bindings.openExternalUrl, params);
+    }
   }
 
   Future<IamCtaResult> _dispatchUrlAction(

@@ -61,7 +61,8 @@ class ImageOnlyModalIamRenderer implements IamRenderer {
                   children: [
                     ConstrainedBox(
                       constraints: BoxConstraints(maxHeight: maxImageHeight),
-                      child: _MaybeTappable(
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
                         onTap: content.primaryCta == null
                             ? null
                             : () => Navigator.of(ctx).pop(
@@ -92,23 +93,6 @@ class ImageOnlyModalIamRenderer implements IamRenderer {
           );
         },
       ),
-    );
-  }
-}
-
-class _MaybeTappable extends StatelessWidget {
-  const _MaybeTappable({required this.child, this.onTap});
-
-  final Widget child;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    if (onTap == null) return child;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: child,
     );
   }
 }

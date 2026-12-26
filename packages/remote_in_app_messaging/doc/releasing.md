@@ -27,7 +27,6 @@ the shared setup action installs FVM with its official installer.
   `dwikyhardi/remote_in_app_messaging`, with tag pattern
   `remote_in_app_messaging-v{{version}}`. The publishing workflow is
   `.github/workflows/publish.yml`. No pub.dev token belongs in GitHub secrets.
-- Merge the workflows into `main`. Local workflow files do not activate Actions.
 
 ## Releasing a version
 

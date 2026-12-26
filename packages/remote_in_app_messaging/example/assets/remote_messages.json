@@ -111,8 +111,7 @@
         }
       },
       "targeting": {
-        "minAppVersion": "0.1.0",
-        "roles": []
+        "minAppVersion": "0.1.0"
       },
       "frequency": {
         "maxImpressions": 2,

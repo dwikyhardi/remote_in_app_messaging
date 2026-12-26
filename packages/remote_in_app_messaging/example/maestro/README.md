@@ -29,23 +29,9 @@ example/maestro/
   README.md           # this file
 ```
 
-`_steps.yaml` holds every action / assertion / screenshot. Maestro requires
-every flow file (subflows included) to declare an `appId`, so `_steps.yaml`
-uses `appId: ${APP_ID}` and each entrypoint forwards its platform-specific
-bundle id via `runFlow.env.APP_ID`:
-
-```yaml
-# flow.yaml (iOS) — same shape in flow_android.yaml
-appId: com.example.remoteInAppMessagingExample
----
-- runFlow:
-    file: _steps.yaml
-    env:
-      APP_ID: com.example.remoteInAppMessagingExample
-```
-
-That keeps the step list 100% shared between iOS and Android while still
-satisfying Maestro's “Config Section Required” validation.
+`_steps.yaml` holds every action, assertion and screenshot. Each entrypoint passes
+its own `APP_ID` to it, because Maestro stops with "Config Section Required" when
+a flow file has no `appId`.
 
 ## Prerequisites
 
@@ -130,12 +116,3 @@ List devices with `maestro --version` (boots) or `xcrun simctl list devices` /
 - **Remote Config refresh snackbar invisible** — the snackbar duration is
   short; if `extendedWaitUntil` times out, increase its `timeout` in
   `_steps.yaml`.
-
-## CI / mobile-mcp
-
-The same files work with the
-[`mobile-mcp`](https://github.com/mobile-next/mobile-mcp) and
-[`maestro` MCP](https://docs.maestro.dev/get-started/maestro-mcp) servers
-configured in `.junie/mcp/mcp.json`. An AI agent can run the flow end-to-end
-by asking the maestro MCP server to execute `flow.yaml` /
-`flow_android.yaml`; no additional configuration is required.

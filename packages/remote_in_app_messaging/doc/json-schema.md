@@ -5,32 +5,8 @@ Firebase Remote Config, a CDN, or a bundled asset. The parser is tolerant:
 unknown fields are ignored and malformed entries are skipped via
 `IamHostBindings.logError`.
 
-## Minimum viable payload
-
-```json
-{
-  "version": 1,
-  "messages": [
-    {
-      "id": "promo_new_card_2025",
-      "enabled": true,
-      "layout": "modal",
-      "trigger": { "type": "on_launch" },
-      "variants": [
-        {
-          "weight": 100,
-          "content": {
-            "title": "Your new card is ready",
-            "body":  "Activate it now to start spending.",
-            "primaryCta":   { "label": "Activate", "action": "deep_link", "url": "/card" },
-            "secondaryCta": { "label": "Later",    "action": "close" }
-          }
-        }
-      ]
-    }
-  ]
-}
-```
+The smallest useful payload is in the
+[README](../README.md#quick-taste).
 
 ## Full example
 

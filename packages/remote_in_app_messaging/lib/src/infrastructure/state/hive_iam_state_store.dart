@@ -2,19 +2,12 @@ import 'package:hive_ce/hive.dart';
 
 import '../../domain/entities/iam_message_state.dart';
 import '../../domain/iam_host_bindings.dart';
+import '../parser/in_app_messages_parser.dart';
 import 'iam_state_store.dart';
 
-/// Default Hive box name used by [HiveIamStateStore].
 const String defaultIamStateBoxName = 'iam_state';
 
-/// Signature for an optional error logger, kept compatible with
-/// [IamHostBindings.logError] tear-offs.
-typedef HiveIamStoreErrorLogger =
-    void Function(
-      Object error, [
-      StackTrace? stackTrace,
-      String? context,
-    ]);
+typedef HiveIamStoreErrorLogger = IamErrorLogger;
 
 /// Hive-backed implementation of [IamStateStore].
 ///

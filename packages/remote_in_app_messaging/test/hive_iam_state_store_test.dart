@@ -21,7 +21,6 @@ void main() {
 
   test('logs error and returns null on corrupted entry', () async {
     final box = await Hive.openBox<dynamic>('iam_corrupt_test');
-    // Inject a value the JSON deserializer cannot consume.
     await box.put('m1', <String, dynamic>{
       'impressions': 'not-an-int',
       'dismissed': 'nope',

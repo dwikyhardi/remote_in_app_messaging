@@ -4,6 +4,24 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:remote_in_app_messaging/remote_in_app_messaging.dart';
 
+Future<void> _pumpBody(
+  WidgetTester tester,
+  IamContent content, {
+  String? closeButtonTooltip,
+}) => tester.pumpWidget(
+  MaterialApp(
+    home: Scaffold(
+      body: IamBody(
+        content: content,
+        onPrimaryCta: () {},
+        onSecondaryCta: () {},
+        onClose: () {},
+        closeButtonTooltip: closeButtonTooltip,
+      ),
+    ),
+  ),
+);
+
 void main() {
   group('IamBodyStyle / IamCtaButtonStyle JSON round-trip', () {
     test('IamContent decodes a full style payload', () {
@@ -64,7 +82,6 @@ void main() {
 
       final c = IamContent.fromJson(json);
       expect(c.title, 'Hi');
-      expect(c.style, isNotNull);
       expect(c.style!.padding!.all, 24);
       expect(c.style!.titleStyle!.fontWeight, IamFontWeight.bold);
       expect(c.style!.imageFit, IamBoxFit.contain);
@@ -77,7 +94,6 @@ void main() {
       expect(c.style!.showCloseButton, false);
       expect(c.style!.scrollable, true);
 
-      expect(c.primaryCta!.style, isNotNull);
       expect(c.primaryCta!.style!.iconAlignment,
           IamCtaIconAlignmentJson.end);
       expect(c.primaryCta!.style!.border!.color, '#abcdef');
@@ -94,8 +110,7 @@ void main() {
       expect(c2, c);
     });
 
-    test('IamContent without style decodes into style == null '
-        '(backward-compatible)', () {
+    test('IamContent without style decodes into style == null', () {
       final c = IamContent.fromJson(<String, dynamic>{
         'title': 't',
         'body': 'b',
@@ -239,19 +254,7 @@ void main() {
           closeButtonTooltip: 'ByeBye',
         ),
       );
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: IamBody(
-              content: content,
-              onPrimaryCta: () {},
-              onSecondaryCta: () {},
-              onClose: () {},
-            ),
-          ),
-        ),
-      );
-      expect(find.text('Title'), findsOneWidget);
+      await _pumpBody(tester, content);
       expect(find.byTooltip('ByeBye'), findsOneWidget);
 
       final titleWidget = tester.widget<Text>(find.text('Title'));
@@ -265,19 +268,7 @@ void main() {
         body: 'Body',
         style: IamBodyStyle(closeButtonTooltip: 'FromJson'),
       );
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: IamBody(
-              content: content,
-              onPrimaryCta: () {},
-              onSecondaryCta: () {},
-              onClose: () {},
-              closeButtonTooltip: 'FromWidget',
-            ),
-          ),
-        ),
-      );
+      await _pumpBody(tester, content, closeButtonTooltip: 'FromWidget');
       expect(find.byTooltip('FromWidget'), findsOneWidget);
       expect(find.byTooltip('FromJson'), findsNothing);
     });
@@ -297,18 +288,7 @@ void main() {
           ctaBorderRadius: IamBorderRadius(all: 6),
         ),
       );
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: IamBody(
-              content: content,
-              onPrimaryCta: () {},
-              onSecondaryCta: () {},
-              onClose: () {},
-            ),
-          ),
-        ),
-      );
+      await _pumpBody(tester, content);
       final buttons = tester
           .widgetList<IamCtaButton>(find.byType(IamCtaButton))
           .toList();

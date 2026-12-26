@@ -7,8 +7,6 @@
 //  - Event triggers via IamService.onEvent.
 //  - Targeting playground (platform / env / organization / role / appVersion).
 
-import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:material_ui/material_ui.dart';
@@ -22,22 +20,10 @@ void main() {
 /// Simulated Remote Config store. In a real host you'd read this from
 /// `FirebaseRemoteConfig.getString(...)`.
 class FakeRemoteConfig {
-  FakeRemoteConfig._(this.payload);
+  String payload = '';
 
-  static FakeRemoteConfig? _instance;
-
-  String payload;
-
-  static Future<FakeRemoteConfig> load() async {
-    final initial = await rootBundle.loadString(
-      'assets/remote_messages.json',
-    );
-    return _instance ??= FakeRemoteConfig._(initial);
-  }
-
-  static FakeRemoteConfig get instance {
-    assert(_instance != null, 'FakeRemoteConfig.load() was not called');
-    return _instance!;
+  Future<void> load() async {
+    payload = await rootBundle.loadString('assets/remote_messages.json');
   }
 }
 
@@ -146,6 +132,7 @@ class IamNavigatorObserver extends NavigatorObserver {
 
 final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
 final DemoUser _user = DemoUser();
+final FakeRemoteConfig _remoteConfig = FakeRemoteConfig();
 
 class ExampleApp extends StatefulWidget {
   const ExampleApp({super.key});
@@ -158,13 +145,12 @@ class _ExampleAppState extends State<ExampleApp> {
   late final Future<void> _bootstrap = _init();
 
   Future<void> _init() async {
-    WidgetsFlutterBinding.ensureInitialized();
-    final rc = await FakeRemoteConfig.load();
+    await _remoteConfig.load();
     IamService.init(
       DemoIamHostBindings(
         navigatorKey: _navigatorKey,
         user: _user,
-        remoteConfig: rc,
+        remoteConfig: _remoteConfig,
       ),
     );
     // Fire the launch trigger once the navigator is ready.
@@ -190,7 +176,10 @@ class _ExampleAppState extends State<ExampleApp> {
           navigatorObservers: <NavigatorObserver>[IamNavigatorObserver()],
           initialRoute: '/',
           routes: <String, WidgetBuilder>{
-            '/': (_) => HomePage(user: _user),
+            '/': (_) => ListenableBuilder(
+              listenable: _user,
+              builder: (_, _) => HomePage(user: _user),
+            ),
             '/details': (_) => const DetailsPage(),
           },
         );
@@ -211,30 +200,14 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   String _pocImagePath = 'assets/parrot.jpg';
 
-  @override
-  void initState() {
-    super.initState();
-    widget.user.addListener(_onUserChanged);
-  }
-
-  @override
-  void dispose() {
-    widget.user.removeListener(_onUserChanged);
-    super.dispose();
-  }
-
-  void _onUserChanged() => setState(() {});
-
   Future<void> _refreshRemoteConfig() async {
     // Simulate a Remote Config activate by toggling a variant's title.
-    final flip = FakeRemoteConfig.instance.payload.contains('Welcome 👋');
-    final swapped = FakeRemoteConfig.instance.payload.replaceAll(
+    final flip = _remoteConfig.payload.contains('Welcome 👋');
+    _remoteConfig.payload = _remoteConfig.payload.replaceAll(
       flip ? 'Welcome 👋 (variant A)' : 'Welcome from Remote Config',
       flip ? 'Welcome from Remote Config' : 'Welcome 👋 (variant A)',
     );
-    FakeRemoteConfig.instance.payload = swapped;
     IamService.instance?.invalidateCache();
-    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text('Remote Config refreshed & cache invalidated'),
@@ -302,29 +275,21 @@ class _HomePageState extends State<HomePage> {
             spacing: 8,
             runSpacing: 8,
             children: <Widget>[
-              ElevatedButton.icon(
-                onPressed: () => IamService.instance?.onEvent('show_modal'),
-                icon: const Icon(Icons.crop_square),
-                label: const Text('modal'),
-              ),
-              ElevatedButton.icon(
-                onPressed: () =>
-                    IamService.instance?.onEvent('show_bottom_sheet'),
-                icon: const Icon(Icons.vertical_align_bottom),
-                label: const Text('bottom_sheet'),
-              ),
-              ElevatedButton.icon(
-                onPressed: () =>
-                    IamService.instance?.onEvent('show_fullscreen'),
-                icon: const Icon(Icons.fullscreen),
-                label: const Text('fullscreen'),
-              ),
-              ElevatedButton.icon(
-                onPressed: () =>
-                    IamService.instance?.onEvent('show_image_modal'),
-                icon: const Icon(Icons.image_outlined),
-                label: const Text('image_only_modal'),
-              ),
+              for (final (icon, label, event) in const [
+                (Icons.crop_square, 'modal', 'show_modal'),
+                (
+                  Icons.vertical_align_bottom,
+                  'bottom_sheet',
+                  'show_bottom_sheet',
+                ),
+                (Icons.fullscreen, 'fullscreen', 'show_fullscreen'),
+                (Icons.image_outlined, 'image_only_modal', 'show_image_modal'),
+              ])
+                ElevatedButton.icon(
+                  onPressed: () => IamService.instance?.onEvent(event),
+                  icon: Icon(icon),
+                  label: Text(label),
+                ),
             ],
           ),
           const SizedBox(height: 24),
@@ -339,29 +304,25 @@ class _HomePageState extends State<HomePage> {
             spacing: 8,
             runSpacing: 8,
             children: <Widget>[
-              ElevatedButton.icon(
-                onPressed: () => IamService.instance?.onEvent('show_modal'),
-                icon: const Icon(Icons.open_in_browser),
-                label: const Text('external_url (modal)'),
-              ),
-              ElevatedButton.icon(
-                onPressed: () =>
-                    IamService.instance?.onEvent('show_fullscreen'),
-                icon: const Icon(Icons.link),
-                label: const Text('deep_link (fullscreen)'),
-              ),
-              ElevatedButton.icon(
-                onPressed: () =>
-                    IamService.instance?.onEvent('show_image_modal_external'),
-                icon: const Icon(Icons.public),
-                label: const Text('external_url (image_only)'),
-              ),
-              ElevatedButton.icon(
-                onPressed: () =>
-                    IamService.instance?.onEvent('check_targeting'),
-                icon: const Icon(Icons.close),
-                label: const Text('close (targeted bottom_sheet)'),
-              ),
+              for (final (icon, label, event) in const [
+                (Icons.open_in_browser, 'external_url (modal)', 'show_modal'),
+                (Icons.link, 'deep_link (fullscreen)', 'show_fullscreen'),
+                (
+                  Icons.public,
+                  'external_url (image_only)',
+                  'show_image_modal_external',
+                ),
+                (
+                  Icons.close,
+                  'close (targeted bottom_sheet)',
+                  'check_targeting',
+                ),
+              ])
+                ElevatedButton.icon(
+                  onPressed: () => IamService.instance?.onEvent(event),
+                  icon: Icon(icon),
+                  label: Text(label),
+                ),
             ],
           ),
           const SizedBox(height: 24),
@@ -517,7 +478,6 @@ class _SectionTitle extends StatelessWidget {
   }
 }
 
-/// Small grey helper paragraph rendered under a [_SectionTitle].
 class _HelperText extends StatelessWidget {
   const _HelperText(this.text);
 

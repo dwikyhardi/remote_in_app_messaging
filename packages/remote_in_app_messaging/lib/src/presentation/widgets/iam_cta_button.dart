@@ -25,7 +25,6 @@ class IamCtaButton extends StatelessWidget {
     required this.onPressed,
     required this.isPrimary,
     this.content,
-    // --- Style overrides ----------------------------------------------------
     this.primaryStyle,
     this.secondaryStyle,
     this.textStyle,
@@ -37,7 +36,6 @@ class IamCtaButton extends StatelessWidget {
     this.backgroundColor,
     this.foregroundColor,
     this.overlayColor,
-    // --- Content -----------------------------------------------------------
     this.icon,
     this.iconAlignment,
     this.labelBuilder,
@@ -113,7 +111,6 @@ class IamCtaButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // JSON-provided fallbacks. Widget-level params always win.
     final js = cta.style;
 
     final effBg =
@@ -135,13 +132,11 @@ class IamCtaButton extends StatelessWidget {
     final effBorderRadius = borderRadius ?? js?.borderRadius?.toBorderRadius();
     final effBorder = border ?? js?.border?.toBorderSide();
     final effElevation = elevation ?? js?.elevation;
-    final effIconAlignment = resolveStyle<IamCtaIconAlignment>(
-      iconAlignment,
-      js?.iconAlignment == IamCtaIconAlignmentJson.end
-          ? IamCtaIconAlignment.end
-          : null,
-      IamCtaIconAlignment.start,
-    );
+    final effIconAlignment =
+        iconAlignment ??
+        (js?.iconAlignment == IamCtaIconAlignmentJson.end
+            ? IamCtaIconAlignment.end
+            : IamCtaIconAlignment.start);
     final effEnabled = resolveStyle<bool>(enabled, js?.enabled, true);
 
     final effectiveOnPressed = (effEnabled && !isLoading) ? onPressed : null;
@@ -170,7 +165,13 @@ class IamCtaButton extends StatelessWidget {
 
     final child = (icon == null || isLoading)
         ? label
-        : _IconRow(icon: icon!, label: label, alignment: effIconAlignment);
+        : Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: effIconAlignment == IamCtaIconAlignment.start
+                ? [icon!, const SizedBox(width: 8), Flexible(child: label)]
+                : [Flexible(child: label), const SizedBox(width: 8), icon!],
+          );
 
     final baseStyle = _buildBaseStyle(
       primary: isPrimary,
@@ -198,9 +199,6 @@ class IamCtaButton extends StatelessWidget {
     );
   }
 
-  /// Shared base style for both primary ([ElevatedButton]) and secondary
-  /// ([TextButton]) variants. Centralizes the `styleFrom(...).copyWith(...)`
-  /// boilerplate so both branches stay in sync.
   ButtonStyle _buildBaseStyle({
     required bool primary,
     required Color? bg,
@@ -231,30 +229,5 @@ class IamCtaButton extends StatelessWidget {
           );
     if (overlay == null) return base;
     return base.copyWith(overlayColor: WidgetStatePropertyAll<Color>(overlay));
-  }
-}
-
-class _IconRow extends StatelessWidget {
-  const _IconRow({
-    required this.icon,
-    required this.label,
-    required this.alignment,
-  });
-
-  final Widget icon;
-  final Widget label;
-  final IamCtaIconAlignment alignment;
-
-  @override
-  Widget build(BuildContext context) {
-    const gap = SizedBox(width: 8);
-    final children = alignment == IamCtaIconAlignment.start
-        ? <Widget>[icon, gap, Flexible(child: label)]
-        : <Widget>[Flexible(child: label), gap, icon];
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: children,
-    );
   }
 }

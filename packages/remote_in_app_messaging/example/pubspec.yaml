@@ -15,8 +15,6 @@ dependencies:
     path: ../
 
 dev_dependencies:
-  flutter_test:
-    sdk: flutter
   pedantic_mono: ^1.34.0
 
 flutter:

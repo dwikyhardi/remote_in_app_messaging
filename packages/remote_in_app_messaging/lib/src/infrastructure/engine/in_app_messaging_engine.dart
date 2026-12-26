@@ -25,7 +25,7 @@ class EligibleMessage {
   final IamVariant variant;
 }
 
-/// Pure evaluator that, given the current campaign list and a trigger/user
+/// Evaluator that, given the current campaign list and a trigger/user
 /// context, returns at most one eligible [EligibleMessage].
 ///
 /// Pipeline (in order): global-enabled → per-message `enabled` → schedule
@@ -109,10 +109,6 @@ class InAppMessagingEngine {
     return null;
   }
 
-  // ---------------------------------------------------------------------------
-  // Pipeline stages
-  // ---------------------------------------------------------------------------
-
   bool _isWithinSchedule(InAppMessage m, DateTime now) {
     if (m.startAt != null && now.isBefore(m.startAt!)) return false;
     if (m.endAt != null && now.isAfter(m.endAt!)) return false;
@@ -139,11 +135,7 @@ class InAppMessagingEngine {
     Map<String, dynamic> required,
     Map<String, dynamic> actual,
   ) {
-    if (required.isEmpty) return true;
-    for (final entry in required.entries) {
-      if (actual[entry.key] != entry.value) return false;
-    }
-    return true;
+    return required.entries.every((e) => actual[e.key] == e.value);
   }
 
   bool _matchesTargeting(InAppMessage m, IamUserContext u) {
@@ -160,12 +152,10 @@ class InAppMessagingEngine {
       return false;
     }
     if (t.organizations.isNotEmpty &&
-        (u.organizationId == null ||
-            !t.organizations.contains(u.organizationId))) {
+        !t.organizations.contains(u.organizationId)) {
       return false;
     }
-    if (u.organizationId != null &&
-        t.excludeOrganizations.contains(u.organizationId)) {
+    if (t.excludeOrganizations.contains(u.organizationId)) {
       return false;
     }
     if (t.roles.isNotEmpty && !u.roles.any(t.roles.contains)) return false;

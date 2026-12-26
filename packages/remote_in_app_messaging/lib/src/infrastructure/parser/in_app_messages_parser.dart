@@ -3,9 +3,7 @@ import 'dart:convert';
 import '../../domain/entities/in_app_message.dart';
 import '../../domain/iam_host_bindings.dart';
 
-/// Signature for a host-supplied error logger. Kept available so existing
-/// callers that already store `bindings.logError` as a tear-off can keep
-/// passing it directly into the parser.
+/// Signature for a host-supplied error logger.
 typedef IamErrorLogger =
     void Function(
       Object error, [
@@ -26,7 +24,6 @@ typedef IamErrorLogger =
 /// - Each malformed entry in `messages` is skipped; others still load.
 /// - Any `logError` callback is invoked per failure; never throws.
 class InAppMessagesParser {
-  /// Constructs a parser with an optional [logError] callback.
   const InAppMessagesParser({IamErrorLogger? logError}) : _logError = logError;
 
   /// Convenience ctor that wires the logger from a full [IamHostBindings].
@@ -61,19 +58,8 @@ class InAppMessagesParser {
   /// - a `Map<String, dynamic>` with a `messages` list, or
   /// - a bare `List` of message maps.
   List<InAppMessage> parseMap(Object? decoded) {
-    final List<dynamic> rawMessages;
-    if (decoded is Map) {
-      final m = decoded['messages'];
-      if (m is List) {
-        rawMessages = m;
-      } else {
-        return const <InAppMessage>[];
-      }
-    } else if (decoded is List) {
-      rawMessages = decoded;
-    } else {
-      return const <InAppMessage>[];
-    }
+    final rawMessages = decoded is Map ? decoded['messages'] : decoded;
+    if (rawMessages is! List) return const <InAppMessage>[];
 
     final result = <InAppMessage>[];
     for (var i = 0; i < rawMessages.length; i++) {
@@ -97,7 +83,6 @@ class InAppMessagesParser {
     return result;
   }
 
-  /// Logs a per-entry skip and continues parsing.
   void _skip(int i, Object err, [StackTrace? st]) {
     _report(err, st, 'InAppMessagesParser: skipping messages[$i]');
   }

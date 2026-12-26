@@ -5,24 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:remote_in_app_messaging/remote_in_app_messaging.dart';
 
 class _FakeBindings implements IamHostBindings {
-  _FakeBindings({
-    required this.json,
-    this.enabled = true,
-    IamUserContext? user,
-    GlobalKey<NavigatorState>? key,
-  }) : _user =
-           user ??
-           const IamUserContext(
-             userId: 'u1',
-             platform: 'android',
-             env: 'production',
-             appVersion: '1.0.0',
-           ),
-       navigatorKey = key ?? GlobalKey<NavigatorState>();
+  _FakeBindings({required this.json, this.enabled = true});
 
   final String json;
   final bool enabled;
-  final IamUserContext _user;
 
   final List<MapEntry<String, Map<String, dynamic>>> trackedEvents =
       <MapEntry<String, Map<String, dynamic>>>[];
@@ -32,10 +18,17 @@ class _FakeBindings implements IamHostBindings {
   bool externalUrlResult = true;
 
   @override
-  final GlobalKey<NavigatorState> navigatorKey;
+  final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+
+  List<String> get eventNames => [for (final e in trackedEvents) e.key];
 
   @override
-  IamUserContext currentUser() => _user;
+  IamUserContext currentUser() => const IamUserContext(
+    userId: 'u1',
+    platform: 'android',
+    env: 'production',
+    appVersion: '1.0.0',
+  );
 
   @override
   bool isEnabled() => enabled;
@@ -96,9 +89,7 @@ const String _jsonOneMessage = '''
           "weight": 1,
           "content": {
             "title": "Hi",
-            "body":  "Welcome",
-            "primaryCta":   {"label": "Go", "action": "deep_link", "url": "/home"},
-            "secondaryCta": {"label": "No", "action": "close"}
+            "body":  "Welcome"
           }
         }
       ]
@@ -107,25 +98,23 @@ const String _jsonOneMessage = '''
 }
 ''';
 
-InAppMessagingCoordinator _buildCoordinator(
+Future<InAppMessagingCoordinator> _arrange(
+  WidgetTester tester,
   _FakeBindings bindings,
   _RecordingRenderer renderer, {
   IamStateStore? store,
-}) {
+}) async {
+  await _mountNavigator(tester, bindings.navigatorKey);
   final s = store ?? InMemoryIamStateStore();
   return InAppMessagingCoordinator(
     bindings: bindings,
     engine: InAppMessagingEngine(stateStore: s),
     store: s,
-    renderers: <IamLayout, IamRenderer>{
-      IamLayout.modal: renderer,
-      IamLayout.bottomSheet: renderer,
-      IamLayout.fullscreen: renderer,
-    },
+    renderers: <IamLayout, IamRenderer>{IamLayout.modal: renderer},
   );
 }
 
-Future<BuildContext> _mountNavigator(
+Future<void> _mountNavigator(
   WidgetTester tester,
   GlobalKey<NavigatorState> key,
 ) async {
@@ -138,7 +127,6 @@ Future<BuildContext> _mountNavigator(
       ),
     ),
   );
-  return key.currentContext!;
 }
 
 void main() {
@@ -146,35 +134,27 @@ void main() {
     'onTrigger → render → impression + shown analytics + deep link CTA',
     (WidgetTester tester) async {
       final bindings = _FakeBindings(json: _jsonOneMessage);
-      await _mountNavigator(tester, bindings.navigatorKey);
 
       const primary = IamCta(
         label: 'Go',
         action: IamActionType.deepLink,
         url: '/home',
       );
-      final renderer = _RecordingRenderer(
-        const IamRenderResult.cta(primary),
-      );
+      final renderer = _RecordingRenderer(const IamRenderResult.cta(primary));
       final IamStateStore store = InMemoryIamStateStore();
-      final coord = _buildCoordinator(
-        bindings,
-        renderer,
-        store: store,
-      );
+      final coord = await _arrange(tester, bindings, renderer, store: store);
 
       await coord.onTrigger(const IamTriggerContext.launch());
 
       expect(renderer.calls, 1);
       expect(bindings.deepLinks, <String>['/home']);
 
-      final events = bindings.trackedEvents
-          .map((MapEntry<String, Map<String, dynamic>> e) => e.key)
-          .toList();
-      expect(events, <String>['iam_message_shown', 'iam_cta_clicked']);
+      expect(bindings.eventNames, <String>[
+        'iam_message_shown',
+        'iam_cta_clicked',
+      ]);
 
       final state = store.read('m1');
-      expect(state, isNotNull);
       expect(state!.impressions, 1);
       expect(state.ctaClicked, true);
       expect(state.stickyVariantIndex, 0);
@@ -185,43 +165,22 @@ void main() {
     WidgetTester tester,
   ) async {
     final bindings = _FakeBindings(json: _jsonOneMessage);
-    await _mountNavigator(tester, bindings.navigatorKey);
 
-    final renderer = _RecordingRenderer(
-      const IamRenderResult.dismissed(),
-    );
+    final renderer = _RecordingRenderer(const IamRenderResult.dismissed());
     final IamStateStore store = InMemoryIamStateStore();
-    final coord = _buildCoordinator(
-      bindings,
-      renderer,
-      store: store,
-    );
+    final coord = await _arrange(tester, bindings, renderer, store: store);
 
     await coord.onTrigger(const IamTriggerContext.launch());
 
     expect(store.read('m1')!.dismissed, true);
-    expect(
-      bindings.trackedEvents
-          .map((MapEntry<String, Map<String, dynamic>> e) => e.key)
-          .toList(),
-      <String>['iam_message_shown', 'iam_dismissed'],
-    );
+    expect(bindings.eventNames, <String>['iam_message_shown', 'iam_dismissed']);
   });
 
   testWidgets('no-op when globally disabled', (WidgetTester tester) async {
-    final bindings = _FakeBindings(
-      json: _jsonOneMessage,
-      enabled: false,
-    );
-    await _mountNavigator(tester, bindings.navigatorKey);
+    final bindings = _FakeBindings(json: _jsonOneMessage, enabled: false);
 
-    final renderer = _RecordingRenderer(
-      const IamRenderResult.dismissed(),
-    );
-    final coord = _buildCoordinator(
-      bindings,
-      renderer,
-    );
+    final renderer = _RecordingRenderer(const IamRenderResult.dismissed());
+    final coord = await _arrange(tester, bindings, renderer);
 
     await coord.onTrigger(const IamTriggerContext.launch());
 
@@ -234,72 +193,53 @@ void main() {
   ) async {
     final bindings = _FakeBindings(json: _jsonOneMessage)
       ..deepLinkResult = false;
-    await _mountNavigator(tester, bindings.navigatorKey);
 
     final renderer = _RecordingRenderer(
       const IamRenderResult.cta(
         IamCta(label: 'Go', action: IamActionType.deepLink, url: '/bad'),
       ),
     );
-    final coord = _buildCoordinator(
-      bindings,
-      renderer,
-    );
+    final coord = await _arrange(tester, bindings, renderer);
 
     await coord.onTrigger(const IamTriggerContext.launch());
 
-    final events = bindings.trackedEvents
-        .map((MapEntry<String, Map<String, dynamic>> e) => e.key)
-        .toList();
-    expect(events.contains('iam_cta_invalid_path'), true);
+    expect(bindings.eventNames, contains('iam_cta_invalid_path'));
   });
 
   testWidgets('null/empty deepLink url emits iam_cta_invalid_path', (
     WidgetTester tester,
   ) async {
     final bindings = _FakeBindings(json: _jsonOneMessage);
-    await _mountNavigator(tester, bindings.navigatorKey);
 
     final renderer = _RecordingRenderer(
       const IamRenderResult.cta(
         IamCta(label: 'Go', action: IamActionType.deepLink, url: ''),
       ),
     );
-    final coord = _buildCoordinator(bindings, renderer);
+    final coord = await _arrange(tester, bindings, renderer);
 
     await coord.onTrigger(const IamTriggerContext.launch());
 
     expect(bindings.deepLinks, isEmpty);
-    expect(
-      bindings.trackedEvents
-          .map((MapEntry<String, Map<String, dynamic>> e) => e.key)
-          .contains('iam_cta_invalid_path'),
-      true,
-    );
+    expect(bindings.eventNames, contains('iam_cta_invalid_path'));
   });
 
   testWidgets('null/empty externalUrl emits iam_cta_invalid_path', (
     WidgetTester tester,
   ) async {
     final bindings = _FakeBindings(json: _jsonOneMessage);
-    await _mountNavigator(tester, bindings.navigatorKey);
 
     final renderer = _RecordingRenderer(
       const IamRenderResult.cta(
         IamCta(label: 'Go', action: IamActionType.externalUrl),
       ),
     );
-    final coord = _buildCoordinator(bindings, renderer);
+    final coord = await _arrange(tester, bindings, renderer);
 
     await coord.onTrigger(const IamTriggerContext.launch());
 
     expect(bindings.externalUrls, isEmpty);
-    expect(
-      bindings.trackedEvents
-          .map((MapEntry<String, Map<String, dynamic>> e) => e.key)
-          .contains('iam_cta_invalid_path'),
-      true,
-    );
+    expect(bindings.eventNames, contains('iam_cta_invalid_path'));
   });
 
   testWidgets('failed external URL emits iam_cta_invalid_path', (
@@ -307,7 +247,6 @@ void main() {
   ) async {
     final bindings = _FakeBindings(json: _jsonOneMessage)
       ..externalUrlResult = false;
-    await _mountNavigator(tester, bindings.navigatorKey);
 
     final renderer = _RecordingRenderer(
       const IamRenderResult.cta(
@@ -318,29 +257,21 @@ void main() {
         ),
       ),
     );
-    final coord = _buildCoordinator(bindings, renderer);
+    final coord = await _arrange(tester, bindings, renderer);
 
     await coord.onTrigger(const IamTriggerContext.launch());
 
     expect(bindings.externalUrls, <String>['https://example.com']);
-    expect(
-      bindings.trackedEvents
-          .map((MapEntry<String, Map<String, dynamic>> e) => e.key)
-          .contains('iam_cta_invalid_path'),
-      true,
-    );
+    expect(bindings.eventNames, contains('iam_cta_invalid_path'));
   });
 
   testWidgets(
     'concurrent onTrigger calls invoke loadMessagesJson at most once',
     (WidgetTester tester) async {
       final bindings = _CountingBindings(json: _jsonOneMessage);
-      await _mountNavigator(tester, bindings.navigatorKey);
 
-      final renderer = _RecordingRenderer(
-        const IamRenderResult.dismissed(),
-      );
-      final coord = _buildCoordinator(bindings, renderer);
+      final renderer = _RecordingRenderer(const IamRenderResult.dismissed());
+      final coord = await _arrange(tester, bindings, renderer);
 
       // Hold the host's `loadMessagesJson` open until both triggers have been
       // queued so the second call must hit the in-flight de-dup path inside
@@ -348,7 +279,6 @@ void main() {
       final f1 = coord.onTrigger(const IamTriggerContext.launch());
       final f2 = coord.onTrigger(const IamTriggerContext.launch());
       bindings.release();
-      await tester.pumpAndSettle();
       await Future.wait<void>(<Future<void>>[f1, f2]);
 
       expect(bindings.loadCalls, 1);

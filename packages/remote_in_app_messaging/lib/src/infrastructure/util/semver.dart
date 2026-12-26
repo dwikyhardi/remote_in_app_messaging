@@ -29,19 +29,9 @@ bool isVersionInRange(String version, {String? min, String? max}) {
 
 List<int> _parse(String raw) {
   // Strip pre-release / build suffixes like "-beta.1" or "+123".
-  final cut = _firstIndexOfAny(raw, const <String>['-', '+']);
-  final core = cut >= 0 ? raw.substring(0, cut) : raw;
+  final core = raw.split(RegExp('[-+]')).first;
   return core
       .split('.')
       .map((String part) => int.tryParse(part) ?? 0)
       .toList(growable: false);
-}
-
-int _firstIndexOfAny(String s, List<String> needles) {
-  var best = -1;
-  for (final n in needles) {
-    final i = s.indexOf(n);
-    if (i >= 0 && (best == -1 || i < best)) best = i;
-  }
-  return best;
 }

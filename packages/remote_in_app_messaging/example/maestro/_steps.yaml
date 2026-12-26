@@ -203,7 +203,7 @@ appId: ${APP_ID}
     text: ".*production.*"
 - tapOn: ".*development.*"
 
-# 9. Remote Config refresh — title flips between variants A/B.
+# 9. Remote Config refresh — swaps the title of variant A in the payload.
 - scrollUntilVisible:
     element:
       text: "Remote Config"

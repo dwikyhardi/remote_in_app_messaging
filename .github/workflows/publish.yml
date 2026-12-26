@@ -10,9 +10,6 @@ concurrency:
   group: pub-publish
   cancel-in-progress: false
 
-permissions:
-  contents: read
-
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -39,9 +36,6 @@ jobs:
       - run: fvm flutter pub get
       - run: fvm flutter analyze --no-pub
       - run: fvm flutter test --no-pub
-      - name: Analyze example
-        run: fvm flutter analyze --no-pub
-        working-directory: packages/remote_in_app_messaging/example
       - name: Authenticate to pub.dev with OIDC
         uses: dart-lang/setup-dart@v1
       - name: Publish package

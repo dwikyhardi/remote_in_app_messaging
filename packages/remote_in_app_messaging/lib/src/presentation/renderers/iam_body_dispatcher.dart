@@ -13,11 +13,6 @@ import 'iam_renderer.dart';
 /// close. This helper centralizes that wiring so each renderer collapses to
 /// just its surface-specific framing (dialog / sheet / route).
 ///
-/// {@template iam_body_dispatcher.crossAxisAlignment}
-/// [crossAxisAlignment] / [fullscreen] map to the corresponding [IamBody]
-/// arguments verbatim.
-/// {@endtemplate}
-///
 /// [showCloseButton] `false` hides the close button; `true` leaves the choice
 /// to `content.style.showCloseButton`.
 ///
