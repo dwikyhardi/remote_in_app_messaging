@@ -119,25 +119,24 @@ void main() {
     }
   });
 
-  testWidgets('a short title of a modal stays centered for every textAlign', (
-    tester,
-  ) async {
-    for (final align in IamTextAlign.values) {
-      await _show(
-        tester,
-        const ModalIamRenderer(),
-        IamContent(
-          title: 'Sale',
-          body: 'Now',
-          style: IamBodyStyle(textAlign: align),
-        ),
-      );
-      expect(
-        tester.getCenter(find.text('Sale')).dx,
-        tester.getCenter(find.text('Now')).dx,
-        reason: align.name,
-      );
-    }
+  testWidgets('a long title at the start of a modal stays in line with the '
+      'body', (tester) async {
+    final title = 'title ' * 20;
+    final body = 'body ' * 100;
+    await _show(
+      tester,
+      const ModalIamRenderer(),
+      IamContent(
+        title: title,
+        body: body,
+        style: const IamBodyStyle(textAlign: IamTextAlign.start),
+      ),
+    );
+    // Not exact: each text is as wide as its longest line, and centered.
+    expect(
+      tester.getTopLeft(find.text(title)).dx,
+      moreOrLessEquals(tester.getTopLeft(find.text(body)).dx, epsilon: 12),
+    );
   });
 
   testWidgets('the title keeps the full width when nothing is beside it', (

@@ -238,9 +238,9 @@ class IamBody extends StatelessWidget {
     final close = _closeCorner(direction);
     final edges = effPadding.resolve(direction);
     final centered =
-        effCrossAxis == CrossAxisAlignment.center ||
-        effCrossAxis == CrossAxisAlignment.stretch &&
-            effTextAlign == TextAlign.center;
+        effTextAlign == TextAlign.center &&
+        (effCrossAxis == CrossAxisAlignment.center ||
+            effCrossAxis == CrossAxisAlignment.stretch);
     final besideClose =
         effShowClose &&
             !fullscreen &&
