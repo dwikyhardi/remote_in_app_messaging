@@ -307,15 +307,12 @@ void _checkDate(_Findings found, String value, String path) {
 }
 
 /// The digits of a color as `AARRGGBB`, or null when apps ignore it. The same
-/// steps as the package's `parseIamColor`.
+/// rule as the package's `parseIamColor`.
 String? colorDigits(String value) {
-  final digits = value.replaceFirst('#', '').trim();
-  if (int.tryParse(digits, radix: 16) == null) return null;
-  return switch (digits.length) {
-    6 => 'FF$digits',
-    8 => digits,
-    _ => null,
-  };
+  final digits = RegExp(
+    r'^\s*#?\s*([0-9a-fA-F]{6}|[0-9a-fA-F]{8})\s*$',
+  ).firstMatch(value)?[1];
+  return digits?.length == 6 ? 'FF$digits' : digits;
 }
 
 void _checkWhen(_Findings found, Map<String, dynamic> message) {
@@ -698,8 +695,9 @@ void _checkImage(
     found.warn(
       'svg_not_recognized',
       '$path.imageUrl',
-      'Apps only recognize an SVG image when its address ends with .svg. '
-          'Remove everything after .svg.',
+      'Apps with version 0.3.0 or older of the package only recognize an SVG '
+          'image when its address ends with .svg. Remove everything after '
+          '.svg.',
     );
   }
 }

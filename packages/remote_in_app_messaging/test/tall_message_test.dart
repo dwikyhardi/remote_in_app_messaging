@@ -1,9 +1,10 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:remote_in_app_messaging/remote_in_app_messaging.dart';
+
+import 'support/images.dart';
 
 const _imageUrl = 'https://example.com/tall.png';
 const _go = IamCta(label: 'Go', action: IamActionType.deepLink, url: '/a');
@@ -36,19 +37,8 @@ void main() {
     return result;
   }
 
-  /// Makes [_imageUrl] load at once as a 9:16 image.
-  Future<void> cacheTallImage(WidgetTester tester) async {
-    final image = (await tester.runAsync(
-      () => createTestImage(width: 1080, height: 1920, cache: false),
-    ))!;
-    imageCache.putIfAbsent(
-      const NetworkImage(_imageUrl),
-      () => OneFrameImageStreamCompleter(
-        SynchronousFuture(ImageInfo(image: image)),
-      ),
-    );
-    addTearDown(imageCache.clear);
-  }
+  Future<void> cacheTallImage(WidgetTester tester) =>
+      cacheImage(tester, _imageUrl, width: 1080, height: 1920);
 
   for (final (name, renderer) in [
     ('modal', const ModalIamRenderer()),
