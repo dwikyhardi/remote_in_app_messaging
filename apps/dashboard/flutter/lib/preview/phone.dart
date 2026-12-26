@@ -198,7 +198,7 @@ class _PhoneState extends State<Phone> {
       _imageNote =
           'This picture is a file inside your app, so the preview shows a grey '
           'box. Its real size can differ.';
-    } else if (url.toLowerCase().endsWith('.svg')) {
+    } else if (RegExp(r'\.svg($|[?#])', caseSensitive: false).hasMatch(url)) {
       unawaited(_checkSvg(url));
     } else {
       // The same request the package makes, so this does not load it twice.

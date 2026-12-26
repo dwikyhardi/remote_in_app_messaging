@@ -40,8 +40,6 @@ feature is fully backward compatible.
         "title": "Your new card is ready",
         "body": "Activate it now to start spending.",
         "imageUrl": "https://example.com/iam/card_promo.png",
-        "backgroundColor": "#FFFFFF",
-        "textColor": "#111111",
         "style": {
           "padding": {
             "all": 24
@@ -111,7 +109,6 @@ feature is fully backward compatible.
               "fontSize": 15,
               "fontWeight": "w600"
             },
-            "iconAlignment": "end",
             "enabled": true
           }
         },
@@ -136,7 +133,8 @@ feature is fully backward compatible.
 
 ## `IamBodyStyle` fields
 
-All fields are optional.
+All fields are optional. Sizes and spaces must be 0 or more: Flutter cannot draw
+many negative ones.
 
 | JSON field                | Type                    | Default                                   |
 |---------------------------|-------------------------|-------------------------------------------|
@@ -208,7 +206,7 @@ All fields are optional.
 | Primitive         | Accepted shapes                                                                                                                       |
 |-------------------|---------------------------------------------------------------------------------------------------------------------------------------|
 | `IamEdgeInsets`   | `{ "all": n }` · `{ "horizontal": n, "vertical": n }` · `{ "left": n, "top": n, "right": n, "bottom": n }` (precedence in that order) |
-| `IamSize`         | `{ "width": n?, "height": n? }`                                                                                                       |
+| `IamSize`         | `{ "width": n?, "height": n? }` (without a height: `44`; without a width: as wide as possible)                                        |
 | `IamBorderRadius` | `{ "all": n }` · `{ "topLeft": n?, "topRight": n?, "bottomLeft": n?, "bottomRight": n? }`                                             |
 | `IamBorderSide`   | `{ "color": "#rrggbb", "width": n }` (width defaults to `1`)                                                                          |
 | `IamAlignment`    | `{ "named": "top_right" }` · `{ "x": n, "y": n }` with `x`/`y` ∈ `[-1, 1]`. `named` wins.                                             |

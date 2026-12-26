@@ -107,11 +107,12 @@ title, body, or CTA column — the image *is* the message.
 - Source detection is automatic: an `http(s)://` URL routes through
   `Image.network` / `SvgPicture.network`, anything else is treated as an
   asset (must be registered in the host's `pubspec.yaml`).
-- Format detection is automatic: `.svg` (case-insensitive) renders via
+- Format detection is automatic: `.svg`, also before a `?` or `#`, renders via
   `flutter_svg`; `.png` / `.jpg` / `.jpeg` / `.webp` / `.gif` / `.bmp`
   render via the raster `Image` widget. `.webm` is **not** supported (it
   is a video container).
-- Tapping the image fires `primaryCta` when present; otherwise the image
+- Tapping the image fires `primaryCta` when present. Screen readers read its
+  `label`, so describe the image or the action there. Otherwise the image
   is decorative and only the close button, the barrier, or the system
   back gesture dismisses.
 - A variant with a null / empty `imageUrl`, or one that starts with

@@ -42,6 +42,17 @@
 - Fix: a `loadMessagesJson` that throws before its first `await` is tried again.
 - Fix: a message is not counted when its navigator goes away before it shows.
 - Fix: a variant picked without a user id no longer stays after login.
+- Fix: the `textStyle` of a button adds to the text style of the app's theme. It
+  used to drop the theme's font and size.
+- Fix: an SVG address with something after `.svg`, such as `logo.svg?v=2`, and an
+  address that starts with `HTTPS://` load.
+- Fix: a screen reader reads a tappable `image_only_modal` as a button with the
+  `label` of `primaryCta`.
+- Fix: the first line of a `modal` or `bottom_sheet` no longer runs under the ×.
+- Fix: a short `modal` without a button is centered.
+- Fix: a button size with only a `width` keeps the height of 44.
+- Fix: a malformed color such as `12#3456` is ignored instead of read as another
+  color.
 
 ## 0.3.0
 

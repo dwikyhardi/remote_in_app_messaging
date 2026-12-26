@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/iam_content.dart';
@@ -231,11 +233,40 @@ class IamBody extends StatelessWidget {
     final effBodyStyle =
         bodyStyle ?? js?.bodyStyle?.toTextStyle() ?? text.bodyMedium;
 
+    // Keeps the first line out from under the close button.
+    final direction = Directionality.of(context);
+    final close = _closeCorner(direction);
+    final edges = effPadding.resolve(direction);
+    final centered = effTextAlign == TextAlign.center;
+    final besideClose =
+        effShowClose &&
+            !fullscreen &&
+            !_hasImage &&
+            close.y <= 0 &&
+            edges.top < _closeButtonSize
+        ? EdgeInsets.only(
+            left: centered || close.x < 0
+                ? max(0, _closeButtonSize - edges.left)
+                : 0,
+            right: centered || close.x >= 0
+                ? max(0, _closeButtonSize - edges.right)
+                : 0,
+          )
+        : EdgeInsets.zero;
+
     final useScroll = scrollable ?? js?.scrollable ?? fullscreen;
 
-    Widget textBlock(String id, String data, TextStyle? style, double bottom) =>
+    Widget textBlock(
+      String id,
+      String data,
+      TextStyle? style,
+      double bottom, {
+      required bool isFirst,
+    }) =>
         Padding(
-          padding: EdgeInsets.only(bottom: bottom),
+          padding:
+              EdgeInsets.only(bottom: bottom) +
+              (isFirst ? besideClose : EdgeInsets.zero),
           child: Semantics(
             identifier: id,
             child: Text(data, style: style, textAlign: effTextAlign),
@@ -252,13 +283,20 @@ class IamBody extends StatelessWidget {
           ),
         ),
       if (content.title.isNotEmpty)
-        textBlock('iam-title', content.title, effTitleStyle, effTitleBottom),
+        textBlock(
+          'iam-title',
+          content.title,
+          effTitleStyle,
+          effTitleBottom,
+          isFirst: true,
+        ),
       if (content.body.isNotEmpty)
         textBlock(
           'iam-body-content',
           content.body,
           effBodyStyle,
           effBodyBottom,
+          isFirst: content.title.isEmpty,
         ),
       if (content.primaryCta != null)
         Padding(
@@ -289,6 +327,8 @@ class IamBody extends StatelessWidget {
         : scroll;
 
     final Widget stacked = Stack(
+      // Centers a short message in a dialog, which has a smallest width.
+      fit: StackFit.passthrough,
       children: <Widget>[
         Semantics(
           identifier: 'iam-body',
@@ -308,6 +348,16 @@ class IamBody extends StatelessWidget {
     return stacked;
   }
 
+  /// The close button with its distance from the edge.
+  static const double _closeButtonSize = 4 + kMinInteractiveDimension;
+
+  Alignment _closeCorner(TextDirection direction) =>
+      resolveStyle<AlignmentGeometry>(
+        closeButtonAlignment,
+        content.style?.closeButtonAlignment?.toAlignment(),
+        Alignment.topRight,
+      ).resolve(direction);
+
   bool get _hasImage => usableImageAddress(content.imageUrl) != null;
 
   /// Builds the close button wrapped in a [Positioned] so it does not force
@@ -317,11 +367,6 @@ class IamBody extends StatelessWidget {
   /// `x` maps to the right edge and a centered `y` to the top edge.
   Widget _buildPositionedClose(BuildContext context) {
     final js = content.style;
-    final effAlignment = resolveStyle<AlignmentGeometry>(
-      closeButtonAlignment,
-      js?.closeButtonAlignment?.toAlignment(),
-      Alignment.topRight,
-    );
     final effTooltip = resolveStyle<String>(
       closeButtonTooltip,
       js?.closeButtonTooltip,
@@ -341,7 +386,7 @@ class IamBody extends StatelessWidget {
         parseIamColor(js?.closeIconColor) ??
         (_hasImage ? Colors.white : null);
 
-    final resolved = effAlignment.resolve(Directionality.of(context));
+    final resolved = _closeCorner(Directionality.of(context));
 
     const double edgeInset = 4;
 

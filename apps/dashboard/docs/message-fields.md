@@ -204,8 +204,8 @@ Images:
 - An address that starts with `javascript:`, `data:`, `vbscript:` or `file:` is
   an error, and apps leave such an image out.
 - PNG, JPEG, WebP, GIF, BMP and SVG work. `.webm` is a video and does not.
-- SVG is recognized by the last four letters of the address. `logo.svg?v=2` is
-  not recognized.
+- SVG is recognized by `.svg` at the end of the file name. Apps with package
+  version 0.3.0 or older do not recognize `logo.svg?v=2`.
 
 ## Buttons (`primaryCta`, `secondaryCta`)
 

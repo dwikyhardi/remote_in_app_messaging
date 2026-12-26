@@ -61,18 +61,22 @@ class ImageOnlyModalIamRenderer implements IamRenderer {
                   children: [
                     ConstrainedBox(
                       constraints: BoxConstraints(maxHeight: maxImageHeight),
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: content.primaryCta == null
-                            ? null
-                            : () => Navigator.of(ctx).pop(
-                                IamRenderResult.cta(content.primaryCta),
-                              ),
-                        child: IamImage(
-                          path: imageUrl,
-                          fit: fit,
-                          height: styledHeight,
-                          width: styledWidth,
+                      child: Semantics(
+                        label: content.primaryCta?.label,
+                        button: content.primaryCta != null,
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: content.primaryCta == null
+                              ? null
+                              : () => Navigator.of(ctx).pop(
+                                  IamRenderResult.cta(content.primaryCta),
+                                ),
+                          child: IamImage(
+                            path: imageUrl,
+                            fit: fit,
+                            height: styledHeight,
+                            width: styledWidth,
+                          ),
                         ),
                       ),
                     ),

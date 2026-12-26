@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Picks the right rendering path based on:
 ///   * source — `http://` / `https://` prefix → network, otherwise asset;
-///   * format — `.svg` extension (case-insensitive) → `flutter_svg`,
+///   * format — `.svg`, also before a `?` or `#` → `flutter_svg`,
 ///     otherwise raster `Image` (which natively handles `.png`, `.jpg`,
 ///     `.jpeg`, `.gif`, `.webp`, `.bmp`).
 ///
@@ -51,8 +51,9 @@ Widget buildIamImage({
   double? width,
   ImageErrorWidgetBuilder? errorBuilder,
 }) {
-  final isNetwork = path.startsWith('http://') || path.startsWith('https://');
-  final isSvg = path.toLowerCase().endsWith('.svg');
+  final isNetwork = RegExp('^https?://', caseSensitive: false).hasMatch(path);
+  // Signed links carry a query after the file name.
+  final isSvg = RegExp(r'\.svg($|[?#])', caseSensitive: false).hasMatch(path);
   final effErrorBuilder =
       errorBuilder ?? (_, _, _) => _errorTile(height: height, width: width);
 
