@@ -8,19 +8,22 @@
   - `IamStateStore.delete`. Use `clear`, or `write` an empty `IamMessageState`.
   - `HiveIamStateStore.fromBindings`. Use
     `HiveIamStateStore(box, logError: bindings.logError)`.
-  - `labelBuilder`, `isLoading` and `loadingIndicator` of `IamCtaButton`.
+  - `labelBuilder`, `isLoading` and `loadingIndicator` of `IamCtaButton`. Use a
+    button of your own instead.
   - `isScrollControlled`, `isDismissible` and `showDragHandle` of
     `BottomSheetIamRenderer.show`, and `barrierDismissible` of
     `ImageOnlyModalIamRenderer`. All of them stay on.
   - the unnamed `IamRenderResult(...)`. Use `IamRenderResult.cta`, `.dismissed` or
     `.closedByApp`.
-  - `IamAnalyticsMapper` and `resolveStyleNullable`.
+  - `IamAnalyticsMapper`, without a replacement, and `resolveStyleNullable`. Write
+    `a ?? b ?? c` instead of `resolveStyleNullable(a, b, c)`.
   - the type names `IamBodyImageBuilder` and `IamBodyCloseButtonBuilder`. The
     arguments stay: write the function type instead.
   - the constructor arguments `repository`, `ctaDispatcher` and `analyticsMapper`
     of `InAppMessagingCoordinator`, `variantPicker` of `InAppMessagingEngine`,
-    `parser` of `IamMessageRepository`, and `variant` of `EligibleMessage`. You can
-    still read `EligibleMessage.variant`.
+    `parser` of `IamMessageRepository`, and `variant` of `EligibleMessage`. The
+    package always uses its own objects now. You can still read
+    `EligibleMessage.variant`.
 - Fix: two triggers at the same moment show one message. They used to show two on
   top of each other, or one message more often than `maxImpressions`.
 - Fix: messages keep showing while `openDeepLink` or `openExternalUrl` is still
