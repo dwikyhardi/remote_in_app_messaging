@@ -136,6 +136,70 @@ void main() {
       expect(find.byType(Dialog), findsNothing);
     });
 
+    testWidgets('a user who goes on and comes back gets it', (tester) async {
+      final host = await openDetails(tester);
+      host.navigator.pushNamed('/login');
+      await tester.pump(const Duration(milliseconds: 100));
+      host.navigator.pop();
+      await passDelay(tester);
+      expect(find.byType(Dialog), findsOneWidget);
+    });
+
+    testWidgets('a user who goes back and opens the page again gets it', (
+      tester,
+    ) async {
+      final host = await openDetails(tester);
+      host.navigator.pop();
+      await tester.pump(const Duration(milliseconds: 100));
+      host.navigator.pushNamed('/details');
+      await passDelay(tester);
+      expect(find.byType(Dialog), findsOneWidget);
+    });
+
+    testWidgets('a user who goes back while the list loads does not get it', (
+      tester,
+    ) async {
+      final loading = Completer<String>();
+      final host = Host([onDetails])..onLoad = () => loading.future;
+      await pumpApp(tester, host, observers: [_PushObserver()]);
+      start(host);
+      host.navigator.pushNamed('/details');
+      await tester.pumpAndSettle();
+      host.navigator.pop();
+      await tester.pumpAndSettle();
+      loading.complete(host.payload);
+      await passDelay(tester);
+      expect(find.byType(Dialog), findsNothing);
+    });
+
+    testWidgets('a user who logs in sees the variant that is kept', (
+      tester,
+    ) async {
+      final host = Host([
+        {
+          ...message('m', trigger: later),
+          'variants': [
+            for (final title in ['A', 'B'])
+              {
+                'content': {'title': title},
+              },
+          ],
+        },
+      ]);
+      for (final user in ['u1', 'u2', 'u3', 'u4']) {
+        host.userId = '';
+        await pumpApp(tester, host);
+        unawaited(start(host).onAppLaunch());
+        await tester.pump(const Duration(milliseconds: 100));
+        host.userId = user;
+        await passDelay(tester);
+        final kept = store.read('m')!.stickyVariantIndex!;
+        expect(find.text('AB'[kept]), findsOneWidget, reason: user);
+        await tester.tap(find.byTooltip('Close'));
+        await tester.pumpAndSettle();
+      }
+    });
+
     testWidgets('a dialog without a name does not count as leaving', (
       tester,
     ) async {
@@ -207,6 +271,23 @@ void main() {
       expect(store.read('m'), isNull);
     });
   }
+
+  testWidgets('resetState after init again also covers the open message', (
+    tester,
+  ) async {
+    final host = Host([
+      message('m', frequency: {'dismissBehavior': 'do_not_show_again'}),
+    ]);
+    await pumpApp(tester, host);
+    unawaited(start(host).onAppLaunch());
+    await tester.pumpAndSettle();
+
+    await IamService.init(host, store: store).resetState();
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+
+    expect(store.read('m'), isNull);
+  });
 
   testWidgets('a message whose navigator goes away before it shows is not '
       'counted', (tester) async {

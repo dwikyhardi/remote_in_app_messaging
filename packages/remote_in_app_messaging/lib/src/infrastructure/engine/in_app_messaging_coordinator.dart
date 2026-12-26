@@ -59,9 +59,11 @@ class InAppMessagingCoordinator {
 
   static bool get _showing => _shownOn?.mounted ?? false;
 
+  /// Static for the same reason.
+  static int _resets = 0;
+
   bool _disposed = false;
   String? _lastRoute;
-  int _resets = 0;
 
   /// The ids of the messages that wait for their `delayMs`.
   final Set<String> _waiting = <String>{};
@@ -77,6 +79,7 @@ class InAppMessagingCoordinator {
     try {
       if (!_bindings.isEnabled()) return;
 
+      final page = ctx is IamTriggerRoute ? _openPage(ctx.path) : null;
       final eligible = await _evaluate(await _repository.load(), ctx);
       if (eligible == null) return;
 
@@ -86,16 +89,17 @@ class InAppMessagingCoordinator {
       if (delayMs > 0) {
         // A second wait would bring the message back after the user closed it.
         if (!_waiting.add(eligible.message.id)) return;
-        final page = ctx is IamTriggerRoute ? _openPage(ctx.path) : null;
         await Future<void>.delayed(Duration(milliseconds: delayMs));
         _waiting.remove(eligible.message.id);
+        // A host that reports only new pages does not report a way back.
         if (ctx is IamTriggerRoute &&
-            (_lastRoute != ctx.path || page?.isActive == false)) {
+            _openPage(ctx.path) == null &&
+            (page?.isActive == false || _lastRoute != ctx.path)) {
           _bindings.logInfo('IAM skipped: the user left ${ctx.path}');
           return;
         }
       }
-      await _present(eligible, ctx);
+      await _present(eligible.message, ctx);
     } catch (e, st) {
       _bindings.logError(e, st, 'InAppMessagingCoordinator.onTrigger');
     }
@@ -136,17 +140,17 @@ class InAppMessagingCoordinator {
   void dispose() => _disposed = true;
 
   Future<void> _present(
-    EligibleMessage eligible,
+    InAppMessage message,
     IamTriggerContext ctx,
   ) async {
     // No `await` between this check and taking the place on screen.
     if (_disposed || _showing) return;
 
-    final renderer = _renderers[eligible.message.layout];
+    final renderer = _renderers[message.layout];
     if (renderer == null) {
       _bindings.logInfo(
         'IAM skipped: no renderer for layout',
-        data: <String, Object?>{'layout': eligible.message.layout.name},
+        data: <String, Object?>{'layout': message.layout.name},
       );
       return;
     }
@@ -158,23 +162,25 @@ class InAppMessagingCoordinator {
     }
 
     final resets = _resets;
-    final IamRenderResult? result;
+    final (EligibleMessage, IamRenderResult)? shown;
     // Dialogs open on the root navigator, sheets and pages on the nearest one.
-    final layout = eligible.message.layout;
+    final layout = message.layout;
     final Object owner = _shownOn = Navigator.of(
       context,
       rootNavigator:
           layout == IamLayout.modal || layout == IamLayout.imageOnlyModal,
     ).context;
     try {
-      result = await _show(eligible, ctx, renderer, context, resets);
+      shown = await _show(message, ctx, renderer, context, resets);
     } finally {
       // Before any host code runs below: it can take long, and it can open a
       // page that has a message of its own.
       if (identical(_shownOn, owner)) _shownOn = null;
     }
 
-    if (result == null || result.closedByApp) return;
+    if (shown == null) return;
+    final (eligible, result) = shown;
+    if (result.closedByApp) return;
     if (_tappedCta(result) case final cta?) {
       await _handleCta(eligible, ctx, cta, remember: resets == _resets);
     } else {
@@ -196,15 +202,17 @@ class InAppMessagingCoordinator {
 
   /// Shows the message and stores what happened to it. Returns `null` when it
   /// did not show.
-  Future<IamRenderResult?> _show(
-    EligibleMessage eligible,
+  Future<(EligibleMessage, IamRenderResult)?> _show(
+    InAppMessage message,
     IamTriggerContext ctx,
     IamRenderer renderer,
     BuildContext context,
     int resets,
   ) async {
-    // Another trigger may have shown this message since it was chosen.
-    if (await _evaluate([eligible.message], ctx) == null) return null;
+    // Since it was chosen, another trigger may have shown this message, or
+    // another user with another variant may have logged in.
+    final eligible = await _evaluate([message], ctx);
+    if (eligible == null) return null;
 
     // Saved before the message shows: one that cannot be counted would come
     // back without end.
@@ -231,7 +239,7 @@ class InAppMessagingCoordinator {
         (IamMessageState s) => s.copyWith(dismissed: true),
       );
     }
-    return result;
+    return (eligible, result);
   }
 
   Future<void> _countImpression(EligibleMessage eligible, int change) async {

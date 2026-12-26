@@ -178,6 +178,7 @@ of points. The app decides what it reports, and under which names: see
 - The choice depends on the user id and the message id. The same person gets the
   same variant on every phone, as long as the weights stay the same.
 - After the first time, the phone remembers the variant by its place in the list.
+  It does not when the app gives no user id: then everybody gets the same variant.
   Later changes of weight do not move that person. When you reorder or remove
   variants, they get whatever is at that place now, or a new pick when that place
   is gone. To test something new, use a new message id.

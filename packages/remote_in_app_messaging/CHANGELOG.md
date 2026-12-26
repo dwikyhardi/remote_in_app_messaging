@@ -26,7 +26,8 @@
 - Fix: `dispose()` and a second `init` stop a message that still waits or loads.
   It used to show anyway, sometimes on top of another one.
 - Fix: after its `delayMs`, a message no longer shows when the user has left its
-  route, when another user is logged in, or when the kill switch is off.
+  route, when it does not fit the user who is logged in by then, or when the kill
+  switch is off.
 - Fix: `resetState()` also covers the message on screen. Closing it no longer
   locks it out again.
 - Fix: `eventParamsMatch` compares lists and objects by their content.

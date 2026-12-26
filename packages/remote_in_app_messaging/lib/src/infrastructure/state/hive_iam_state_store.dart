@@ -103,7 +103,8 @@ class HiveIamStateStore implements IamStateStore {
 
   @override
   IamMessageState? read(String messageId) {
-    final Object? raw = _box.get(_key(messageId));
+    // Browsers keep long keys, so 0.3.0 may have saved this one under its id.
+    final Object? raw = _box.get(_key(messageId)) ?? _box.get(messageId);
     if (raw is Map) {
       try {
         return IamMessageState.fromJson(Map<String, dynamic>.from(raw));
@@ -138,7 +139,7 @@ class HiveIamStateStore implements IamStateStore {
   @override
   Future<void> delete(String messageId) async {
     await ensureOpen();
-    await _box.delete(_key(messageId));
+    await _box.deleteAll(<String>{_key(messageId), messageId});
   }
 
   @override
