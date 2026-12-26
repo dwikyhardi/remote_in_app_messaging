@@ -15,6 +15,9 @@ import 'iam_renderer.dart';
 /// decorative and the user dismisses via the close chip, the barrier, or the
 /// system back gesture.
 ///
+/// The dialog closes itself with [IamRenderResult.closedByApp] when the image
+/// cannot be loaded, because nothing else is in it.
+///
 /// Empty / null `content.imageUrl` resolves synchronously to
 /// [IamRenderResult.dismissed] without opening a dialog, so the campaign
 /// does not keep other messages from showing. `InAppMessagingEngine` skips
@@ -50,6 +53,8 @@ class ImageOnlyModalIamRenderer implements IamRenderer {
         barrierDismissible: barrierDismissible,
         builder: (BuildContext ctx) {
           final maxImageHeight = MediaQuery.of(ctx).size.height * 0.7;
+          final navigator = Navigator.of(ctx);
+          final route = ModalRoute.of(ctx)!;
           return watch(
             Dialog(
               insetPadding: const EdgeInsets.all(24),
@@ -77,6 +82,23 @@ class ImageOnlyModalIamRenderer implements IamRenderer {
                             fit: fit,
                             height: styledHeight,
                             width: styledWidth,
+                            errorBuilder: (_, _, _) {
+                              // The image reports its error while it builds.
+                              WidgetsBinding.instance.addPostFrameCallback((_) {
+                                if (!route.isActive) return;
+                                debugPrint(
+                                  '[remote_in_app_messaging] '
+                                  'ImageOnlyModalIamRenderer: the image cannot '
+                                  'be loaded, closing',
+                                );
+                                // Not pop: another page can be on top.
+                                navigator.removeRoute(
+                                  route,
+                                  const IamRenderResult.closedByApp(),
+                                );
+                              });
+                              return const SizedBox.shrink();
+                            },
                           ),
                         ),
                       ),
