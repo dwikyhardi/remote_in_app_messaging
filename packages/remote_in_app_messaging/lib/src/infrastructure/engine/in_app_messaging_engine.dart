@@ -20,12 +20,11 @@ class EligibleMessage {
   const EligibleMessage({
     required this.message,
     required this.variantIndex,
-    required this.variant,
   });
 
   final InAppMessage message;
   final int variantIndex;
-  final IamVariant variant;
+  IamVariant get variant => message.variants[variantIndex];
 }
 
 /// Evaluator that, given the current campaign list and a trigger/user
@@ -38,16 +37,13 @@ class InAppMessagingEngine {
     required IamStateStore stateStore,
     DateTime Function()? now,
     void Function(String message)? logInfo,
-    IamVariantPicker? variantPicker,
   }) : _store = stateStore,
        _now = now ?? DateTime.now,
-       _logInfo = logInfo,
-       _variantPicker = variantPicker ?? const IamVariantPicker();
+       _logInfo = logInfo;
 
   final IamStateStore _store;
   final DateTime Function() _now;
   final void Function(String message)? _logInfo;
-  final IamVariantPicker _variantPicker;
 
   void _log(String message) => _logInfo?.call(message);
 
@@ -106,7 +102,6 @@ class InAppMessagingEngine {
       return EligibleMessage(
         message: message,
         variantIndex: pick.index,
-        variant: message.variants[pick.index],
       );
     }
     return null;
@@ -212,7 +207,7 @@ class InAppMessagingEngine {
     IamUserContext user,
     IamMessageState state,
   ) async {
-    final pick = _variantPicker.pick(
+    final pick = const IamVariantPicker().pick(
       message: m,
       userId: user.userId,
       state: state,

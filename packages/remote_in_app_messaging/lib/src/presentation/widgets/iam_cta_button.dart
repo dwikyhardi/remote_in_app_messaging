@@ -38,9 +38,6 @@ class IamCtaButton extends StatelessWidget {
     this.overlayColor,
     this.icon,
     this.iconAlignment,
-    this.labelBuilder,
-    this.isLoading = false,
-    this.loadingIndicator,
     this.enabled,
   });
 
@@ -93,17 +90,7 @@ class IamCtaButton extends StatelessWidget {
   /// JSON payload, or [IamCtaIconAlignment.start] when unset.
   final IamCtaIconAlignment? iconAlignment;
 
-  /// Optional builder to fully customize the label widget.
-  final Widget Function(BuildContext context, IamCta cta)? labelBuilder;
-
-  /// When true, shows [loadingIndicator] (or a default spinner) and disables
-  /// interaction.
-  final bool isLoading;
-
-  /// Custom loading indicator. Defaults to a 16pt [CircularProgressIndicator].
-  final Widget? loadingIndicator;
-
-  /// When false, disables the button regardless of [isLoading].
+  /// When false, disables the button.
   ///
   /// When `null`, falls back to [IamCta.style]`.enabled` from the JSON
   /// payload, defaulting to `true` when unset.
@@ -139,7 +126,7 @@ class IamCtaButton extends StatelessWidget {
             : IamCtaIconAlignment.start);
     final effEnabled = resolveStyle<bool>(enabled, js?.enabled, true);
 
-    final effectiveOnPressed = (effEnabled && !isLoading) ? onPressed : null;
+    final effectiveOnPressed = effEnabled ? onPressed : null;
 
     final shape = effBorderRadius == null && effBorder == null
         ? null
@@ -148,26 +135,11 @@ class IamCtaButton extends StatelessWidget {
             side: effBorder ?? BorderSide.none,
           );
 
-    final label = isLoading
-        ? (loadingIndicator ??
-              SizedBox(
-                width: 16,
-                height: 16,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  valueColor: effFg == null
-                      ? null
-                      : AlwaysStoppedAnimation<Color>(effFg),
-                ),
-              ))
-        // Not part of the ButtonStyle: there it would replace the text style of
-        // the theme, with its font and size.
-        : DefaultTextStyle.merge(
-            style: effTextStyle,
-            child: labelBuilder?.call(context, cta) ?? Text(cta.label),
-          );
+    // Not part of the ButtonStyle: there it would replace the text style of the
+    // theme, with its font and size.
+    final label = Text(cta.label, style: effTextStyle);
 
-    final child = (icon == null || isLoading)
+    final child = icon == null
         ? label
         : Row(
             mainAxisSize: MainAxisSize.min,

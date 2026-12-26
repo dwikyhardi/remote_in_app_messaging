@@ -18,9 +18,6 @@ abstract class IamStateStore {
     IamMessageState Function(IamMessageState current) update,
   );
 
-  /// Removes the state for [messageId] (e.g., for testing / admin reset).
-  Future<void> delete(String messageId);
-
   /// Clears all persisted state (e.g., on logout).
   Future<void> clear();
 }
@@ -47,11 +44,6 @@ class InMemoryIamStateStore implements IamStateStore {
     final next = update(_data[messageId] ?? const IamMessageState());
     _data[messageId] = next;
     return next;
-  }
-
-  @override
-  Future<void> delete(String messageId) async {
-    _data.remove(messageId);
   }
 
   @override

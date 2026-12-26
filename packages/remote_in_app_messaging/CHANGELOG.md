@@ -1,5 +1,35 @@
 ## Unreleased
 
+- **Breaking:** the package no longer brings `hive_ce_flutter`. If your app calls
+  `Hive.initFlutter()` or uses `path_provider`, add that package to your own
+  `pubspec.yaml`.
+- **Breaking:** removed public names and arguments that nothing in the package
+  used:
+  - `IamStateStore.delete`. Use `clear`, or `write` an empty `IamMessageState`.
+  - `HiveIamStateStore.fromBindings`. Use
+    `HiveIamStateStore(box, logError: bindings.logError)`.
+  - `labelBuilder`, `isLoading` and `loadingIndicator` of `IamCtaButton`. Use a
+    button of your own instead.
+  - `isScrollControlled`, `isDismissible` and `showDragHandle` of
+    `BottomSheetIamRenderer.show`, and `barrierDismissible` of
+    `ImageOnlyModalIamRenderer`. All of them stay on.
+  - the unnamed `IamRenderResult(...)`. Use `IamRenderResult.cta`, `.dismissed` or
+    `.closedByApp`.
+  - `IamAnalyticsMapper`, without a replacement, and `resolveStyleNullable`. Write
+    `a ?? b ?? c` instead of `resolveStyleNullable(a, b, c)`.
+  - the type names `IamBodyImageBuilder` and `IamBodyCloseButtonBuilder`. The
+    arguments stay: write the function type instead.
+  - the constructor arguments `repository`, `ctaDispatcher` and `analyticsMapper`
+    of `InAppMessagingCoordinator`, `variantPicker` of `InAppMessagingEngine`,
+    `parser` of `IamMessageRepository`, and `variant` of `EligibleMessage`. The
+    package always uses its own objects now. You can still read
+    `EligibleMessage.variant`.
+- **Breaking:** people get another variant than before, also in a test that is
+  running. A phone that already picked one for a message keeps it. Phones with an
+  older version of the package can show the same person the other variant, so
+  start new tests with a new message `id` once most people have this version.
+  Before, two messages with the weights 1 and 1 went to exactly the same groups,
+  or exactly the opposite ones, so one test changed the result of the other.
 - Fix: two triggers at the same moment show one message. They used to show two on
   top of each other, or one message more often than `maxImpressions`.
 - Fix: messages keep showing while `openDeepLink` or `openExternalUrl` is still

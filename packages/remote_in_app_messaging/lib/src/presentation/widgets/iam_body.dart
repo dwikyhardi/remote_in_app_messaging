@@ -11,20 +11,6 @@ import 'iam_image.dart';
 import 'iam_style_ext.dart';
 import 'iam_style_resolver.dart';
 
-/// Signature for fully customizing the image slot in [IamBody].
-typedef IamBodyImageBuilder =
-    Widget Function(
-      BuildContext context,
-      String imageUrl,
-    );
-
-/// Signature for fully customizing the close button in [IamBody].
-typedef IamBodyCloseButtonBuilder =
-    Widget Function(
-      BuildContext context,
-      VoidCallback onClose,
-    );
-
 /// Shared body layout for modal / bottom sheet / fullscreen renderers:
 /// optional image → title → body → up to two CTAs.
 ///
@@ -143,7 +129,7 @@ class IamBody extends StatelessWidget {
   final ImageErrorWidgetBuilder? imageErrorBuilder;
 
   /// Full custom builder for the image slot. Replaces [buildIamImage].
-  final IamBodyImageBuilder? imageBuilder;
+  final Widget Function(BuildContext context, String imageUrl)? imageBuilder;
 
   /// Whether to render the top-right close button.
   ///
@@ -178,7 +164,8 @@ class IamBody extends StatelessWidget {
   final String? closeButtonTooltip;
 
   /// Full custom builder for the close button.
-  final IamBodyCloseButtonBuilder? closeButtonBuilder;
+  final Widget Function(BuildContext context, VoidCallback onClose)?
+  closeButtonBuilder;
 
   /// Optional style forwarded to the primary [IamCtaButton].
   final ButtonStyle? primaryCtaStyle;
