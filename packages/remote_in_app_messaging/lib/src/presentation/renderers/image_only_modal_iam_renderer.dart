@@ -20,9 +20,7 @@ import 'iam_renderer.dart';
 /// does not keep other messages from showing. `InAppMessagingEngine` skips
 /// such a message before it gets here.
 class ImageOnlyModalIamRenderer implements IamRenderer {
-  const ImageOnlyModalIamRenderer({this.barrierDismissible = true});
-
-  final bool barrierDismissible;
+  const ImageOnlyModalIamRenderer();
 
   @override
   Future<IamRenderResult> show({
@@ -47,7 +45,6 @@ class ImageOnlyModalIamRenderer implements IamRenderer {
     return showMessageRoute(
       (watch) => showDialog<IamRenderResult>(
         context: context,
-        barrierDismissible: barrierDismissible,
         builder: (BuildContext ctx) {
           final maxImageHeight = MediaQuery.of(ctx).size.height * 0.7;
           return watch(

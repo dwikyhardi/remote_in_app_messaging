@@ -17,12 +17,6 @@ enum IamRenderOutcome {
 }
 
 class IamRenderResult {
-  const IamRenderResult({
-    required this.outcome,
-    this.cta,
-    this.closedByApp = false,
-  });
-
   const IamRenderResult.dismissed()
     : outcome = IamRenderOutcome.dismissed,
       cta = null,

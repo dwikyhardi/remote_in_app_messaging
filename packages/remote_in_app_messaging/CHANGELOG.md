@@ -1,5 +1,26 @@
 ## Unreleased
 
+- **Breaking:** the package no longer brings `hive_ce_flutter`. If your app calls
+  `Hive.initFlutter()` or uses `path_provider`, add that package to your own
+  `pubspec.yaml`.
+- **Breaking:** removed public names and arguments that nothing in the package
+  used:
+  - `IamStateStore.delete`. Use `clear`, or `write` an empty `IamMessageState`.
+  - `HiveIamStateStore.fromBindings`. Use
+    `HiveIamStateStore(box, logError: bindings.logError)`.
+  - `labelBuilder`, `isLoading` and `loadingIndicator` of `IamCtaButton`.
+  - `isScrollControlled`, `isDismissible` and `showDragHandle` of
+    `BottomSheetIamRenderer.show`, and `barrierDismissible` of
+    `ImageOnlyModalIamRenderer`. All of them stay on.
+  - the unnamed `IamRenderResult(...)`. Use `IamRenderResult.cta`, `.dismissed` or
+    `.closedByApp`.
+  - `IamAnalyticsMapper` and `resolveStyleNullable`.
+  - the type names `IamBodyImageBuilder` and `IamBodyCloseButtonBuilder`. The
+    arguments stay: write the function type instead.
+  - the constructor arguments `repository`, `ctaDispatcher` and `analyticsMapper`
+    of `InAppMessagingCoordinator`, `variantPicker` of `InAppMessagingEngine`,
+    `parser` of `IamMessageRepository`, and `variant` of `EligibleMessage`. You can
+    still read `EligibleMessage.variant`.
 - Fix: two triggers at the same moment show one message. They used to show two on
   top of each other, or one message more often than `maxImpressions`.
 - Fix: messages keep showing while `openDeepLink` or `openExternalUrl` is still

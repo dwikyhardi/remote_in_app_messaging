@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:hive_ce/hive.dart';
 
 import '../../domain/entities/iam_message_state.dart';
-import '../../domain/iam_host_bindings.dart';
 import '../parser/in_app_messages_parser.dart';
 import '../util/stable_hash.dart';
 import 'iam_state_store.dart';
@@ -44,10 +43,6 @@ class HiveIamStateStore implements IamStateStore {
     Future<Box<dynamic>> Function()? reopen,
   }) : _logError = logError,
        _reopen = reopen;
-
-  /// Convenience ctor that wires the logger from a full [IamHostBindings].
-  HiveIamStateStore.fromBindings(Box<dynamic> box, IamHostBindings bindings)
-    : this(box, logError: bindings.logError);
 
   Box<dynamic> _box;
   final HiveIamStoreErrorLogger? _logError;
@@ -134,12 +129,6 @@ class HiveIamStateStore implements IamStateStore {
     final next = update(current);
     await _box.put(_key(messageId), next.toJson());
     return next;
-  }
-
-  @override
-  Future<void> delete(String messageId) async {
-    await ensureOpen();
-    await _box.deleteAll(<String>{_key(messageId), messageId});
   }
 
   @override
