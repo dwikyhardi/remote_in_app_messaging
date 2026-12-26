@@ -57,18 +57,7 @@ Widget buildIamImage({
   final effErrorBuilder =
       errorBuilder ?? (_, _, _) => _errorTile(height: height, width: width);
 
-  if (isSvg) {
-    return SvgPicture(
-      isNetwork ? SvgNetworkLoader(path) : SvgAssetLoader(path),
-      fit: fit,
-      height: height,
-      width: width,
-      errorBuilder: effErrorBuilder,
-      placeholderBuilder: (_) => _placeholder(height: height, width: width),
-    );
-  }
-
-  return Image(
+  Widget raster() => Image(
     image: isNetwork ? NetworkImage(path) : AssetImage(path),
     fit: fit,
     height: height,
@@ -87,6 +76,22 @@ Widget buildIamImage({
       return _placeholder(height: height, width: width);
     },
   );
+
+  if (isSvg) {
+    return SvgPicture(
+      isNetwork ? SvgNetworkLoader(path) : SvgAssetLoader(path),
+      fit: fit,
+      height: height,
+      width: width,
+      // An image service can answer `logo.svg?fm=png` with a PNG.
+      errorBuilder: path.toLowerCase().endsWith('.svg')
+          ? effErrorBuilder
+          : (_, _, _) => raster(),
+      placeholderBuilder: (_) => _placeholder(height: height, width: width),
+    );
+  }
+
+  return raster();
 }
 
 Widget _placeholder({double? height, double? width, double? progress}) {

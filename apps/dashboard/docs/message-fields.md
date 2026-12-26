@@ -323,7 +323,8 @@ Either `{"all": 8}`, or any of `topLeft`, `topRight`, `bottomLeft` and
 ### Size
 
 `{"width": 200, "height": 48}`. Without `width` the button is as wide as
-possible. Without `height` the smallest height is 0, not 44.
+possible. Without `height` the smallest height is 44. In apps with package version
+0.3.0 or older it is 0.
 
 ### Place of the close button
 

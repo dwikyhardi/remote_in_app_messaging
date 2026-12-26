@@ -62,6 +62,7 @@ class ImageOnlyModalIamRenderer implements IamRenderer {
                     ConstrainedBox(
                       constraints: BoxConstraints(maxHeight: maxImageHeight),
                       child: Semantics(
+                        container: true,
                         label: content.primaryCta?.label,
                         button: content.primaryCta != null,
                         child: GestureDetector(

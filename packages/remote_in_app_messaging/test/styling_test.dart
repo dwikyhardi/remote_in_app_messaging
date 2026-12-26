@@ -119,6 +119,27 @@ void main() {
     }
   });
 
+  testWidgets('a short title of a modal stays centered for every textAlign', (
+    tester,
+  ) async {
+    for (final align in IamTextAlign.values) {
+      await _show(
+        tester,
+        const ModalIamRenderer(),
+        IamContent(
+          title: 'Sale',
+          body: 'Now',
+          style: IamBodyStyle(textAlign: align),
+        ),
+      );
+      expect(
+        tester.getCenter(find.text('Sale')).dx,
+        tester.getCenter(find.text('Now')).dx,
+        reason: align.name,
+      );
+    }
+  });
+
   testWidgets('the title keeps the full width when nothing is beside it', (
     tester,
   ) async {
@@ -224,6 +245,25 @@ void main() {
     expect(provider('assets/a.png'), isA<AssetImage>());
   });
 
+  testWidgets('a .svg address with a query may give another format', (
+    tester,
+  ) async {
+    Future<void> pump(String path, Finder result) async {
+      await tester.pumpWidget(MaterialApp(home: buildIamImage(path: path)));
+      for (var i = 0; i < 200 && result.evaluate().isEmpty; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 25)),
+        );
+        await tester.pump();
+      }
+      expect(result, findsOneWidget);
+    }
+
+    await pump('assets/none.svg', find.byIcon(Icons.broken_image_outlined));
+    expect(find.byType(Image), findsNothing);
+    await pump('assets/none.svg?fm=png', find.byType(Image));
+  });
+
   testWidgets('a screen reader reads a tappable image as a button', (
     tester,
   ) async {
@@ -233,10 +273,13 @@ void main() {
       const ImageOnlyModalIamRenderer(),
       const IamContent(imageUrl: 'assets/a.png', primaryCta: _go),
     );
+    final node = tester.getSemantics(find.bySemanticsLabel('Go'));
     expect(
-      tester.getSemantics(find.bySemanticsLabel('Go')),
+      node,
       isSemantics(label: 'Go', isButton: true, hasTapAction: true),
     );
+    // The image itself, not the dialog around it.
+    expect(node.rect.size, tester.getSize(find.byType(IamImage)));
     semantics.dispose();
   });
 }

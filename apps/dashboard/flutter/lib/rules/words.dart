@@ -65,7 +65,7 @@ const _cornersHelp = '"All corners" wins over single corners.';
 
 const _size = {
   'width': FieldWords('Width', hint: 'As wide as it fits'),
-  'height': FieldWords('Height', hint: '0'),
+  'height': FieldWords('Height', hint: '44'),
 };
 
 const _text = {

@@ -7513,7 +7513,7 @@
              "height": {
               "type": "number",
               "label": "Height",
-              "hint": "0"
+              "hint": "44"
              }
             }
            },
@@ -7789,7 +7789,7 @@
              "height": {
               "type": "number",
               "label": "Height",
-              "hint": "0"
+              "hint": "44"
              }
             }
            },
@@ -8529,7 +8529,7 @@
              "height": {
               "type": "number",
               "label": "Height",
-              "hint": "0"
+              "hint": "44"
              }
             }
            },
@@ -8771,7 +8771,7 @@
              "height": {
               "type": "number",
               "label": "Height",
-              "hint": "0"
+              "hint": "44"
              }
             }
            },
@@ -8858,7 +8858,7 @@
            "height": {
             "type": "number",
             "label": "Height",
-            "hint": "0"
+            "hint": "44"
            }
           }
          },
