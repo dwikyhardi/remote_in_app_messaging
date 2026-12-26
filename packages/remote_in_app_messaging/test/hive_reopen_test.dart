@@ -42,11 +42,14 @@ void main() {
       await tester.runAsync(() => store.write('twice', seen));
 
       await tester.runAsync(wipe);
-      // The file work of Hive needs real time.
-      await tester.runAsync(() async {
-        unawaited(service.onAppLaunch());
-        await Future<void>.delayed(const Duration(milliseconds: 200));
-      });
+      await tester.runAsync(() async => unawaited(service.onAppLaunch()));
+      // The file work of Hive needs real time, more on a busy computer.
+      for (var i = 0; i < 200 && find.byType(Dialog).evaluate().isEmpty; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 25)),
+        );
+        await tester.pump();
+      }
       await tester.pumpAndSettle();
 
       expect(host.errors, isEmpty);

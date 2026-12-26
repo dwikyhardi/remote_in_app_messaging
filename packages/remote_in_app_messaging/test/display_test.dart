@@ -92,6 +92,36 @@ void main() {
       expect(store.read('once')!.impressions, 1);
     });
 
+    testWidgets('a trigger during the delay does not bring the message back', (
+      tester,
+    ) async {
+      final host = Host([
+        message(
+          'm',
+          trigger: {'type': 'on_launch', 'delayMs': 1000},
+          link: '/details',
+        ),
+      ]);
+      await pumpApp(tester, host);
+      final service = start(host);
+
+      unawaited(service.onAppLaunch());
+      await tester.pump(const Duration(milliseconds: 500));
+      unawaited(service.onAppLaunch());
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump();
+      await tester.tap(find.text('Go'));
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+
+      expect(host.events, ['iam_message_shown', 'iam_cta_clicked']);
+
+      unawaited(service.onAppLaunch());
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(find.byType(Dialog), findsOneWidget);
+    });
+
     testWidgets('a message waiting for its delay does not hold back others', (
       tester,
     ) async {
@@ -229,6 +259,33 @@ void main() {
 
       expect(find.byType(Dialog), findsOneWidget);
     });
+  });
+
+  testWidgets('a dialog stays the only one when the nested navigator of the '
+      'app goes away', (tester) async {
+    final host = Host([message('m')]);
+    Future<void> pump({required bool loading}) => tester.pumpWidget(
+      MaterialApp(
+        home: loading
+            ? const SizedBox()
+            : Navigator(
+                key: host.navigatorKey,
+                onGenerateRoute: (_) =>
+                    MaterialPageRoute<void>(builder: (_) => const Scaffold()),
+              ),
+      ),
+    );
+    await pump(loading: false);
+    final service = start(host);
+    unawaited(service.onAppLaunch());
+    await tester.pumpAndSettle();
+
+    await pump(loading: true);
+    await pump(loading: false);
+    unawaited(service.onAppLaunch());
+    await tester.pumpAndSettle();
+
+    expect(find.byType(Dialog), findsOneWidget);
   });
 
   group('only the user dismisses a message', () {

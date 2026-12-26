@@ -148,7 +148,7 @@ value (if provided) and then to the built-in default.
 | `primaryCtaBottomSpacing` | `double`                | `8`                                       |
 | `crossAxisAlignment`      | `IamCrossAxisAlignment` | `stretch` (`modal` always uses `center`)  |
 | `textAlign`               | `IamTextAlign`          | `center`                                  |
-| `scrollable`              | `bool`                  | `true`. See below.                        |
+| `scrollable`              | `bool`                  | `true` on `fullscreen`. See below.        |
 | `backgroundColor`         | `#rrggbb` / `#aarrggbb` | theme color of the dialog, sheet or screen |
 | `titleStyle`              | `IamTextStyle`          | `Theme.textTheme.titleLarge`              |
 | `bodyStyle`               | `IamTextStyle`          | `Theme.textTheme.bodyMedium`              |
@@ -181,9 +181,10 @@ value (if provided) and then to the built-in default.
   `bottom_center` gives bottom right. Of `x` and `y` only the sign counts: an `x`
   below 0 is left, a `y` above 0 is bottom.
 - **`crossAxisAlignment: baseline`** is drawn like `start`.
-- **`scrollable`** matters only on `fullscreen`: `false` puts the content at the
-  top instead of in the middle. On every layout, content that does not fit
-  scrolls. Up to version 0.3.0, `modal` and `bottom_sheet` need `true` for that.
+- **`scrollable`**: on `fullscreen`, `false` puts the content at the top instead of
+  in the middle. On `modal`, `true` makes a short message as wide as the screen
+  allows. On every layout, content that does not fit scrolls. Up to version 0.3.0,
+  `modal` and `bottom_sheet` need `true` for that.
 - `image_only_modal` uses only `imageFit`, `imageHeight`, `imageWidth` and
   `showCloseButton`.
 

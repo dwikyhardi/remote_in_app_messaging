@@ -65,6 +65,9 @@ class InAppMessagingCoordinator {
 
   bool get _showing => _shownOn?.mounted ?? false;
 
+  /// The ids of the messages that wait for their `delayMs`.
+  final Set<String> _waiting = <String>{};
+
   /// Public entry point. Safe to call repeatedly; no-op while a message is on
   /// screen or when the global kill-switch is off.
   ///
@@ -81,7 +84,10 @@ class InAppMessagingCoordinator {
       // so other messages may show in the meantime.
       final delayMs = eligible.message.trigger.delayMs;
       if (delayMs > 0) {
+        // A second wait would bring the message back after the user closed it.
+        if (!_waiting.add(eligible.message.id)) return;
         await Future<void>.delayed(Duration(milliseconds: delayMs));
+        _waiting.remove(eligible.message.id);
       }
       await _present(eligible, ctx);
     } catch (e, st) {
@@ -127,7 +133,13 @@ class InAppMessagingCoordinator {
     }
 
     final IamRenderResult? result;
-    final Object owner = _shownOn = context;
+    // Dialogs open on the root navigator, sheets and pages on the nearest one.
+    final layout = eligible.message.layout;
+    final Object owner = _shownOn = Navigator.of(
+      context,
+      rootNavigator:
+          layout == IamLayout.modal || layout == IamLayout.imageOnlyModal,
+    ).context;
     try {
       result = await _show(eligible, ctx, renderer, context);
     } finally {
