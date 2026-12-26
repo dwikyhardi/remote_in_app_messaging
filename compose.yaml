@@ -1,0 +1,6 @@
+# Lets `docker compose up --build` start the dashboard from this folder too.
+# Same name as in the included file, so both folders use the same data.
+name: iam-dashboard
+
+include:
+  - apps/dashboard/compose.yaml

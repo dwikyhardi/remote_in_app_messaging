@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "messages": [
+    "just text",
+    5,
+    null,
+    [
+      "a list"
+    ],
+    {},
+    {
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Skipped by apps"
+          }
+        }
+      ]
+    },
+    {
+      "id": "",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Skipped by apps"
+          }
+        }
+      ]
+    },
+    {
+      "id": null,
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Skipped by apps"
+          }
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Skipped by apps"
+          }
+        }
+      ]
+    },
+    {
+      "ID": "wrong_case",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Skipped by apps"
+          }
+        }
+      ]
+    }
+  ]
+}

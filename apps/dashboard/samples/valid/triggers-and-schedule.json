@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "messages": [
+    {
+      "id": "on_launch_with_delay",
+      "enabled": true,
+      "trigger": {
+        "type": "on_launch",
+        "delayMs": 1500
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Good to see you"
+          }
+        }
+      ]
+    },
+    {
+      "id": "on_route",
+      "trigger": {
+        "type": "on_route",
+        "routePath": "/orders/42?tab=open"
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Track your order here"
+          }
+        }
+      ]
+    },
+    {
+      "id": "on_event_any_details",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "checkout_started"
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Need help?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "on_event_with_details",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "checkout_done",
+        "eventParamsMatch": {
+          "plan": "gold",
+          "items": 3,
+          "total": 19.5,
+          "first": true,
+          "gift": false,
+          "coupon": null,
+          "\":quoted.key": ""
+        },
+        "delayMs": 0
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Thank you"
+          }
+        }
+      ]
+    },
+    {
+      "id": "switched_off",
+      "enabled": false,
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Not yet"
+          }
+        }
+      ]
+    },
+    {
+      "id": "has_a_start",
+      "startAt": "2026-01-31T09:00:00Z",
+      "endAt": null,
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "From 31 January"
+          }
+        }
+      ]
+    },
+    {
+      "id": "has_an_end",
+      "endAt": "2026-12-31T23:59:59.999+07:00",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Until new year"
+          }
+        }
+      ]
+    },
+    {
+      "id": "start_and_end_with_offsets",
+      "startAt": "2026-03-01T00:00:00-05:30",
+      "endAt": "2026-03-31 23:59:59.123456Z",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "All of March"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ended_long_ago",
+      "startAt": "2001-01-01T00:00:00Z",
+      "endAt": "2001-12-31T00:00:00Z",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Happy 2001"
+          }
+        }
+      ]
+    },
+    {
+      "id": "local_time",
+      "startAt": "2026-05-01",
+      "endAt": "20260502T120000",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Depends on the time zone of the phone"
+          }
+        }
+      ]
+    }
+  ]
+}

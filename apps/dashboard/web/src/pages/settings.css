@@ -1,0 +1,5 @@
+.settings-file { overflow-wrap: anywhere; min-width: 0; }
+.box > textarea.settings-paste { max-height: 12rem; }
+/* Two halves that wrap their words on a phone, instead of one segment falling to the next line. */
+.settings-mode .segments { display: grid; grid-template-columns: repeat(2, minmax(0, max-content)); }
+.settings-mode .segments label { text-align: center; }

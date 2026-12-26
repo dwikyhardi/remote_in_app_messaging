@@ -1,0 +1,79 @@
+## Unreleased
+
+- Security: a button never hands an address that starts with `javascript:`,
+  `data:`, `vbscript:` or `file:` to `openDeepLink` or `openExternalUrl`. The tap
+  counts as `iam_cta_invalid_path`. An image with such an address is left out,
+  also for a custom `imageBuilder`, and an `image_only_modal` variant with one is
+  skipped. Case, spaces and control characters in the address do not matter.
+  The dashboard refuses to publish such addresses too.
+- Add `targeting.rules`, which target anything the app reports about a user,
+  such as a plan, a city or a number of points. Report it in the new
+  `IamUserContext.attributes`. See `doc/targeting-and-frequency.md`. Older
+  versions of the package ignore `rules`, so set `minAppVersion` too.
+- Fix: an SVG that cannot be loaded shows the error tile instead of spinning
+  forever. The `errorBuilder` of `buildIamImage` now works for SVG too.
+- Fix: `crossAxisAlignment: baseline` no longer crashes the message. It is drawn
+  like `start`.
+- Fix: `style.backgroundColor` follows the rounded corners of the modal, and also
+  colors the drag handle area of the bottom sheet and the safe areas of the
+  full screen.
+- Fix: `style.showCloseButton: false` hides the close button for that variant. It
+  had no effect before. The message's own `showCloseButton: false` still hides it
+  for every variant.
+- Fix: `minimumSize` in the style of a button works when `style.ctaMinimumSize`
+  is not set. It had no effect before.
+- Fix: an `image_only_modal` variant without an image is skipped. It used to
+  count as shown and dismissed, and kept the next message from showing.
+- Fix: in web apps compiled to JavaScript, people get the same variant as on a
+  phone. Phones and WebAssembly builds keep the variants they had.
+- Docs: the styling, schema and targeting pages now describe what the code does.
+- The repository is now a monorepo and the package lives in
+  `packages/remote_in_app_messaging`. Installs from pub.dev are unaffected.
+  Git dependencies must add `path: packages/remote_in_app_messaging`.
+- Docs: the quick start shows how to load messages from the dashboard, directly
+  or through Firebase Remote Config.
+
+## 0.2.0 — 2026-11-18
+
+- Add GitHub Actions CI and automatic tag/pub.dev release workflows, with
+  FVM-pinned verification and OIDC publishing. See `doc/releasing.md` for setup.
+- Migrate all renderers, shared UI widgets, public Material style parameters,
+  example, and widget tests to `material_ui: ^1.11.1`, with
+  `cupertino_ui: ^1.1.7` for adaptive UI. Modern `MaterialApp` themes and
+  localizations work without `MaterialUiCompatibilityBridge`.
+- Localize default close tooltips while preserving widget and JSON overrides.
+- Fix CTA `ButtonStyle` merge order so explicit primary/secondary styles take
+  precedence over JSON colors and built-in defaults, as documented.
+- **Breaking:** require Flutter >=3.47 (Dart >=3.13) and extracted Material UI
+  types for public widget styling arguments. Existing JSON and host bindings
+  remain compatible. Pin development to FVM Flutter 3.50.0.
+
+## 0.1.1
+- `IamBody` now renders the image slot through `buildIamImage`, gaining native support for asset paths, `http(s)` URLs and `.svg` (raster + vector) — previously it only handled `Image.network`. Behavior for `imageUrl` pointing at a network raster image is unchanged; `imageBuilder` and `imageErrorBuilder` overrides are still honored.
+- `buildIamImage` exposes an optional `errorBuilder` parameter (raster paths only); SVG rendering and existing call sites are unaffected.
+
+## 0.1.0 — 2026-05-08
+
+### Added
+- `IamService` singleton with `init`, `onAppLaunch`, `onRoute`, `onEvent` and refresh hooks.
+- `IamHostBindings` abstract host contract for remote payload, analytics, navigation, external URLs, logging and `isEnabled` kill switch.
+- JSON schema `version: 1` with `messages[]`, `trigger`, `targeting`, `frequency`, `schedule` and weighted `variants[]`.
+- Layouts: `modal`, `bottom_sheet`, `fullscreen`, `image_only_modal`.
+- Triggers: `on_launch`, `on_route`, `on_event` (param matching, optional delay).
+- Targeting: platform, env, app-version semver range, orgs, roles, allow/deny user ids.
+- A/B variants: weighted random, sticky per user + message.
+- Frequency: `maxImpressions` + `dismissBehavior` (`do_not_show_again` / `allow_retry`).
+- Schedule windows: `startAt` / `endAt` (ISO-8601 UTC).
+- CTA actions: `close`, `deep_link`, `external_url`.
+- Tolerant JSON parser: unknown fields ignored, malformed entries skipped via `IamHostBindings.logError`.
+- JSON styling for body and CTA via `IamBodyStyle` / `IamCtaButtonStyle`.
+- JSON style primitives: `IamEdgeInsets`, `IamSize`, `IamBorderRadius`, `IamBorderSide`, `IamAlignment`, `IamTextStyle`.
+- `parseIamColor` accepts `#rrggbb` and `#aarrggbb` (leading `#` optional).
+- Style precedence: widget ctor arg > JSON `style` > built-in default.
+- Eligibility + selection engine (`InAppMessagingEngine`).
+- Trigger orchestration (`InAppMessagingCoordinator`).
+- Per-message state persistence via `IamStateStore` + `HiveIamStateStore` (`hive_ce`).
+- Semver range checks for app-version targeting.
+- Modal, bottom sheet and fullscreen renderers on shared `IamRenderer` with `IamBody` and `IamCtaButton`.
+- Runnable example under `example/` covering local JSON, simulated Remote Config refresh, all triggers, targeting/frequency edge cases and all layouts.
+- `README.md` plus reference docs under `docs/` (quick start, triggers, schema, targeting, styling, API).

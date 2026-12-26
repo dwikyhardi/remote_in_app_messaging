@@ -1,0 +1,10 @@
+/* The problems and the changes, as one list below the buttons. */
+.publish-list { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+.publish-heading { padding-top: 4px; }
+.publish-problem { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); color: inherit; text-decoration: none; }
+.publish-problem:hover { background: var(--sunken); }
+.publish-problem:focus-visible { outline-offset: -2px; }
+.publish-problem > span { flex: 1; min-width: 0; display: grid; gap: 2px; overflow-wrap: anywhere; }
+.publish-problem > .icon { color: var(--ink-2); }
+/* How much of the note is used, at the right end of its help line, as before. */
+.publish-count { float: right; margin-left: 12px; font-size: inherit; }

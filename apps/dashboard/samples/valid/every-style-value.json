@@ -1,0 +1,1656 @@
+{
+  "version": 1,
+  "messages": [
+    {
+      "id": "cross_axis_start",
+      "layout": "bottom_sheet",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "cross_axis_start"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Content alignment: start",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "style": {
+              "crossAxisAlignment": "start"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "cross_axis_end",
+      "layout": "bottom_sheet",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "cross_axis_end"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Content alignment: end",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "style": {
+              "crossAxisAlignment": "end"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "cross_axis_center",
+      "layout": "bottom_sheet",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "cross_axis_center"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Content alignment: center",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "style": {
+              "crossAxisAlignment": "center"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "cross_axis_stretch",
+      "layout": "bottom_sheet",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "cross_axis_stretch"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Content alignment: stretch",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "style": {
+              "crossAxisAlignment": "stretch"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "cross_axis_baseline",
+      "layout": "modal",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "cross_axis_baseline"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Content alignment: baseline, ignored by a modal",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "style": {
+              "crossAxisAlignment": "baseline"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "text_align_left",
+      "layout": "modal",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "text_align_left"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Text alignment: left",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "style": {
+              "textAlign": "left"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "text_align_right",
+      "layout": "modal",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "text_align_right"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Text alignment: right",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "style": {
+              "textAlign": "right"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "text_align_center",
+      "layout": "modal",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "text_align_center"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Text alignment: center",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "style": {
+              "textAlign": "center"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "text_align_justify",
+      "layout": "modal",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "text_align_justify"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Text alignment: justify",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "style": {
+              "textAlign": "justify"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "text_align_start",
+      "layout": "modal",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "text_align_start"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Text alignment: start",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "style": {
+              "textAlign": "start"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "text_align_end",
+      "layout": "modal",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "text_align_end"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Text alignment: end",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "style": {
+              "textAlign": "end"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "image_fit_fill",
+      "layout": "modal",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "image_fit_fill"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Image fit: fill",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "imageUrl": "https://example.com/images/wide.jpg",
+            "style": {
+              "imageFit": "fill",
+              "imageHeight": 160
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "image_fit_contain",
+      "layout": "modal",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "image_fit_contain"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Image fit: contain",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "imageUrl": "https://example.com/images/wide.jpg",
+            "style": {
+              "imageFit": "contain",
+              "imageHeight": 160
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "image_fit_cover",
+      "layout": "modal",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "image_fit_cover"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Image fit: cover",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "imageUrl": "https://example.com/images/wide.jpg",
+            "style": {
+              "imageFit": "cover",
+              "imageHeight": 160
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "image_fit_fit_width",
+      "layout": "modal",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "image_fit_fit_width"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Image fit: fit_width",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "imageUrl": "https://example.com/images/wide.jpg",
+            "style": {
+              "imageFit": "fit_width",
+              "imageHeight": 160
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "image_fit_fit_height",
+      "layout": "modal",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "image_fit_fit_height"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Image fit: fit_height",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "imageUrl": "https://example.com/images/wide.jpg",
+            "style": {
+              "imageFit": "fit_height",
+              "imageHeight": 160
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "image_fit_none",
+      "layout": "modal",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "image_fit_none"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Image fit: none",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "imageUrl": "https://example.com/images/wide.jpg",
+            "style": {
+              "imageFit": "none",
+              "imageHeight": 160
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "image_fit_scale_down",
+      "layout": "modal",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "image_fit_scale_down"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Image fit: scale_down",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "imageUrl": "https://example.com/images/wide.jpg",
+            "style": {
+              "imageFit": "scale_down",
+              "imageHeight": 160
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "font_weight_w100",
+      "layout": "modal",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "font_weight_w100"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Font weight: w100",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "style": {
+              "titleStyle": {
+                "fontWeight": "w100",
+                "fontSize": 22
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "font_weight_w200",
+      "layout": "modal",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "font_weight_w200"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Font weight: w200",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "style": {
+              "titleStyle": {
+                "fontWeight": "w200",
+                "fontSize": 22
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "font_weight_w300",
+      "layout": "modal",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "font_weight_w300"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Font weight: w300",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "style": {
+              "titleStyle": {
+                "fontWeight": "w300",
+                "fontSize": 22
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "font_weight_w400",
+      "layout": "modal",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "font_weight_w400"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Font weight: w400",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "style": {
+              "titleStyle": {
+                "fontWeight": "w400",
+                "fontSize": 22
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "font_weight_w500",
+      "layout": "modal",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "font_weight_w500"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Font weight: w500",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "style": {
+              "titleStyle": {
+                "fontWeight": "w500",
+                "fontSize": 22
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "font_weight_w600",
+      "layout": "modal",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "font_weight_w600"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Font weight: w600",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "style": {
+              "titleStyle": {
+                "fontWeight": "w600",
+                "fontSize": 22
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "font_weight_w700",
+      "layout": "modal",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "font_weight_w700"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Font weight: w700",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "style": {
+              "titleStyle": {
+                "fontWeight": "w700",
+                "fontSize": 22
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "font_weight_w800",
+      "layout": "modal",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "font_weight_w800"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Font weight: w800",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "style": {
+              "titleStyle": {
+                "fontWeight": "w800",
+                "fontSize": 22
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "font_weight_w900",
+      "layout": "modal",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "font_weight_w900"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Font weight: w900",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "style": {
+              "titleStyle": {
+                "fontWeight": "w900",
+                "fontSize": 22
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "font_weight_normal",
+      "layout": "modal",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "font_weight_normal"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Font weight: normal",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "style": {
+              "titleStyle": {
+                "fontWeight": "normal",
+                "fontSize": 22
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "font_weight_bold",
+      "layout": "modal",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "font_weight_bold"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Font weight: bold",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "style": {
+              "titleStyle": {
+                "fontWeight": "bold",
+                "fontSize": 22
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "font_style_normal",
+      "layout": "fullscreen",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "font_style_normal"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Font style: normal",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "style": {
+              "bodyStyle": {
+                "fontStyle": "normal",
+                "fontSize": 16
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "font_style_italic",
+      "layout": "fullscreen",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "font_style_italic"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Font style: italic",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "style": {
+              "bodyStyle": {
+                "fontStyle": "italic",
+                "fontSize": 16
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "close_button_top_left",
+      "layout": "modal",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "close_button_top_left"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Close button: top_left",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "style": {
+              "closeButtonAlignment": {
+                "named": "top_left"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "close_button_top_center",
+      "layout": "modal",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "close_button_top_center"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Close button: top_center",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "style": {
+              "closeButtonAlignment": {
+                "named": "top_center"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "close_button_top_right",
+      "layout": "modal",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "close_button_top_right"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Close button: top_right",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "style": {
+              "closeButtonAlignment": {
+                "named": "top_right"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "close_button_center_left",
+      "layout": "modal",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "close_button_center_left"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Close button: center_left",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "style": {
+              "closeButtonAlignment": {
+                "named": "center_left"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "close_button_center",
+      "layout": "modal",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "close_button_center"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Close button: center",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "style": {
+              "closeButtonAlignment": {
+                "named": "center"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "close_button_center_right",
+      "layout": "modal",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "close_button_center_right"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Close button: center_right",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "style": {
+              "closeButtonAlignment": {
+                "named": "center_right"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "close_button_bottom_left",
+      "layout": "modal",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "close_button_bottom_left"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Close button: bottom_left",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "style": {
+              "closeButtonAlignment": {
+                "named": "bottom_left"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "close_button_bottom_center",
+      "layout": "modal",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "close_button_bottom_center"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Close button: bottom_center",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "style": {
+              "closeButtonAlignment": {
+                "named": "bottom_center"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "close_button_bottom_right",
+      "layout": "modal",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "close_button_bottom_right"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Close button: bottom_right",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "style": {
+              "closeButtonAlignment": {
+                "named": "bottom_right"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "close_button_x_y",
+      "layout": "modal",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "close_button_x_y"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Close button from x and y",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "style": {
+              "closeButtonAlignment": {
+                "x": -1,
+                "y": 0.5
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "padding_per_side",
+      "layout": "modal",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "padding_per_side"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Padding per side",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "style": {
+              "padding": {
+                "left": 8,
+                "top": 40,
+                "right": 24,
+                "bottom": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "not_scrollable",
+      "layout": "fullscreen",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "not_scrollable"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "A full screen that does not scroll",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "style": {
+              "scrollable": false,
+              "padding": {
+                "horizontal": 32
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "icon_start",
+      "layout": "modal",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "icon_start"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Icon position: start",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "primaryCta": {
+              "label": "Close",
+              "action": "close",
+              "style": {
+                "iconAlignment": "start"
+              }
+            },
+            "style": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "icon_end",
+      "layout": "modal",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "icon_end"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Icon position: end",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "primaryCta": {
+              "label": "Close",
+              "action": "close",
+              "style": {
+                "iconAlignment": "end"
+              }
+            },
+            "style": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "disabled_button",
+      "layout": "modal",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "disabled_button"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "A button that cannot be tapped",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "primaryCta": {
+              "label": "Sold out",
+              "action": "close",
+              "style": {
+                "enabled": false
+              }
+            },
+            "style": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "shared_button_styles",
+      "layout": "modal",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "shared_button_styles"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Buttons styled by the content",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "primaryCta": {
+              "label": "Open",
+              "action": "deep_link",
+              "url": "/sale"
+            },
+            "secondaryCta": {
+              "label": "Later",
+              "action": "close"
+            },
+            "style": {
+              "primaryCtaStyle": {
+                "backgroundColor": "#8C2F5D"
+              },
+              "secondaryCtaStyle": {
+                "foregroundColor": "#8C2F5D"
+              },
+              "ctaMinimumSize": {
+                "width": 200,
+                "height": 52
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "each_side_and_corner_own_style",
+      "layout": "modal",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "each_side_and_corner_own_style"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Spacing and corners set on each button",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "imageUrl": "https://example.com/images/wide.jpg",
+            "primaryCta": {
+              "label": "Open",
+              "action": "deep_link",
+              "url": "/sale",
+              "style": {
+                "padding": {
+                  "left": 8,
+                  "top": 10,
+                  "right": 12,
+                  "bottom": 14
+                },
+                "borderRadius": {
+                  "topLeft": 2,
+                  "topRight": 6,
+                  "bottomLeft": 10,
+                  "bottomRight": 14
+                }
+              }
+            },
+            "secondaryCta": {
+              "label": "Later",
+              "action": "close",
+              "style": {
+                "padding": {
+                  "left": 8,
+                  "top": 10,
+                  "right": 12,
+                  "bottom": 14
+                },
+                "borderRadius": {
+                  "topLeft": 2,
+                  "topRight": 6,
+                  "bottomLeft": 10,
+                  "bottomRight": 14
+                }
+              }
+            },
+            "style": {
+              "padding": {
+                "left": 8,
+                "top": 10,
+                "right": 12,
+                "bottom": 14
+              },
+              "imageBorderRadius": {
+                "topLeft": 2,
+                "topRight": 6,
+                "bottomLeft": 10,
+                "bottomRight": 14
+              },
+              "ctaMinimumSize": {
+                "width": 160,
+                "height": 50
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "each_side_and_corner_shared_style",
+      "layout": "modal",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "each_side_and_corner_shared_style"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Spacing and corners shared by the buttons",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "primaryCta": {
+              "label": "Open",
+              "action": "deep_link",
+              "url": "/sale"
+            },
+            "secondaryCta": {
+              "label": "Later",
+              "action": "close"
+            },
+            "style": {
+              "primaryCtaStyle": {
+                "padding": {
+                  "left": 8,
+                  "top": 10,
+                  "right": 12,
+                  "bottom": 14
+                },
+                "borderRadius": {
+                  "topLeft": 2,
+                  "topRight": 6,
+                  "bottomLeft": 10,
+                  "bottomRight": 14
+                }
+              },
+              "secondaryCtaStyle": {
+                "padding": {
+                  "left": 8,
+                  "top": 10,
+                  "right": 12,
+                  "bottom": 14
+                },
+                "borderRadius": {
+                  "topLeft": 2,
+                  "topRight": 6,
+                  "bottomLeft": 10,
+                  "bottomRight": 14
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "each_side_and_corner_all_buttons",
+      "layout": "modal",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "each_side_and_corner_all_buttons"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Corners set for all buttons",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "primaryCta": {
+              "label": "Open",
+              "action": "deep_link",
+              "url": "/sale"
+            },
+            "secondaryCta": {
+              "label": "Later",
+              "action": "close"
+            },
+            "style": {
+              "ctaBorderRadius": {
+                "topLeft": 2,
+                "topRight": 6,
+                "bottomLeft": 10,
+                "bottomRight": 14
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "both_axes_and_all_corners_own_style",
+      "layout": "modal",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "both_axes_and_all_corners_own_style"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Spacing and corners set on each button",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "imageUrl": "https://example.com/images/wide.jpg",
+            "primaryCta": {
+              "label": "Open",
+              "action": "deep_link",
+              "url": "/sale",
+              "style": {
+                "padding": {
+                  "horizontal": 24,
+                  "vertical": 12
+                },
+                "borderRadius": {
+                  "all": 8
+                }
+              }
+            },
+            "secondaryCta": {
+              "label": "Later",
+              "action": "close",
+              "style": {
+                "padding": {
+                  "horizontal": 24,
+                  "vertical": 12
+                },
+                "borderRadius": {
+                  "all": 8
+                }
+              }
+            },
+            "style": {
+              "padding": {
+                "horizontal": 24,
+                "vertical": 12
+              },
+              "imageBorderRadius": {
+                "all": 8
+              },
+              "ctaMinimumSize": {
+                "width": 160,
+                "height": 50
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "both_axes_and_all_corners_shared_style",
+      "layout": "modal",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "both_axes_and_all_corners_shared_style"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Spacing and corners shared by the buttons",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "primaryCta": {
+              "label": "Open",
+              "action": "deep_link",
+              "url": "/sale"
+            },
+            "secondaryCta": {
+              "label": "Later",
+              "action": "close"
+            },
+            "style": {
+              "primaryCtaStyle": {
+                "padding": {
+                  "horizontal": 24,
+                  "vertical": 12
+                },
+                "borderRadius": {
+                  "all": 8
+                }
+              },
+              "secondaryCtaStyle": {
+                "padding": {
+                  "horizontal": 24,
+                  "vertical": 12
+                },
+                "borderRadius": {
+                  "all": 8
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "both_axes_and_all_corners_all_buttons",
+      "layout": "modal",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "both_axes_and_all_corners_all_buttons"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Corners set for all buttons",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "primaryCta": {
+              "label": "Open",
+              "action": "deep_link",
+              "url": "/sale"
+            },
+            "secondaryCta": {
+              "label": "Later",
+              "action": "close"
+            },
+            "style": {
+              "ctaBorderRadius": {
+                "all": 8
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "all_sides_and_corners_own_style",
+      "layout": "modal",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "all_sides_and_corners_own_style"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Spacing and corners set on each button",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "imageUrl": "https://example.com/images/wide.jpg",
+            "primaryCta": {
+              "label": "Open",
+              "action": "deep_link",
+              "url": "/sale",
+              "style": {
+                "padding": {
+                  "all": 18
+                },
+                "borderRadius": {
+                  "all": 0
+                }
+              }
+            },
+            "secondaryCta": {
+              "label": "Later",
+              "action": "close",
+              "style": {
+                "padding": {
+                  "all": 18
+                },
+                "borderRadius": {
+                  "all": 0
+                }
+              }
+            },
+            "style": {
+              "padding": {
+                "all": 18
+              },
+              "imageBorderRadius": {
+                "all": 0
+              },
+              "ctaMinimumSize": {
+                "width": 160,
+                "height": 50
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "all_sides_and_corners_shared_style",
+      "layout": "modal",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "all_sides_and_corners_shared_style"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Spacing and corners shared by the buttons",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "primaryCta": {
+              "label": "Open",
+              "action": "deep_link",
+              "url": "/sale"
+            },
+            "secondaryCta": {
+              "label": "Later",
+              "action": "close"
+            },
+            "style": {
+              "primaryCtaStyle": {
+                "padding": {
+                  "all": 18
+                },
+                "borderRadius": {
+                  "all": 0
+                }
+              },
+              "secondaryCtaStyle": {
+                "padding": {
+                  "all": 18
+                },
+                "borderRadius": {
+                  "all": 0
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "all_sides_and_corners_all_buttons",
+      "layout": "modal",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "all_sides_and_corners_all_buttons"
+      },
+      "frequency": {
+        "maxImpressions": 100
+      },
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Corners set for all buttons",
+            "body": "A longer text, so that alignment and spacing are easy to see on a phone screen.",
+            "primaryCta": {
+              "label": "Open",
+              "action": "deep_link",
+              "url": "/sale"
+            },
+            "secondaryCta": {
+              "label": "Later",
+              "action": "close"
+            },
+            "style": {
+              "ctaBorderRadius": {
+                "all": 0
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

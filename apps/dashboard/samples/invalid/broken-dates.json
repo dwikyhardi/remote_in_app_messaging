@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "messages": [
+    {
+      "id": "start_in_words",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Skipped by apps"
+          }
+        }
+      ],
+      "startAt": "tomorrow"
+    },
+    {
+      "id": "start_is_empty",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Skipped by apps"
+          }
+        }
+      ],
+      "startAt": ""
+    },
+    {
+      "id": "end_day_first",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Skipped by apps"
+          }
+        }
+      ],
+      "endAt": "31-12-2026"
+    },
+    {
+      "id": "end_with_slashes",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Skipped by apps"
+          }
+        }
+      ],
+      "endAt": "2026/12/31"
+    },
+    {
+      "id": "start_without_zeros",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Skipped by apps"
+          }
+        }
+      ],
+      "startAt": "2026-1-1"
+    },
+    {
+      "id": "end_with_zone_name",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Skipped by apps"
+          }
+        }
+      ],
+      "endAt": "2026-12-31T00:00:00 CET"
+    }
+  ]
+}

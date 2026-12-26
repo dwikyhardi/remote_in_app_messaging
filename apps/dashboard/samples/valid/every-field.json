@@ -1,0 +1,279 @@
+{
+  "version": 1,
+  "messages": [
+    {
+      "id": "every_field",
+      "enabled": true,
+      "layout": "bottom_sheet",
+      "startAt": "2026-01-01T00:00:00.000Z",
+      "endAt": "2036-01-01T00:00:00.000Z",
+      "trigger": {
+        "type": "on_event",
+        "routePath": "/sale",
+        "eventName": "sale_opened",
+        "eventParamsMatch": {
+          "source": "banner"
+        },
+        "delayMs": 250
+      },
+      "targeting": {
+        "platforms": [
+          "android",
+          "ios"
+        ],
+        "envs": [
+          "production"
+        ],
+        "minAppVersion": "1.0.0",
+        "maxAppVersion": "9.0.0",
+        "organizations": [
+          "org-north"
+        ],
+        "excludeOrganizations": [
+          "org-west"
+        ],
+        "roles": [
+          "admin"
+        ],
+        "allowUserIds": [
+          "user-1"
+        ],
+        "denyUserIds": [
+          "user-9"
+        ],
+        "rules": [
+          {
+            "attribute": "plan",
+            "op": "any_of",
+            "values": [
+              "gold"
+            ]
+          }
+        ]
+      },
+      "frequency": {
+        "maxImpressions": 5,
+        "dismissBehavior": "allow_retry"
+      },
+      "showCloseButton": true,
+      "variants": [
+        {
+          "weight": 50,
+          "content": {
+            "title": "Every field",
+            "body": "This message sets every field the package knows.",
+            "imageUrl": "https://example.com/images/every-field.png",
+            "backgroundColor": "#2F5D8C",
+            "textColor": "#FFFFFF",
+            "primaryCta": {
+              "label": "Open",
+              "action": "deep_link",
+              "url": "/sale",
+              "style": {
+                "backgroundColor": "#2F5D8C",
+                "foregroundColor": "#FFFFFFFF",
+                "overlayColor": "33FFFFFF",
+                "textStyle": {
+                  "color": "#1A2B3C",
+                  "fontSize": 17,
+                  "fontWeight": "w600",
+                  "fontStyle": "italic",
+                  "letterSpacing": -0.25,
+                  "wordSpacing": 1.5,
+                  "height": 1.4,
+                  "fontFamily": "Roboto"
+                },
+                "padding": {
+                  "horizontal": 16,
+                  "vertical": 10.5
+                },
+                "minimumSize": {
+                  "width": 120,
+                  "height": 48
+                },
+                "borderRadius": {
+                  "topLeft": 4,
+                  "topRight": 8,
+                  "bottomLeft": 12,
+                  "bottomRight": 16
+                },
+                "border": {
+                  "color": "#1565C0",
+                  "width": 1.5
+                },
+                "elevation": 2,
+                "iconAlignment": "start",
+                "enabled": true
+              }
+            },
+            "secondaryCta": {
+              "label": "Later",
+              "action": "close",
+              "url": "/never-opened",
+              "style": {
+                "backgroundColor": "#2F5D8C",
+                "foregroundColor": "#FFFFFFFF",
+                "overlayColor": "33FFFFFF",
+                "textStyle": {
+                  "color": "#1A2B3C",
+                  "fontSize": 18,
+                  "fontWeight": "w600",
+                  "fontStyle": "italic",
+                  "letterSpacing": -0.25,
+                  "wordSpacing": 1.5,
+                  "height": 1.4,
+                  "fontFamily": "Roboto"
+                },
+                "padding": {
+                  "horizontal": 16,
+                  "vertical": 10.5
+                },
+                "minimumSize": {
+                  "width": 120,
+                  "height": 48
+                },
+                "borderRadius": {
+                  "topLeft": 4,
+                  "topRight": 8,
+                  "bottomLeft": 12,
+                  "bottomRight": 16
+                },
+                "border": {
+                  "color": "#1565C0",
+                  "width": 1.5
+                },
+                "elevation": 2,
+                "iconAlignment": "end",
+                "enabled": true
+              }
+            },
+            "style": {
+              "padding": {
+                "all": 24
+              },
+              "imageBottomSpacing": 20,
+              "titleBottomSpacing": 12.5,
+              "bodyBottomSpacing": 20,
+              "primaryCtaBottomSpacing": 12,
+              "crossAxisAlignment": "stretch",
+              "textAlign": "center",
+              "scrollable": true,
+              "backgroundColor": "#FFFDF5",
+              "titleStyle": {
+                "color": "#1A2B3C",
+                "fontSize": 22,
+                "fontWeight": "bold",
+                "fontStyle": "normal",
+                "letterSpacing": -0.25,
+                "wordSpacing": 1.5,
+                "height": 1.4,
+                "fontFamily": "Roboto"
+              },
+              "bodyStyle": {
+                "color": "#1A2B3C",
+                "fontSize": 14,
+                "fontWeight": "normal",
+                "fontStyle": "normal",
+                "letterSpacing": -0.25,
+                "wordSpacing": 1.5,
+                "height": 1.4,
+                "fontFamily": "Roboto"
+              },
+              "imageFit": "cover",
+              "imageHeight": 180,
+              "imageWidth": 320,
+              "imageBorderRadius": {
+                "all": 12
+              },
+              "showCloseButton": true,
+              "closeIconColor": "#666666",
+              "closeButtonBackgroundColor": "#CCFFFFFF",
+              "closeButtonAlignment": {
+                "named": "top_right"
+              },
+              "closeButtonTooltip": "Close this message",
+              "primaryCtaStyle": {
+                "backgroundColor": "#2F5D8C",
+                "foregroundColor": "#FFFFFFFF",
+                "overlayColor": "33FFFFFF",
+                "textStyle": {
+                  "color": "#1A2B3C",
+                  "fontSize": 15,
+                  "fontWeight": "w600",
+                  "fontStyle": "italic",
+                  "letterSpacing": -0.25,
+                  "wordSpacing": 1.5,
+                  "height": 1.4,
+                  "fontFamily": "Roboto"
+                },
+                "padding": {
+                  "horizontal": 16,
+                  "vertical": 10.5
+                },
+                "minimumSize": {
+                  "width": 120,
+                  "height": 48
+                },
+                "borderRadius": {
+                  "topLeft": 4,
+                  "topRight": 8,
+                  "bottomLeft": 12,
+                  "bottomRight": 16
+                },
+                "border": {
+                  "color": "#1565C0",
+                  "width": 1.5
+                },
+                "elevation": 2,
+                "iconAlignment": "start",
+                "enabled": true
+              },
+              "secondaryCtaStyle": {
+                "backgroundColor": "#2F5D8C",
+                "foregroundColor": "#FFFFFFFF",
+                "overlayColor": "33FFFFFF",
+                "textStyle": {
+                  "color": "#1A2B3C",
+                  "fontSize": 16,
+                  "fontWeight": "w600",
+                  "fontStyle": "italic",
+                  "letterSpacing": -0.25,
+                  "wordSpacing": 1.5,
+                  "height": 1.4,
+                  "fontFamily": "Roboto"
+                },
+                "padding": {
+                  "horizontal": 16,
+                  "vertical": 10.5
+                },
+                "minimumSize": {
+                  "width": 120,
+                  "height": 48
+                },
+                "borderRadius": {
+                  "topLeft": 4,
+                  "topRight": 8,
+                  "bottomLeft": 12,
+                  "bottomRight": 16
+                },
+                "border": {
+                  "color": "#1565C0",
+                  "width": 1.5
+                },
+                "elevation": 2,
+                "iconAlignment": "end",
+                "enabled": true
+              },
+              "ctaMinimumSize": {
+                "height": 48
+              },
+              "ctaBorderRadius": {
+                "all": 10
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

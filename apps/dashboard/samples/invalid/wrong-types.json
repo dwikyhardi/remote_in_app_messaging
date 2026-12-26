@@ -1,0 +1,373 @@
+{
+  "version": 1,
+  "messages": [
+    {
+      "id": "enabled_is_text",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Skipped by apps"
+          }
+        }
+      ],
+      "enabled": "true"
+    },
+    {
+      "id": "close_button_is_number",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Skipped by apps"
+          }
+        }
+      ],
+      "showCloseButton": 1
+    },
+    {
+      "id": "start_is_number",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Skipped by apps"
+          }
+        }
+      ],
+      "startAt": 1767225600
+    },
+    {
+      "id": "trigger_is_text",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Skipped by apps"
+          }
+        }
+      ],
+      "trigger": "on_launch"
+    },
+    {
+      "id": "delay_is_text",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Skipped by apps"
+          }
+        }
+      ],
+      "trigger": {
+        "delayMs": "300"
+      }
+    },
+    {
+      "id": "route_is_list",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Skipped by apps"
+          }
+        }
+      ],
+      "trigger": {
+        "type": "on_route",
+        "routePath": [
+          "/home"
+        ]
+      }
+    },
+    {
+      "id": "event_details_is_list",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Skipped by apps"
+          }
+        }
+      ],
+      "trigger": {
+        "type": "on_event",
+        "eventName": "paid",
+        "eventParamsMatch": []
+      }
+    },
+    {
+      "id": "targeting_is_list",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Skipped by apps"
+          }
+        }
+      ],
+      "targeting": []
+    },
+    {
+      "id": "platforms_is_text",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Skipped by apps"
+          }
+        }
+      ],
+      "targeting": {
+        "platforms": "android"
+      }
+    },
+    {
+      "id": "role_is_number",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Skipped by apps"
+          }
+        }
+      ],
+      "targeting": {
+        "roles": [
+          "admin",
+          7
+        ]
+      }
+    },
+    {
+      "id": "user_id_is_null",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Skipped by apps"
+          }
+        }
+      ],
+      "targeting": {
+        "allowUserIds": [
+          null
+        ]
+      }
+    },
+    {
+      "id": "version_is_number",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Skipped by apps"
+          }
+        }
+      ],
+      "targeting": {
+        "minAppVersion": 1.13
+      }
+    },
+    {
+      "id": "frequency_is_number",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Skipped by apps"
+          }
+        }
+      ],
+      "frequency": 3
+    },
+    {
+      "id": "limit_is_text",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Skipped by apps"
+          }
+        }
+      ],
+      "frequency": {
+        "maxImpressions": "3"
+      }
+    },
+    {
+      "id": "variants_is_object",
+      "variants": {
+        "weight": 1
+      }
+    },
+    {
+      "id": "variant_is_text",
+      "variants": [
+        "A"
+      ]
+    },
+    {
+      "id": "second_variant_is_null",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Skipped by apps"
+          }
+        },
+        null
+      ]
+    },
+    {
+      "id": "weight_is_text",
+      "variants": [
+        {
+          "weight": "50"
+        }
+      ]
+    },
+    {
+      "id": "content_is_text",
+      "variants": [
+        {
+          "content": "Hello"
+        }
+      ]
+    },
+    {
+      "id": "title_is_number",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": 2026
+          }
+        }
+      ]
+    },
+    {
+      "id": "image_is_object",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "imageUrl": {
+              "url": "a.png"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "button_is_text",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Hi",
+            "primaryCta": "Open"
+          }
+        }
+      ]
+    },
+    {
+      "id": "button_label_is_bool",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "primaryCta": {
+              "label": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "color_is_number",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Hi",
+            "textColor": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "style_is_list",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Hi",
+            "style": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "padding_is_number",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Hi",
+            "style": {
+              "padding": 16
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "font_size_is_text",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Hi",
+            "style": {
+              "titleStyle": {
+                "fontSize": "22"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "scrollable_is_text",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Hi",
+            "style": {
+              "scrollable": "no"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "button_border_is_text",
+      "variants": [
+        {
+          "weight": 1,
+          "content": {
+            "title": "Hi",
+            "secondaryCta": {
+              "label": "OK",
+              "style": {
+                "border": "1px"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

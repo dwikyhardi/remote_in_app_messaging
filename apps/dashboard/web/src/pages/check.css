@@ -1,0 +1,29 @@
+/* Who sees it: the form, then the answer. Side by side once both fit, like the old page. */
+.check, .check-form, .check-answer, .check-list { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.check-list { gap: 8px; }
+@media (min-width: 1100px) {
+  .check { grid-template-columns: 400px minmax(0, 1fr); }
+  /* The form scrolls by itself, so the answer stays in sight while people change it. */
+  .check-form { position: sticky; top: calc(var(--bar) + 16px); max-height: calc(100dvh - var(--bar) - 32px); overflow-y: auto; overscroll-behavior: contain; margin: -4px; padding: 4px; }
+}
+
+.check-when { display: grid; gap: 4px; }
+.check-when .row { align-items: end; gap: 8px 12px; }
+.check-when .field { flex: 1 1 150px; }
+
+.check-detail { display: flex; gap: 8px; align-items: start; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius-m); }
+.check-detail-fields { flex: 1; display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+/* In line with the first box, below its label. */
+.check-detail > .btn { margin-top: calc(1.125rem + 4px); }
+
+.check-past { display: grid; gap: 4px; }
+
+.check-headline { display: flex; gap: 12px; align-items: start; padding: 16px; border-radius: var(--radius); background: var(--sunken); color: var(--ink-2); }
+.check-headline.seen { background: var(--accent-soft); color: var(--accent-soft-ink); }
+.check-headline > div, .check-entry > div, .check-part { display: grid; gap: 4px; min-width: 0; }
+.check-headline h2 { color: inherit; }
+.check-headline > .icon, .check-entry > .icon { margin-top: 2px; }
+
+.check-part { padding-top: 8px; }
+.check-entry { display: flex; gap: 12px; align-items: start; padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.check-entry > .icon { color: var(--ink-2); }

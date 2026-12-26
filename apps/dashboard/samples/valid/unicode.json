@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "messages": [
+    {
+      "id": "größe-été-日本",
+      "variants": [
+        {
+          "content": {
+            "title": "🎉 Feestje! 👩‍👩‍👧‍👦 🇳🇱",
+            "body": "Line one\nLine two\twith a tab, \"quotes\", a \\ and a / …"
+          }
+        }
+      ]
+    },
+    {
+      "id": "🚀",
+      "variants": [
+        {
+          "content": {
+            "title": "مرحبا بك",
+            "body": "שלום, 你好, こんにちは, नमस्ते, é and é, zero​width, ‮right to left‬"
+          }
+        }
+      ]
+    },
+    {
+      "id": "id with spaces / slash.dot?",
+      "trigger": {
+        "type": "on_event",
+        "eventName": "wÿrd.event/näme",
+        "eventParamsMatch": {
+          "ключ": "значение",
+          "emoji🙂": "🙂"
+        }
+      },
+      "variants": [
+        {
+          "content": {
+            "title": "Awkward names work too",
+            "body": "\u0000 \u001f"
+          }
+        }
+      ]
+    }
+  ]
+}
