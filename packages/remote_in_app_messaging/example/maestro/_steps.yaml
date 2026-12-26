@@ -123,7 +123,7 @@ appId: ${APP_ID}
 - takeScreenshot: 08_layout_image_only
 - tapOn: "Close"
 
-# 7. CTA actions — surface the external_url variant via image_only_modal.
+# 7. CTA actions. Only 7.a follows an external_url; the others close the message.
 - scrollUntilVisible:
     element: "close (targeted bottom_sheet)"
     direction: DOWN
