@@ -27,7 +27,8 @@
   It used to show anyway, sometimes on top of another one.
 - Fix: after its `delayMs`, a message no longer shows when the user has left its
   route, when it does not fit the user who is logged in by then, or when the kill
-  switch is off.
+  switch is off. A message also no longer shows when its page closed while the
+  list was loading.
 - Fix: `resetState()` also covers the message on screen. Closing it no longer
   locks it out again.
 - Fix: `eventParamsMatch` compares lists and objects by their content.

@@ -156,21 +156,24 @@ void main() {
       expect(find.byType(Dialog), findsOneWidget);
     });
 
-    testWidgets('a user who goes back while the list loads does not get it', (
-      tester,
-    ) async {
-      final loading = Completer<String>();
-      final host = Host([onDetails])..onLoad = () => loading.future;
-      await pumpApp(tester, host, observers: [_PushObserver()]);
-      start(host);
-      host.navigator.pushNamed('/details');
-      await tester.pumpAndSettle();
-      host.navigator.pop();
-      await tester.pumpAndSettle();
-      loading.complete(host.payload);
-      await passDelay(tester);
-      expect(find.byType(Dialog), findsNothing);
-    });
+    for (final delayMs in [0, 1000]) {
+      testWidgets('a user who goes back while the list loads does not get it, '
+          'delayMs $delayMs', (tester) async {
+        final loading = Completer<String>();
+        final host = Host([
+          message('m', trigger: {...onRoute('/details'), 'delayMs': delayMs}),
+        ])..onLoad = () => loading.future;
+        await pumpApp(tester, host, observers: [_PushObserver()]);
+        start(host);
+        host.navigator.pushNamed('/details');
+        await tester.pumpAndSettle();
+        host.navigator.pop();
+        await tester.pumpAndSettle();
+        loading.complete(host.payload);
+        await passDelay(tester);
+        expect(find.byType(Dialog), findsNothing);
+      });
+    }
 
     testWidgets('a user who logs in sees the variant that is kept', (
       tester,

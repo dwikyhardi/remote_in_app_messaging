@@ -91,13 +91,15 @@ class InAppMessagingCoordinator {
         if (!_waiting.add(eligible.message.id)) return;
         await Future<void>.delayed(Duration(milliseconds: delayMs));
         _waiting.remove(eligible.message.id);
-        // A host that reports only new pages does not report a way back.
-        if (ctx is IamTriggerRoute &&
-            _openPage(ctx.path) == null &&
-            (page?.isActive == false || _lastRoute != ctx.path)) {
-          _bindings.logInfo('IAM skipped: the user left ${ctx.path}');
-          return;
-        }
+      }
+      // A host that reports only new pages does not report a way back. Without
+      // a delay another route says nothing: a host can report two in one go.
+      if (ctx is IamTriggerRoute &&
+          _openPage(ctx.path) == null &&
+          (page?.isActive == false ||
+              delayMs > 0 && _lastRoute != ctx.path)) {
+        _bindings.logInfo('IAM skipped: the user left ${ctx.path}');
+        return;
       }
       await _present(eligible.message, ctx);
     } catch (e, st) {
