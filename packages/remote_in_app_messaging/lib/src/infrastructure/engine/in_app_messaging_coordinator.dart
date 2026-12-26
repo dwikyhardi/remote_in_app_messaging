@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart';
+
+import '../../domain/entities/iam_cta.dart';
 import '../../domain/entities/iam_enums.dart';
 import '../../domain/entities/iam_message_state.dart';
 import '../../domain/entities/iam_trigger_context.dart';
@@ -17,8 +20,7 @@ import 'iam_message_repository.dart';
 import 'in_app_messaging_engine.dart';
 
 /// Orchestrates evaluation → render → analytics → persistence for a single
-/// trigger tick. Serializes display with a re-entrancy lock so that only one
-/// message is ever on screen at a time.
+/// trigger tick. Only one message is ever on screen at a time.
 ///
 /// Responsibilities are split across collaborators (SRP):
 /// - [IamMessageRepository] — JSON load + parse + cache.
@@ -45,10 +47,8 @@ class InAppMessagingCoordinator {
              IamLayout.fullscreen: FullscreenIamRenderer(),
              IamLayout.imageOnlyModal: ImageOnlyModalIamRenderer(),
            },
-       _repository =
-           repository ?? IamMessageRepository(bindings: bindings),
-       _ctaDispatcher =
-           ctaDispatcher ?? IamCtaDispatcher(bindings: bindings),
+       _repository = repository ?? IamMessageRepository(bindings: bindings),
+       _ctaDispatcher = ctaDispatcher ?? IamCtaDispatcher(bindings: bindings),
        _analyticsMapper = analyticsMapper ?? const IamAnalyticsMapper();
 
   final IamHostBindings _bindings;
@@ -59,23 +59,30 @@ class InAppMessagingCoordinator {
   final IamCtaDispatcher _ctaDispatcher;
   final IamAnalyticsMapper _analyticsMapper;
 
-  bool _showing = false;
+  /// The navigator that shows a message now. A navigator that is gone took its
+  /// message with it.
+  BuildContext? _shownOn;
+
+  bool get _showing => _shownOn?.mounted ?? false;
 
   /// Public entry point. Safe to call repeatedly; no-op while a message is on
   /// screen or when the global kill-switch is off.
+  ///
+  /// Completes when the message is closed and its button is handled.
   Future<void> onTrigger(IamTriggerContext ctx) async {
     if (_showing) return;
     if (!_bindings.isEnabled()) return;
 
     try {
-      final messages = await _loadMessages();
-      final eligible = await _engine.evaluate(
-        messages: messages,
-        triggerCtx: ctx,
-        user: _bindings.currentUser(),
-        globallyEnabled: _bindings.isEnabled(),
-      );
+      final eligible = await _evaluate(await _loadMessages(), ctx);
       if (eligible == null) return;
+
+      // Honor `trigger.delayMs` from Remote Config. Nothing is on screen yet,
+      // so other messages may show in the meantime.
+      final delayMs = eligible.message.trigger.delayMs;
+      if (delayMs > 0) {
+        await Future<void>.delayed(Duration(milliseconds: delayMs));
+      }
       await _present(eligible, ctx);
     } catch (e, st) {
       _bindings.logError(e, st, 'InAppMessagingCoordinator.onTrigger');
@@ -84,6 +91,16 @@ class InAppMessagingCoordinator {
 
   Future<List<InAppMessage>> _loadMessages() => _repository.load();
 
+  Future<EligibleMessage?> _evaluate(
+    List<InAppMessage> messages,
+    IamTriggerContext ctx,
+  ) => _engine.evaluate(
+    messages: messages,
+    triggerCtx: ctx,
+    user: _bindings.currentUser(),
+    globallyEnabled: _bindings.isEnabled(),
+  );
+
   /// Forces re-parsing on the next trigger (e.g., Remote Config refresh).
   void invalidateCache() => _repository.invalidate();
 
@@ -91,6 +108,9 @@ class InAppMessagingCoordinator {
     EligibleMessage eligible,
     IamTriggerContext ctx,
   ) async {
+    // No `await` between this check and taking the place on screen.
+    if (_showing) return;
+
     final renderer = _renderers[eligible.message.layout];
     if (renderer == null) {
       _bindings.logInfo(
@@ -100,49 +120,75 @@ class InAppMessagingCoordinator {
       return;
     }
 
-    _showing = true;
+    final context = _bindings.navigatorKey.currentContext;
+    if (context == null) {
+      _bindings.logInfo('IAM deferred: navigator context not ready');
+      return;
+    }
+
+    final IamRenderResult? result;
+    final Object owner = _shownOn = context;
     try {
-      // Honor `trigger.delayMs` from Remote Config. Applied *before* resolving
-      // the navigator context so that if the user navigates during the wait,
-      // we re-check context validity below.
-      final delayMs = eligible.message.trigger.delayMs;
-      if (delayMs > 0) {
-        await Future<void>.delayed(Duration(milliseconds: delayMs));
-      }
+      result = await _show(eligible, ctx, renderer, context);
+    } finally {
+      // Before any host code runs below: it can take long, and it can open a
+      // page that has a message of its own.
+      if (identical(_shownOn, owner)) _shownOn = null;
+    }
 
-      final context = _bindings.navigatorKey.currentContext;
-      if (context == null) {
-        _bindings.logInfo('IAM deferred: navigator context not ready');
-        return;
-      }
-
-      // Record impression + track `iam_message_shown` BEFORE awaiting display
-      // so dismiss analytics reflect the same session.
-      await _recordImpression(eligible);
+    if (result == null || result.closedByApp) return;
+    if (_tappedCta(result) case final cta?) {
+      await _handleCta(eligible, ctx, cta);
+    } else {
       _bindings.trackEvent(
-        'iam_message_shown',
+        'iam_dismissed',
         _analyticsMapper.baseParams(eligible, ctx),
       );
-
-      if (!context.mounted) {
-        _bindings.logInfo('IAM deferred: navigator context not mounted');
-        return;
-      }
-
-      final result = await renderer.show(
-        context: context,
-        content: eligible.variant.content,
-        showCloseButton: eligible.message.showCloseButton,
-      );
-
-      if (result.outcome == IamRenderOutcome.ctaTapped && result.cta != null) {
-        await _handleCta(eligible, ctx, result);
-      } else {
-        await _handleDismiss(eligible, ctx);
-      }
-    } finally {
-      _showing = false;
     }
+  }
+
+  static IamCta? _tappedCta(IamRenderResult result) =>
+      result.outcome == IamRenderOutcome.ctaTapped ? result.cta : null;
+
+  /// Shows the message and stores what happened to it. Returns `null` when it
+  /// did not show.
+  Future<IamRenderResult?> _show(
+    EligibleMessage eligible,
+    IamTriggerContext ctx,
+    IamRenderer renderer,
+    BuildContext context,
+  ) async {
+    // Another trigger may have shown this message since it was chosen.
+    if (await _evaluate([eligible.message], ctx) == null) return null;
+
+    // Record impression + track `iam_message_shown` BEFORE awaiting display
+    // so dismiss analytics reflect the same session.
+    await _recordImpression(eligible);
+    _bindings.trackEvent(
+      'iam_message_shown',
+      _analyticsMapper.baseParams(eligible, ctx),
+    );
+
+    if (!context.mounted) {
+      _bindings.logInfo('IAM deferred: navigator context not mounted');
+      return null;
+    }
+
+    final result = await renderer.show(
+      context: context,
+      content: eligible.variant.content,
+      showCloseButton: eligible.message.showCloseButton,
+    );
+    if (!result.closedByApp &&
+        _tappedCta(result) == null &&
+        eligible.message.frequency.dismissBehavior ==
+            IamDismissBehavior.doNotShowAgain) {
+      await _store.mutate(
+        eligible.message.id,
+        (IamMessageState s) => s.copyWith(dismissed: true),
+      );
+    }
+    return result;
   }
 
   Future<void> _recordImpression(EligibleMessage eligible) async {
@@ -158,9 +204,8 @@ class InAppMessagingCoordinator {
   Future<void> _handleCta(
     EligibleMessage eligible,
     IamTriggerContext ctx,
-    IamRenderResult result,
+    IamCta cta,
   ) async {
-    final cta = result.cta!;
     final params = _analyticsMapper.baseParams(eligible, ctx)
       ..addAll(<String, dynamic>{
         'cta_label': cta.label,
@@ -180,24 +225,5 @@ class InAppMessagingCoordinator {
     if (outcome == IamCtaResult.invalidPath) {
       _bindings.trackEvent('iam_cta_invalid_path', params);
     }
-  }
-
-  Future<void> _handleDismiss(
-    EligibleMessage eligible,
-    IamTriggerContext ctx,
-  ) async {
-    final doNotShowAgain =
-        eligible.message.frequency.dismissBehavior ==
-        IamDismissBehavior.doNotShowAgain;
-    if (doNotShowAgain) {
-      await _store.mutate(
-        eligible.message.id,
-        (IamMessageState s) => s.copyWith(dismissed: true),
-      );
-    }
-    _bindings.trackEvent(
-      'iam_dismissed',
-      _analyticsMapper.baseParams(eligible, ctx),
-    );
   }
 }

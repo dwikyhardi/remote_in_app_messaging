@@ -1,3 +1,29 @@
+## Unreleased
+
+- Fix: two triggers at the same moment show one message. They used to show two on
+  top of each other, or one message more often than `maxImpressions`.
+- Fix: messages keep showing while `openDeepLink` or `openExternalUrl` is still
+  running. A deep link that waited for its page to close used to hold back every
+  message until then, or until a restart when a router replaced that page.
+- Fix: a message that the app closes, for example by replacing the page under it,
+  no longer counts as dismissed. There is no `iam_dismissed` event for it, and it
+  can show again. A custom `IamRenderer` can report this with the new
+  `IamRenderResult.closedByApp()`.
+- Fix: a `modal` or `bottom_sheet` that is taller than the screen scrolls, so its
+  buttons stay in reach. A short message with `scrollable: true` stays small, and
+  a tall sheet stays below the status bar.
+- Fix: `HiveIamStateStore.open()` gives a store that keeps working after the app
+  calls `Hive.close()` or `Hive.deleteFromDisk()`, for example on logout. Before,
+  no message showed until a restart. If your app opens the box itself, open it
+  again or pass the new `reopen` to the constructor.
+- Fix: `HiveIamStateStore.open()` accepts a box that is already open as
+  `Box<Map>`.
+- Fix: a message that waits for its `delayMs` no longer holds back other
+  messages. It does not show if another message is on screen when the delay ends.
+- Fix: a message also counts as closed when its navigator is removed. It used to
+  block every later message.
+- Fix: `invalidateCache()` during a load no longer keeps the old messages.
+
 ## 0.3.0
 
 - Security: a button never hands an address that starts with `javascript:`,
