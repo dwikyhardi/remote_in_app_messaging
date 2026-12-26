@@ -131,9 +131,11 @@ class HiveIamStateStore implements IamStateStore {
     IamMessageState Function(IamMessageState current) update,
   ) async {
     await ensureOpen();
+    // No `await` between the read and the put: the box holds the new value as
+    // soon as `put` is called, so two changes at once are both kept.
     final current = read(messageId) ?? const IamMessageState();
     final next = update(current);
-    await write(messageId, next);
+    await _box.put(messageId, next.toJson());
     return next;
   }
 

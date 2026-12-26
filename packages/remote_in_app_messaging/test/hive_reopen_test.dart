@@ -66,6 +66,16 @@ void main() {
     expect(store.read('a'), seen.copyWith(dismissed: true));
   });
 
+  test('two changes at the same time are both saved', () async {
+    final store = await HiveIamStateStore.open();
+    IamMessageState addOne(IamMessageState state) =>
+        state.copyWith(impressions: state.impressions + 1);
+
+    await Future.wait([store.mutate('a', addOne), store.mutate('a', addOne)]);
+
+    expect(store.read('a')!.impressions, 2);
+  });
+
   test('clear() after Hive.close() clears what was saved', () async {
     final store = await HiveIamStateStore.open();
     await store.write('a', seen);
