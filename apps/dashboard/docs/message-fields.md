@@ -176,7 +176,8 @@ of points. The app decides what it reports, and under which names: see
 | `content` | object | empty | What this variant shows |
 
 - The choice depends on the user id and the message id. The same person gets the
-  same variant on every phone, as long as the weights stay the same.
+  same variant on every phone, as long as the weights stay the same. Apps with
+  package version 0.3 or older choose in another way than newer ones.
 - After the first time, the phone remembers the variant by its place in the list.
   It does not when the app gives no user id: then everybody gets the same variant.
   Later changes of weight do not move that person. When you reorder or remove

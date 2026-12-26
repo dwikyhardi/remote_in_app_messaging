@@ -24,6 +24,12 @@
     `parser` of `IamMessageRepository`, and `variant` of `EligibleMessage`. The
     package always uses its own objects now. You can still read
     `EligibleMessage.variant`.
+- **Breaking:** people get another variant than before, also in a test that is
+  running. A phone that already picked one for a message keeps it. Phones with an
+  older version of the package can show the same person the other variant, so
+  start new tests with a new message `id` once most people have this version.
+  Before, two messages with the weights 1 and 1 went to exactly the same groups,
+  or exactly the opposite ones, so one test changed the result of the other.
 - Fix: two triggers at the same moment show one message. They used to show two on
   top of each other, or one message more often than `maxImpressions`.
 - Fix: messages keep showing while `openDeepLink` or `openExternalUrl` is still
