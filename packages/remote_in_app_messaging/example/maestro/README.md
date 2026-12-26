@@ -8,12 +8,12 @@ The flow exercises the entire public surface of the package in a single take:
 
 | Section | Trigger | Layout / Action covered |
 | --- | --- | --- |
-| Welcome modal | `on_launch` | `modal` + `deep_link` + `close` |
-| Promo unlocked (gold) | `on_event` w/ `eventParamsMatch` | `fullscreen` + `external_url` |
+| Welcome modal | `on_launch` | `modal` + `close` |
+| Promo unlocked (gold) | `on_event` w/ `eventParamsMatch` | `fullscreen` + `close` |
 | Promo unlocked (silver) | `on_event` (params miss) | targeting negative path |
 | Pro tip | `on_route` (`/details`) | `bottom_sheet` + `deep_link` |
 | Layouts row | `on_event` × 4 | `modal` / `bottom_sheet` / `fullscreen` / `image_only_modal` |
-| CTA actions row | `on_event` | `external_url` from `image_only_modal` |
+| CTA actions row | `on_event` | `external_url` from `modal` |
 | Targeting playground | `on_event` (`check_targeting`) | match + miss with env mutation |
 | Remote Config | — | `invalidateCache` + payload swap |
 | Global kill-switch | — | `IamHostBindings.isEnabled() == false` |
@@ -65,7 +65,7 @@ maestro test example/maestro/flow_android.yaml
 ```
 
 Screenshots are saved next to `~/.maestro/tests/<run-id>/` (one per
-`takeScreenshot` step, names prefixed `01_…` through `15_…`).
+`takeScreenshot` step, names prefixed `01_…` through `14_…`).
 
 ## Record the flow (video)
 
@@ -79,36 +79,29 @@ Android:
 maestro record example/maestro/flow_android.yaml
 ```
 
-`maestro record` produces a local `.mp4` plus an upload URL with timeline
-annotations — that is the artifact to attach to release notes / pub.dev.
+`maestro record` saves a local `maestro-recording.mp4` in its debug output folder.
+Attach that file to release notes or pub.dev.
 
 Tip: keep the simulator/emulator window visible at its native size while
 recording so the captured video matches device aspect ratio.
 
 ## Targeting an explicit device
 
-Maestro picks the first connected device by default. To pin a specific one:
+When several devices are connected, name one by its id: the UDID of a simulator,
+or the serial of an Android device.
 
 ```bash
-maestro --device "iPhone 17 Pro" test   example/maestro/flow.yaml
-maestro --device Pixel_9            record example/maestro/flow_android.yaml
+maestro list-devices
+maestro --device <simulator UDID> test   example/maestro/flow.yaml
+maestro --device emulator-5554    record example/maestro/flow_android.yaml
 ```
-
-List devices with `maestro --version` (boots) or `xcrun simctl list devices` /
-`emulator -list-avds`.
 
 ## Troubleshooting
 
 - **"App not installed"** — run `fvm flutter run` once on the target device
   before invoking Maestro; Maestro does not build Flutter apps for you.
-- **Welcome modal does not appear** — the demo persists impressions via
-  `hive_iam_state_store`; the flow uses `clearState: true` so impressions
-  reset every run. If that is not enough (e.g. simulator with cached Hive
-  files), uninstall the app from the device.
-- **`tapOn: "modal"` matches the wrong button** — the `Layouts` section uses
-  anchored regex (`^modal$`, `^bottom_sheet$`, …) to avoid colliding with
-  substrings such as `image_only_modal`. Don't relax those without re-reading
-  `example/lib/main.dart`.
+- **Welcome modal does not appear** — the example keeps its counts in memory, so restart
+  the app and try again.
 - **Targeting miss flow fails** — the demo defaults `env=development`,
   `organizationId=acme`, `roles=[admin]`. The flow flips `env` to
   `production` to force the miss; if you've changed the defaults in
