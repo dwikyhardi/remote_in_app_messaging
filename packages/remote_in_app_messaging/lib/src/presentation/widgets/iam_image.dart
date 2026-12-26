@@ -67,41 +67,25 @@ Widget buildIamImage({
     );
   }
 
-  return isNetwork
-      ? Image.network(
-          path,
-          fit: fit,
-          height: height,
-          width: width,
-          errorBuilder: effErrorBuilder,
-          loadingBuilder: (context, child, progress) {
-            if (progress == null) return child;
-            final expected = progress.expectedTotalBytes;
-            final value = expected != null && expected > 0
-                ? progress.cumulativeBytesLoaded / expected
-                : null;
-            return _placeholder(
-              height: height,
-              width: width,
-              progress: value,
-            );
-          },
-          frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
-            if (wasSynchronouslyLoaded || frame != null) return child;
-            return _placeholder(height: height, width: width);
-          },
-        )
-      : Image.asset(
-          path,
-          fit: fit,
-          height: height,
-          width: width,
-          errorBuilder: effErrorBuilder,
-          frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
-            if (wasSynchronouslyLoaded || frame != null) return child;
-            return _placeholder(height: height, width: width);
-          },
-        );
+  return Image(
+    image: isNetwork ? NetworkImage(path) : AssetImage(path),
+    fit: fit,
+    height: height,
+    width: width,
+    errorBuilder: effErrorBuilder,
+    loadingBuilder: (context, child, progress) {
+      if (progress == null) return child;
+      final expected = progress.expectedTotalBytes;
+      final value = expected != null && expected > 0
+          ? progress.cumulativeBytesLoaded / expected
+          : null;
+      return _placeholder(height: height, width: width, progress: value);
+    },
+    frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+      if (wasSynchronouslyLoaded || frame != null) return child;
+      return _placeholder(height: height, width: width);
+    },
+  );
 }
 
 Widget _placeholder({double? height, double? width, double? progress}) {
