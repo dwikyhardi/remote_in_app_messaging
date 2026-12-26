@@ -1,6 +1,7 @@
 import '../../domain/entities/iam_message_state.dart';
 import '../../domain/entities/iam_variant.dart';
 import '../../domain/entities/in_app_message.dart';
+import '../util/stable_hash.dart';
 
 extension IamVariantWeightExt on IamVariant {
   /// Effective weight used for variant selection. Negative or zero weights
@@ -16,8 +17,8 @@ extension IamVariantWeightExt on IamVariant {
 /// - Otherwise compute a stable bucket from `userId|messageId` and pick the
 ///   first variant whose cumulative weight covers the bucket.
 ///
-/// Returns `null` when there is nothing to pick (no variants, or all weights
-/// are zero).
+/// Returns `null` when there is nothing to pick: no variants, or no sticky one
+/// and all weights are zero.
 class IamVariantPicker {
   const IamVariantPicker();
 
@@ -37,26 +38,13 @@ class IamVariantPicker {
     );
     if (totalWeight <= 0) return null;
 
-    final bucket = (_stableHash('$userId|${message.id}') % totalWeight).abs();
+    final bucket = (stableHash('$userId|${message.id}') % totalWeight).abs();
     var acc = 0;
     for (var i = 0; i < message.variants.length; i++) {
       acc += message.variants[i].normalizedWeight;
       if (bucket < acc) return IamVariantPickResult(index: i, sticky: false);
     }
     return const IamVariantPickResult(index: 0, sticky: false);
-  }
-
-  /// Stable FNV-1a 32-bit hash — deterministic across platforms and sessions.
-  int _stableHash(String input) {
-    const fnvOffset = 0x811C9DC5;
-    var hash = fnvOffset;
-    for (final codeUnit in input.codeUnits) {
-      hash = (hash ^ codeUnit) & 0xFFFFFFFF;
-      // Times the FNV prime 0x01000193, in two parts: JavaScript rounds numbers
-      // above 2^53, and the whole product can reach 2^57.
-      hash = ((hash & 0xFF) * 0x1000000 + hash * 0x193) & 0xFFFFFFFF;
-    }
-    return hash;
   }
 }
 

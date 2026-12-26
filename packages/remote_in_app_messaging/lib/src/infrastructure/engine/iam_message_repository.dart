@@ -36,7 +36,9 @@ class IamMessageRepository {
   Future<List<InAppMessage>> _fetch() async {
     final generation = _generation;
     try {
-      final raw = await _bindings.loadMessagesJson();
+      // A host that throws before its first `await` must not end this method
+      // before [load] has stored its future.
+      final raw = await Future.sync(_bindings.loadMessagesJson);
       final parsed = _parser.parse(raw);
       if (generation == _generation) _cachedMessages = parsed;
       return parsed;

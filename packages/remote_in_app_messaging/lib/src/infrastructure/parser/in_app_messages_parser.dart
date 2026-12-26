@@ -20,7 +20,8 @@ typedef IamErrorLogger =
 ///
 /// Parsing policy:
 /// - Unknown top-level keys → ignored.
-/// - Missing or non-list `messages` → empty list.
+/// - Missing or non-list `messages` → empty list, logged unless the payload is
+///   empty.
 /// - Each malformed entry in `messages` is skipped; others still load.
 /// - Any `logError` callback is invoked per failure; never throws.
 class InAppMessagesParser {
@@ -52,14 +53,25 @@ class InAppMessagesParser {
     }
   }
 
-  /// Parse an already-decoded JSON value.
+  /// Parse a JSON value that `jsonDecode` returned. Other maps, for example
+  /// from a platform channel, need `jsonDecode(jsonEncode(value))` first.
   ///
   /// Accepts either:
   /// - a `Map<String, dynamic>` with a `messages` list, or
   /// - a bare `List` of message maps.
   List<InAppMessage> parseMap(Object? decoded) {
     final rawMessages = decoded is Map ? decoded['messages'] : decoded;
-    if (rawMessages is! List) return const <InAppMessage>[];
+    if (rawMessages is! List) {
+      // A host returns `{}` when it has no messages.
+      if (decoded != null && !(decoded is Map && decoded.isEmpty)) {
+        _report(
+          ArgumentError('"messages" is missing or not a list'),
+          null,
+          'InAppMessagesParser.parseMap',
+        );
+      }
+      return const <InAppMessage>[];
+    }
 
     final result = <InAppMessage>[];
     for (var i = 0; i < rawMessages.length; i++) {

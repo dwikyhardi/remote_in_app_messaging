@@ -1,8 +1,11 @@
+import 'dart:convert';
+
 import 'package:hive_ce/hive.dart';
 
 import '../../domain/entities/iam_message_state.dart';
 import '../../domain/iam_host_bindings.dart';
 import '../parser/in_app_messages_parser.dart';
+import '../util/stable_hash.dart';
 import 'iam_state_store.dart';
 
 const String defaultIamStateBoxName = 'iam_state';
@@ -100,7 +103,8 @@ class HiveIamStateStore implements IamStateStore {
 
   @override
   IamMessageState? read(String messageId) {
-    final Object? raw = _box.get(messageId);
+    // Browsers keep long keys, so 0.3.0 may have saved this one under its id.
+    final Object? raw = _box.get(_key(messageId)) ?? _box.get(messageId);
     if (raw is Map) {
       try {
         return IamMessageState.fromJson(Map<String, dynamic>.from(raw));
@@ -115,7 +119,7 @@ class HiveIamStateStore implements IamStateStore {
   @override
   Future<void> write(String messageId, IamMessageState state) async {
     await ensureOpen();
-    await _box.put(messageId, state.toJson());
+    await _box.put(_key(messageId), state.toJson());
   }
 
   @override
@@ -128,14 +132,14 @@ class HiveIamStateStore implements IamStateStore {
     // soon as `put` is called, so two changes at once are both kept.
     final current = read(messageId) ?? const IamMessageState();
     final next = update(current);
-    await _box.put(messageId, next.toJson());
+    await _box.put(_key(messageId), next.toJson());
     return next;
   }
 
   @override
   Future<void> delete(String messageId) async {
     await ensureOpen();
-    await _box.delete(messageId);
+    await _box.deleteAll(<String>{_key(messageId), messageId});
   }
 
   @override
@@ -143,6 +147,12 @@ class HiveIamStateStore implements IamStateStore {
     await ensureOpen();
     await _box.clear();
   }
+
+  /// Hive stores the length of a key in one byte. In a release build a longer
+  /// key makes the whole box unreadable at the next start.
+  static String _key(String messageId) => utf8.encode(messageId).length <= 255
+      ? messageId
+      : 'long id ${stableHash(messageId)}';
 
   void _report(Object error, StackTrace? st, String context) {
     final log = _logError;

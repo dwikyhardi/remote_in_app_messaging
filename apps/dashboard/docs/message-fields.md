@@ -82,8 +82,9 @@ Write dates like `2026-01-31T09:00:00Z`.
 - `eventParamsMatch` compares values, not text: `3` is not `"3"`, but `3` and
   `3.0` are equal.
 - A required `null` matches an event where that detail is `null` or missing.
-- A list or object inside `eventParamsMatch` never matches, so the message never
-  shows.
+- A list or object inside `eventParamsMatch` must have the same content. Apps with
+  package version 0.3.0 or older never match one, so the message never shows
+  there.
 - While a message waits for its `delayMs`, the package ignores every other
   trigger, as if the message were already on screen.
 - `routePath`, `eventName` and `eventParamsMatch` do nothing for another `type`.
@@ -177,6 +178,7 @@ of points. The app decides what it reports, and under which names: see
 - The choice depends on the user id and the message id. The same person gets the
   same variant on every phone, as long as the weights stay the same.
 - After the first time, the phone remembers the variant by its place in the list.
+  It does not when the app gives no user id: then everybody gets the same variant.
   Later changes of weight do not move that person. When you reorder or remove
   variants, they get whatever is at that place now, or a new pick when that place
   is gone. To test something new, use a new message id.

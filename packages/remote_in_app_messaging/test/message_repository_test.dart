@@ -32,4 +32,26 @@ void main() {
     expect(await running, 'old');
     expect(await loadedId(), 'new');
   });
+
+  test('a load that throws before its first await is tried again', () async {
+    final broken = _ThrowsOnce([message('new')]);
+    repository = IamMessageRepository(bindings: broken);
+
+    await expectLater(repository.load(), throwsStateError);
+
+    expect(await loadedId(), 'new');
+  });
+}
+
+class _ThrowsOnce extends Host {
+  _ThrowsOnce(super.messages);
+
+  bool thrown = false;
+
+  @override
+  Future<String> loadMessagesJson() {
+    if (thrown) return super.loadMessagesJson();
+    thrown = true;
+    throw StateError('not ready');
+  }
 }

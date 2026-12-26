@@ -1,7 +1,8 @@
 # Targeting, frequency & schedule
 
-All three blocks are **optional**. When omitted (or set to an empty list /
-`null`) the message has no constraint on that dimension.
+All three blocks are **optional**. Without `targeting` or a schedule there is no
+limit of that kind. An empty list or `null` means the same. Without `frequency`,
+a message that the user dismissed never shows again.
 
 ## Targeting
 
@@ -65,13 +66,17 @@ Then use those names in a message:
 
 ## Frequency
 
-- `maxImpressions` caps the number of times a message is shown per user.
+The package counts per device, not per user. People who share a phone share its
+counts, dismissals and variants. `IamService.resetState()` clears them for
+everybody on that phone, for example on logout.
+
+- `maxImpressions` caps the number of times a message is shown.
 - `dismissBehavior` decides what happens after the user dismisses the message
   with the ×, a tap outside, a swipe or the back gesture. A tap on a CTA is not
   a dismiss, not even with the action `close`, so the message can return after
   it. Use `maxImpressions` to limit that. It is not a dismiss either when your
   app closes the message, for example by replacing the page under it.
-  - `do_not_show_again` — the message is locked out for the user.
+  - `do_not_show_again` — the message does not show again. The default.
   - `allow_retry` — the message is eligible again on the next trigger.
 
 ## Schedule
@@ -79,7 +84,18 @@ Then use those names in a message:
 - `startAt` / `endAt` are ISO-8601 timestamps. End them with `Z` for UTC or with
   an offset such as `+07:00`. Without either, every phone reads them in its own
   time zone.
+- A day that does not exist rolls over: `2026-02-30` is read as 2 March.
 - Both are optional and independent — set only the bound you need.
+
+## Variants
+
+- The user id and the message id decide the first choice. The device then keeps
+  that variant by its place in the list, also when you change the weights, even
+  to 0. Set `enabled` to `false` to stop a message.
+- Add new variants at the end. When you insert or reorder them, people get what
+  is at their place now. To start a new test, use a new message `id`.
+- Without a `userId` everybody gets the same variant. The choice is only kept once
+  there is a user id. To test before login, use an id of the installation.
 
 ## CTA actions
 

@@ -220,9 +220,11 @@ void main() {
         ..onTrack = (_) => throw StateError('analytics is down');
       await pumpApp(tester, host);
       final service = start(host);
-      await service.onAppLaunch();
+      unawaited(service.onAppLaunch());
+      await tester.pumpAndSettle();
+      host.navigator.pop();
+      await tester.pumpAndSettle();
 
-      host.onTrack = null;
       unawaited(service.onEvent('card'));
       await tester.pumpAndSettle();
 
