@@ -138,7 +138,8 @@ class IamBody extends StatelessWidget {
   /// Corner radius applied to the image (uses [ClipRRect]).
   final BorderRadius? imageBorderRadius;
 
-  /// Error builder for the image. Defaults to a broken-image tile.
+  /// Shows in place of an image that cannot be loaded. By default the message
+  /// then looks as if it had no image.
   final ImageErrorWidgetBuilder? imageErrorBuilder;
 
   /// Full custom builder for the image slot. Replaces [buildIamImage].
@@ -195,7 +196,21 @@ class IamBody extends StatelessWidget {
   final BorderRadius? ctaBorderRadius;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => _FailedImageWatcher(
+    // Another image can load again.
+    key: ValueKey(content.imageUrl),
+    builder: (context, hasFailed, onImageError) => _build(
+      context,
+      hasImage: usableImageAddress(content.imageUrl) != null && !hasFailed,
+      onImageError: onImageError,
+    ),
+  );
+
+  Widget _build(
+    BuildContext context, {
+    required bool hasImage,
+    required VoidCallback onImageError,
+  }) {
     final text = Theme.of(context).textTheme;
     final js = content.style;
 
@@ -244,7 +259,7 @@ class IamBody extends StatelessWidget {
     final besideClose =
         effShowClose &&
             !fullscreen &&
-            !_hasImage &&
+            !hasImage &&
             close.y <= 0 &&
             edges.top < _closeButtonSize
         ? EdgeInsets.only(
@@ -277,12 +292,12 @@ class IamBody extends StatelessWidget {
         );
 
     final children = <Widget>[
-      if (_hasImage)
+      if (hasImage)
         Padding(
           padding: EdgeInsets.only(bottom: effImageBottom),
           child: Semantics(
             identifier: 'iam-image',
-            child: _buildImage(context),
+            child: _buildImage(context, onImageError),
           ),
         ),
       if (content.title.isNotEmpty)
@@ -338,7 +353,7 @@ class IamBody extends StatelessWidget {
           explicitChildNodes: true,
           child: content0,
         ),
-        if (effShowClose) _buildPositionedClose(context),
+        if (effShowClose) _buildPositionedClose(context, hasImage: hasImage),
       ],
     );
 
@@ -361,14 +376,12 @@ class IamBody extends StatelessWidget {
         Alignment.topRight,
       ).resolve(direction);
 
-  bool get _hasImage => usableImageAddress(content.imageUrl) != null;
-
   /// Builds the close button wrapped in a [Positioned] so it does not force
   /// the parent [Stack] to expand to the maximum available constraints.
   ///
   /// Only the sign of the resolved [closeButtonAlignment] counts: a centered
   /// `x` maps to the right edge and a centered `y` to the top edge.
-  Widget _buildPositionedClose(BuildContext context) {
+  Widget _buildPositionedClose(BuildContext context, {required bool hasImage}) {
     final js = content.style;
     final effTooltip = resolveStyle<String>(
       closeButtonTooltip,
@@ -383,11 +396,11 @@ class IamBody extends StatelessWidget {
     final effBgColor =
         closeButtonBackgroundColor ??
         parseIamColor(js?.closeButtonBackgroundColor) ??
-        (_hasImage ? Colors.black54 : null);
+        (hasImage ? Colors.black54 : null);
     final effCloseIconColor =
         closeIconColor ??
         parseIamColor(js?.closeIconColor) ??
-        (_hasImage ? Colors.white : null);
+        (hasImage ? Colors.white : null);
 
     final resolved = _closeCorner(Directionality.of(context));
 
@@ -433,7 +446,7 @@ class IamBody extends StatelessWidget {
     );
   }
 
-  Widget _buildImage(BuildContext context) {
+  Widget _buildImage(BuildContext context, VoidCallback onImageError) {
     final url = content.imageUrl!;
     if (imageBuilder != null) return imageBuilder!(context, url);
 
@@ -451,7 +464,12 @@ class IamBody extends StatelessWidget {
       path: url,
       fit: effFit,
       height: effHeight,
-      errorBuilder: imageErrorBuilder,
+      errorBuilder:
+          imageErrorBuilder ??
+          (_, _, _) {
+            onImageError();
+            return const SizedBox.shrink();
+          },
     );
     if (effRadius != null) {
       img = ClipRRect(borderRadius: effRadius, child: img);
@@ -486,4 +504,32 @@ class IamBody extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Builds again without the image once the image cannot be loaded.
+class _FailedImageWatcher extends StatefulWidget {
+  const _FailedImageWatcher({super.key, required this.builder});
+
+  final Widget Function(
+    BuildContext context,
+    bool hasFailed,
+    VoidCallback onImageError,
+  )
+  builder;
+
+  @override
+  State<_FailedImageWatcher> createState() => _FailedImageWatcherState();
+}
+
+class _FailedImageWatcherState extends State<_FailedImageWatcher> {
+  bool _hasFailed = false;
+
+  // The image reports its error while it builds, too early for setState.
+  void _onImageError() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (mounted && !_hasFailed) setState(() => _hasFailed = true);
+  });
+
+  @override
+  Widget build(BuildContext context) =>
+      widget.builder(context, _hasFailed, _onImageError);
 }

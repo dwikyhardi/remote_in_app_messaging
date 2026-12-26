@@ -2,6 +2,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:remote_in_app_messaging/remote_in_app_messaging.dart';
 
+import 'support/images.dart';
+
+const _imageUrl = 'https://example.com/img.png';
+
 void main() {
   Widget pumpHarness({
     required void Function(BuildContext) onPressed,
@@ -25,6 +29,7 @@ void main() {
     IamContent content, {
     bool showCloseButton = true,
   }) async {
+    await cacheImage(tester, _imageUrl);
     await tester.pumpWidget(
       pumpHarness(
         onPressed: (BuildContext ctx) {
@@ -47,13 +52,14 @@ void main() {
     (WidgetTester tester) async {
       late Future<IamRenderResult> resultFuture;
 
+      await cacheImage(tester, _imageUrl);
       await tester.pumpWidget(
         pumpHarness(
           onPressed: (BuildContext ctx) {
             resultFuture = const ImageOnlyModalIamRenderer().show(
               context: ctx,
               content: const IamContent(
-                imageUrl: 'https://example.com/img.png',
+                imageUrl: _imageUrl,
               ),
             );
           },
@@ -86,13 +92,14 @@ void main() {
         url: '/details',
       );
 
+      await cacheImage(tester, _imageUrl);
       await tester.pumpWidget(
         pumpHarness(
           onPressed: (BuildContext ctx) {
             resultFuture = const ImageOnlyModalIamRenderer().show(
               context: ctx,
               content: const IamContent(
-                imageUrl: 'https://example.com/img.png',
+                imageUrl: _imageUrl,
                 primaryCta: cta,
               ),
             );
@@ -123,6 +130,7 @@ void main() {
     (WidgetTester tester) async {
       late Future<IamRenderResult> resultFuture;
 
+      await cacheImage(tester, _imageUrl);
       await tester.pumpWidget(
         pumpHarness(
           onPressed: (BuildContext ctx) {
@@ -152,7 +160,7 @@ void main() {
       await open(
         tester,
         const IamContent(
-          imageUrl: 'https://example.com/img.png',
+          imageUrl: _imageUrl,
           style: IamBodyStyle(
             imageFit: IamBoxFit.cover,
             imageHeight: 240,
@@ -174,7 +182,7 @@ void main() {
     (WidgetTester tester) async {
       await open(
         tester,
-        const IamContent(imageUrl: 'https://example.com/img.png'),
+        const IamContent(imageUrl: _imageUrl),
       );
 
       final iamImage = tester.widget<IamImage>(find.byType(IamImage));
@@ -189,7 +197,7 @@ void main() {
     (WidgetTester tester) async {
       await open(
         tester,
-        const IamContent(imageUrl: 'https://example.com/img.png'),
+        const IamContent(imageUrl: _imageUrl),
         showCloseButton: false,
       );
 

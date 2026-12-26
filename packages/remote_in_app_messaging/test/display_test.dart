@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:remote_in_app_messaging/remote_in_app_messaging.dart';
 
 import 'support/host.dart';
+import 'support/images.dart';
 
 void main() {
   late InMemoryIamStateStore store;
@@ -293,14 +294,17 @@ void main() {
   group('only the user dismisses a message', () {
     const layouts = ['modal', 'bottom_sheet', 'fullscreen', 'image_only_modal'];
 
+    const imageUrl = 'https://example.com/a.png';
+
     Future<Host> show(WidgetTester tester, String layout) async {
+      await cacheImage(tester, imageUrl);
       final host = Host([
         message(
           'm',
           layout: layout,
           frequency: const {},
           content: {
-            if (layout == 'image_only_modal') 'imageUrl': 'assets/none.png',
+            if (layout == 'image_only_modal') 'imageUrl': imageUrl,
           },
         ),
       ]);

@@ -17,6 +17,7 @@ class IamImage extends StatelessWidget {
     this.fit = BoxFit.contain,
     this.height,
     this.width,
+    this.errorBuilder,
   });
 
   /// Asset path (e.g. `assets/parrot.jpg`) or full `http(s)://` URL.
@@ -31,9 +32,18 @@ class IamImage extends StatelessWidget {
   /// Optional explicit width; defaults to `null` so the parent decides.
   final double? width;
 
+  /// Replaces the error tile that is shown when the image cannot be loaded.
+  final ImageErrorWidgetBuilder? errorBuilder;
+
   @override
   Widget build(BuildContext context) {
-    return buildIamImage(path: path, fit: fit, height: height, width: width);
+    return buildIamImage(
+      path: path,
+      fit: fit,
+      height: height,
+      width: width,
+      errorBuilder: errorBuilder,
+    );
   }
 }
 
