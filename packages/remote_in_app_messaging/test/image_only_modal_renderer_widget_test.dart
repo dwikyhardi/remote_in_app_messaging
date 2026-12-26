@@ -20,6 +20,28 @@ void main() {
     );
   }
 
+  Future<void> open(
+    WidgetTester tester,
+    IamContent content, {
+    bool showCloseButton = true,
+  }) async {
+    await tester.pumpWidget(
+      pumpHarness(
+        onPressed: (BuildContext ctx) {
+          const ImageOnlyModalIamRenderer().show(
+            context: ctx,
+            content: content,
+            showCloseButton: showCloseButton,
+          );
+        },
+      ),
+    );
+
+    await tester.tap(find.text('open'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+
   testWidgets(
     'ImageOnlyModalIamRenderer renders image and close chip when imageUrl set',
     (WidgetTester tester) async {
@@ -127,27 +149,17 @@ void main() {
     'ImageOnlyModalIamRenderer applies imageFit / imageHeight / imageWidth '
     'from IamContent.style to IamImage',
     (WidgetTester tester) async {
-      await tester.pumpWidget(
-        pumpHarness(
-          onPressed: (BuildContext ctx) {
-            const ImageOnlyModalIamRenderer().show(
-              context: ctx,
-              content: const IamContent(
-                imageUrl: 'https://example.com/img.png',
-                style: IamBodyStyle(
-                  imageFit: IamBoxFit.cover,
-                  imageHeight: 240,
-                  imageWidth: 320,
-                ),
-              ),
-            );
-          },
+      await open(
+        tester,
+        const IamContent(
+          imageUrl: 'https://example.com/img.png',
+          style: IamBodyStyle(
+            imageFit: IamBoxFit.cover,
+            imageHeight: 240,
+            imageWidth: 320,
+          ),
         ),
       );
-
-      await tester.tap(find.text('open'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
 
       final iamImage = tester.widget<IamImage>(find.byType(IamImage));
       expect(iamImage.fit, BoxFit.cover);
@@ -160,22 +172,10 @@ void main() {
     'ImageOnlyModalIamRenderer falls back to BoxFit.contain when style is '
     'absent',
     (WidgetTester tester) async {
-      await tester.pumpWidget(
-        pumpHarness(
-          onPressed: (BuildContext ctx) {
-            const ImageOnlyModalIamRenderer().show(
-              context: ctx,
-              content: const IamContent(
-                imageUrl: 'https://example.com/img.png',
-              ),
-            );
-          },
-        ),
+      await open(
+        tester,
+        const IamContent(imageUrl: 'https://example.com/img.png'),
       );
-
-      await tester.tap(find.text('open'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
 
       final iamImage = tester.widget<IamImage>(find.byType(IamImage));
       expect(iamImage.fit, BoxFit.contain);
@@ -187,23 +187,11 @@ void main() {
   testWidgets(
     'ImageOnlyModalIamRenderer hides close chip when showCloseButton is false',
     (WidgetTester tester) async {
-      await tester.pumpWidget(
-        pumpHarness(
-          onPressed: (BuildContext ctx) {
-            const ImageOnlyModalIamRenderer().show(
-              context: ctx,
-              content: const IamContent(
-                imageUrl: 'https://example.com/img.png',
-              ),
-              showCloseButton: false,
-            );
-          },
-        ),
+      await open(
+        tester,
+        const IamContent(imageUrl: 'https://example.com/img.png'),
+        showCloseButton: false,
       );
-
-      await tester.tap(find.text('open'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
 
       expect(find.byType(IamImage), findsOneWidget);
       expect(find.byIcon(Icons.close), findsNothing);

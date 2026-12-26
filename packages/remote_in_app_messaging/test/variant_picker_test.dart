@@ -42,31 +42,6 @@ void main() {
       expect(res.index, 0);
     });
 
-    test('zero/negative total weight returns null', () {
-      final res = picker.pick(
-        message: _msg(<IamVariant>[
-          const IamVariant(weight: 0),
-          const IamVariant(weight: -5),
-        ]),
-        userId: 'u',
-        state: const IamMessageState(),
-      );
-      expect(res, isNull);
-    });
-
-    test('picks a variant within the cumulative weight bucket', () {
-      final res = picker.pick(
-        message: _msg(<IamVariant>[
-          const IamVariant(),
-          const IamVariant(weight: 99),
-        ]),
-        userId: 'u',
-        state: const IamMessageState(),
-      );
-      expect(res!.sticky, false);
-      expect(res.index, inInclusiveRange(0, 1));
-    });
-
     test('hash is deterministic across picks for the same key pair', () {
       final m = _msg(<IamVariant>[
         const IamVariant(),

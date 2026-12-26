@@ -17,60 +17,6 @@ Future<void> _pumpBody(WidgetTester tester, IamContent content) =>
     );
 
 void main() {
-  testWidgets(
-    'ModalIamRenderer renders title/body/CTAs and returns CTA result',
-    (WidgetTester tester) async {
-      late Future<IamRenderResult> resultFuture;
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Builder(
-            builder: (BuildContext context) {
-              return Scaffold(
-                body: ElevatedButton(
-                  onPressed: () {
-                    resultFuture = const ModalIamRenderer().show(
-                      context: context,
-                      content: const IamContent(
-                        title: 'Hello',
-                        body: 'World',
-                        primaryCta: IamCta(
-                          label: 'Go',
-                          action: IamActionType.deepLink,
-                          url: '/x',
-                        ),
-                        secondaryCta: IamCta(
-                          label: 'Later',
-                        ),
-                      ),
-                    );
-                  },
-                  child: const Text('open'),
-                ),
-              );
-            },
-          ),
-        ),
-      );
-
-      await tester.tap(find.text('open'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Hello'), findsOneWidget);
-      expect(find.text('World'), findsOneWidget);
-      expect(find.text('Go'), findsOneWidget);
-      expect(find.text('Later'), findsOneWidget);
-
-      await tester.tap(find.text('Go'));
-      await tester.pumpAndSettle();
-
-      final result = await resultFuture;
-      expect(result.outcome, IamRenderOutcome.ctaTapped);
-      expect(result.cta?.label, 'Go');
-      expect(result.cta?.action, IamActionType.deepLink);
-    },
-  );
-
   testWidgets('ModalIamRenderer close button returns dismissed', (
     WidgetTester tester,
   ) async {

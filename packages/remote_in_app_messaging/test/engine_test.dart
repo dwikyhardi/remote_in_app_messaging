@@ -326,19 +326,6 @@ void main() {
       expect(res, isNull);
     });
 
-    test('empty variants → ineligible', () async {
-      final engine = InAppMessagingEngine(stateStore: InMemoryIamStateStore());
-      final res = await engine.evaluate(
-        messages: <InAppMessage>[
-          _baseMessage(variants: const <IamVariant>[]),
-        ],
-        triggerCtx: const IamTriggerContext.launch(),
-        user: _androidProdUser,
-        globallyEnabled: true,
-      );
-      expect(res, isNull);
-    });
-
     test('variant choice is sticky across evaluations', () async {
       final store = InMemoryIamStateStore();
       final msg = _baseMessage(

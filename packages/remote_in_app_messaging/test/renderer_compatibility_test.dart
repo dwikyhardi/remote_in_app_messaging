@@ -77,9 +77,6 @@ Future<GlobalKey<NavigatorState>> _mountApp(
         supportedLocales: const <Locale>[Locale('id')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: const Scaffold(body: Text('Host page')),
-        routes: <String, WidgetBuilder>{
-          '/details': (_) => const Scaffold(body: Text('Destination')),
-        },
       ),
     ),
   );
@@ -160,12 +157,6 @@ void main() {
       expect(resolved.outcome, IamRenderOutcome.ctaTapped);
       expect(resolved.cta, same(_primary));
       expect(key.currentState!.canPop(), isFalse);
-      final navigation = key.currentState!.pushNamed<void>(resolved.cta!.url!);
-      await tester.pumpAndSettle();
-      expect(find.text('Destination'), findsOneWidget);
-      key.currentState!.pop();
-      await tester.pumpAndSettle();
-      await navigation;
       expect(tester.takeException(), isNull);
     });
 

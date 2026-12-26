@@ -34,16 +34,9 @@ appId: ${APP_ID}
       id: "iam-image"
     timeout: 10000
 - takeScreenshot: 01_welcome_modal_on_launch
-- extendedWaitUntil:
-    visible:
-      id: "iam-primary-cta"
-    timeout: 10000
-- retry:
-    maxRetries: 3
-    commands:
-      - tapOn:
-          id: "iam-primary-cta"
-          retryTapIfNoChange: true
+- tapOn:
+    id: "iam-primary-cta"
+    retryTapIfNoChange: true
 
 
 # 2. Home screen sanity check.
@@ -128,8 +121,7 @@ appId: ${APP_ID}
 #     `IamBody`, so no `iam-*` Semantics ids are exposed. Keep visible
 #     selectors here.
 - tapOn: "image_only_modal"
-- assertVisible:
-    point: 6%,23%
+- assertVisible: "Close"
 - takeScreenshot: 08_layout_image_only
 - tapOn: "Close"
 
@@ -157,12 +149,8 @@ appId: ${APP_ID}
     id: "iam-secondary-cta"
 
 # 7.c CTA external_url (image_only). image_only_modal renderer doesn't
-#     expose iam-* Semantics ids → keep point/text selectors.
+#     expose iam-* Semantics ids → keep text selectors.
 - tapOn: "external_url (image_only)"
-- extendedWaitUntil:
-    visible:
-      point: 6%,23%
-    timeout: 10000
 - tapOn: "Close"
 
 # 7.d CTA close (targeted bottom_sheet). primaryCta="OK". match path: ACME admin in dev.

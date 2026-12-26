@@ -91,39 +91,6 @@ const Map<IamFontWeight, FontWeight> _kFontWeight = <IamFontWeight, FontWeight>{
   IamFontWeight.w900: FontWeight.w900,
 };
 
-const Map<IamFontStyle, FontStyle> _kFontStyle = <IamFontStyle, FontStyle>{
-  IamFontStyle.normal: FontStyle.normal,
-  IamFontStyle.italic: FontStyle.italic,
-};
-
-const Map<IamBoxFit, BoxFit> _kBoxFit = <IamBoxFit, BoxFit>{
-  IamBoxFit.fill: BoxFit.fill,
-  IamBoxFit.contain: BoxFit.contain,
-  IamBoxFit.cover: BoxFit.cover,
-  IamBoxFit.fitWidth: BoxFit.fitWidth,
-  IamBoxFit.fitHeight: BoxFit.fitHeight,
-  IamBoxFit.none: BoxFit.none,
-  IamBoxFit.scaleDown: BoxFit.scaleDown,
-};
-
-const Map<IamCrossAxisAlignment, CrossAxisAlignment> _kCrossAxisAlignment =
-    <IamCrossAxisAlignment, CrossAxisAlignment>{
-      IamCrossAxisAlignment.start: CrossAxisAlignment.start,
-      IamCrossAxisAlignment.end: CrossAxisAlignment.end,
-      IamCrossAxisAlignment.center: CrossAxisAlignment.center,
-      IamCrossAxisAlignment.stretch: CrossAxisAlignment.stretch,
-      IamCrossAxisAlignment.baseline: CrossAxisAlignment.baseline,
-    };
-
-const Map<IamTextAlign, TextAlign> _kTextAlign = <IamTextAlign, TextAlign>{
-  IamTextAlign.left: TextAlign.left,
-  IamTextAlign.right: TextAlign.right,
-  IamTextAlign.center: TextAlign.center,
-  IamTextAlign.justify: TextAlign.justify,
-  IamTextAlign.start: TextAlign.start,
-  IamTextAlign.end: TextAlign.end,
-};
-
 extension IamAlignmentExt on IamAlignment {
   AlignmentGeometry toAlignment() {
     final n = named;
@@ -137,7 +104,7 @@ extension IamFontWeightExt on IamFontWeight {
 }
 
 extension IamFontStyleExt on IamFontStyle {
-  FontStyle toFontStyle() => _kFontStyle[this]!;
+  FontStyle toFontStyle() => FontStyle.values.byName(name);
 }
 
 extension IamTextStyleExt on IamTextStyle {
@@ -156,13 +123,14 @@ extension IamTextStyleExt on IamTextStyle {
 }
 
 extension IamBoxFitExt on IamBoxFit {
-  BoxFit toBoxFit() => _kBoxFit[this]!;
+  BoxFit toBoxFit() => BoxFit.values.byName(name);
 }
 
 extension IamCrossAxisAlignmentExt on IamCrossAxisAlignment {
-  CrossAxisAlignment toCrossAxisAlignment() => _kCrossAxisAlignment[this]!;
+  CrossAxisAlignment toCrossAxisAlignment() =>
+      CrossAxisAlignment.values.byName(name);
 }
 
 extension IamTextAlignExt on IamTextAlign {
-  TextAlign toTextAlign() => _kTextAlign[this]!;
+  TextAlign toTextAlign() => TextAlign.values.byName(name);
 }

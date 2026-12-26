@@ -332,22 +332,18 @@ class _HomePageState extends State<HomePage> {
             icon: const Icon(Icons.refresh),
             label: const Text('Refresh & invalidate cache'),
           ),
-          Semantics(
-            identifier: 'global_kill_switch',
-            explicitChildNodes: true,
-            child: Row(
-              children: [
-                Semantics(
-                  identifier: 'global_kill_switch_toggle',
-                  child: Switch(
-                    value: u.enabled,
-                    onChanged: (bool v) => u.update(() => u.enabled = v),
-                  ),
+          Row(
+            children: [
+              Semantics(
+                identifier: 'global_kill_switch_toggle',
+                child: Switch(
+                  value: u.enabled,
+                  onChanged: (bool v) => u.update(() => u.enabled = v),
                 ),
-                const SizedBox(width: 12),
-                const Text('Global kill-switch'),
-              ],
-            ),
+              ),
+              const SizedBox(width: 12),
+              const Text('Global kill-switch'),
+            ],
           ),
           const SizedBox(height: 24),
           const _SectionTitle('Targeting playground'),
