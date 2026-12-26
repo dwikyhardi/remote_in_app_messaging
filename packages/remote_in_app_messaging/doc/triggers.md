@@ -3,6 +3,11 @@
 Each trigger runs the engine once: targeting, frequency, schedule and the
 selected variant are all resolved before a renderer is shown.
 
+A message with a `delayMs` is checked again when the delay ends. It does not show
+when the user has left the route by then, when another user is logged in, or when
+the kill switch is off. The package knows that a user left a route when your app
+reports another one, or when the page with that name is closed.
+
 | Trigger     | Call                                         | Typical source                     |
 |-------------|----------------------------------------------|------------------------------------|
 | Launch      | `IamService.instance?.onAppLaunch()`         | After login / first frame          |

@@ -39,9 +39,9 @@
 | Layouts           | `modal`, `bottom_sheet`, `fullscreen`, `image_only_modal`                  |
 | Triggers          | `on_launch`, `on_route`, `on_event` (with param matching + optional delay) |
 | Targeting         | Platform · env · app-version range · orgs · roles · allow / deny user ids · your own attributes |
-| A/B               | Weighted random variants, **sticky per user + message**                    |
+| A/B               | Weighted random variants, **sticky per device + message**                  |
 | Frequency         | `maxImpressions` + `dismissBehavior` (`do_not_show_again` / `allow_retry`) |
-| Schedule          | `startAt` / `endAt` (ISO-8601, UTC)                                        |
+| Schedule          | `startAt` / `endAt` (ISO-8601 with `Z` or an offset)                       |
 | CTA actions       | `close`, `deep_link`, `external_url`                                       |
 | Styling           | Full `IamBody` + `IamCtaButton` styling from JSON                          |
 | Kill switch       | `IamHostBindings.isEnabled`                                                |
@@ -92,7 +92,7 @@ for the full walkthrough.
 IamService.init(MyIamHostBindings(remoteConfig, analytics, navKey));
 
 // Run the engine on app start, route changes and analytics events:
-await IamService.instance?.onAppLaunch();
+IamService.instance?.onAppLaunch();
 IamService.instance?.onRoute('/home');
 IamService.instance?.onEvent('card_activated', {'status': 'success'});
 ```

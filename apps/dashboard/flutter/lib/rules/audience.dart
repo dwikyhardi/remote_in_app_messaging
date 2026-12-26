@@ -372,11 +372,7 @@ Future<List<String>> _triggerReasons(
         }
         final got = sent.containsKey(key) ? _value(sent[key]) : 'no "$key"';
         reasons.add(
-          value is Map || value is List
-              ? 'It waits for a list or an object in "$key", which never '
-                    'matches.'
-              : 'Only shows when "$key" is ${_value(value)}; this event has '
-                    '$got.',
+          'Only shows when "$key" is ${_value(value)}; this event has $got.',
         );
       }
       return reasons;

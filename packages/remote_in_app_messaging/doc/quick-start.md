@@ -39,7 +39,11 @@ class MyIamHostBindings extends IamHostBindings {
       analytics.logEvent(name: name, parameters: params);
 
   @override
-  Future<bool> openDeepLink(String url)    => router.push(url);
+  Future<bool> openDeepLink(String url) async {
+    unawaited(router.push(url)); // Most routers complete when the page closes.
+    return true;
+  }
+
   @override
   Future<bool> openExternalUrl(String url) => launchUrlString(url);
 
@@ -71,7 +75,8 @@ void main() async {
 
 ```dart
 // After login / app ready:
-await IamService.instance?.onAppLaunch();
+// Do not await it: it completes when the user has closed the message.
+IamService.instance?.onAppLaunch();
 
 // In a NavigatorObserver:
 class IamRouteObserver extends NavigatorObserver {

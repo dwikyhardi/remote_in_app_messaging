@@ -12,8 +12,8 @@ class IamService {
   /// persistence (defaults to an in-memory store; production hosts should
   /// inject a Hive-backed store).
   ///
-  /// Subsequent calls replace the singleton: the previous instance is
-  /// disposed first so its coordinator state does not leak into the new one.
+  /// Subsequent calls replace the singleton and [dispose] the previous
+  /// instance.
   factory IamService.init(
     IamHostBindings bindings, {
     IamStateStore? store,
@@ -29,14 +29,13 @@ class IamService {
       engine: engine,
       store: actualStore,
     );
-    final service = IamService._(coordinator, actualStore);
+    final service = IamService._(coordinator);
     _instance = service;
     return service;
   }
-  IamService._(this._coordinator, this._store);
+  IamService._(this._coordinator);
 
   final InAppMessagingCoordinator _coordinator;
-  final IamStateStore _store;
 
   static IamService? _instance;
 
@@ -47,6 +46,9 @@ class IamService {
 
   /// Fires a launch-trigger tick. Typically called after the user is logged in
   /// and the navigator is ready.
+  ///
+  /// Like the other triggers, it completes when the message is closed and its
+  /// button is handled. Do not await it in startup code.
   Future<void> onAppLaunch() =>
       _coordinator.onTrigger(const IamTriggerContext.launch());
 
@@ -72,13 +74,13 @@ class IamService {
   /// dismissals). Primarily intended for developer tooling and logout flows,
   /// where callers want in-app messages to re-qualify as if seen for the
   /// first time. Also invalidates the parsed-messages cache.
-  Future<void> resetState() async {
-    _coordinator.invalidateCache();
-    await _store.clear();
-  }
+  Future<void> resetState() => _coordinator.resetState();
 
-  /// Releases the singleton. Useful in tests and on logout.
+  /// Releases the singleton and stops this instance: a message that still waits
+  /// does not show, and later triggers do nothing. A message on screen stays.
+  /// Useful in tests and on logout.
   void dispose() {
+    _coordinator.dispose();
     if (identical(_instance, this)) _instance = null;
   }
 }

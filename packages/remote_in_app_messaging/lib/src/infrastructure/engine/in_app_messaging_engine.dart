@@ -1,3 +1,6 @@
+import 'package:freezed_annotation/freezed_annotation.dart'
+    show DeepCollectionEquality;
+
 import '../../domain/entities/iam_enums.dart';
 import '../../domain/entities/iam_message_state.dart';
 import '../../domain/entities/iam_targeting_rule.dart';
@@ -135,7 +138,8 @@ class InAppMessagingEngine {
     Map<String, dynamic> required,
     Map<String, dynamic> actual,
   ) {
-    return required.entries.every((e) => actual[e.key] == e.value);
+    const same = DeepCollectionEquality();
+    return required.entries.every((e) => same.equals(actual[e.key], e.value));
   }
 
   bool _matchesTargeting(InAppMessage m, IamUserContext u) {
@@ -224,8 +228,9 @@ class InAppMessagingEngine {
     }
 
     // Persist a fresh roll so subsequent ticks stay sticky. A sticky pick
-    // already lives in the store, so it is safe to skip the write.
-    if (!pick.sticky) {
+    // already lives in the store, so it is safe to skip the write. Without a
+    // user id everyone gets the same variant, so the next user rolls again.
+    if (!pick.sticky && user.userId.isNotEmpty) {
       await _store.mutate(
         m.id,
         (IamMessageState c) => c.copyWith(stickyVariantIndex: pick.index),

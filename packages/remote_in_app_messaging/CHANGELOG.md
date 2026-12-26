@@ -23,6 +23,23 @@
 - Fix: a message also counts as closed when its navigator is removed. It used to
   block every later message.
 - Fix: `invalidateCache()` during a load no longer keeps the old messages.
+- Fix: `dispose()` and a second `init` stop a message that still waits or loads.
+  It used to show anyway, sometimes on top of another one.
+- Fix: after its `delayMs`, a message no longer shows when the user has left its
+  route, when another user is logged in, or when the kill switch is off.
+- Fix: `resetState()` also covers the message on screen. Closing it no longer
+  locks it out again.
+- Fix: `eventParamsMatch` compares lists and objects by their content.
+- Fix: a message `id` over 255 bytes no longer makes the Hive box unreadable at
+  the next start.
+- Fix: an error in `trackEvent`, or while the tap is saved, no longer keeps the
+  message or its link from opening. An `openDeepLink` or `openExternalUrl` that
+  throws now sends `iam_cta_invalid_path`.
+- Fix: an error in `isEnabled`, and a payload without a usable `messages` list,
+  go to `logError`.
+- Fix: a `loadMessagesJson` that throws before its first `await` is tried again.
+- Fix: a message is not counted when its navigator goes away before it shows.
+- Fix: a variant picked without a user id no longer stays after login.
 
 ## 0.3.0
 

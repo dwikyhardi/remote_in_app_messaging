@@ -82,8 +82,9 @@ Write dates like `2026-01-31T09:00:00Z`.
 - `eventParamsMatch` compares values, not text: `3` is not `"3"`, but `3` and
   `3.0` are equal.
 - A required `null` matches an event where that detail is `null` or missing.
-- A list or object inside `eventParamsMatch` never matches, so the message never
-  shows.
+- A list or object inside `eventParamsMatch` must have the same content. Apps with
+  package version 0.3.0 or older never match one, so the message never shows
+  there.
 - While a message waits for its `delayMs`, the package ignores every other
   trigger, as if the message were already on screen.
 - `routePath`, `eventName` and `eventParamsMatch` do nothing for another `type`.
