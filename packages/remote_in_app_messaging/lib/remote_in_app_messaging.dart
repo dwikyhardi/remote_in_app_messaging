@@ -30,7 +30,6 @@ export 'src/domain/iam_host_bindings.dart';
 
 export 'src/iam_service.dart';
 
-export 'src/infrastructure/engine/iam_analytics_mapper.dart';
 export 'src/infrastructure/engine/iam_cta_dispatcher.dart';
 export 'src/infrastructure/engine/iam_message_repository.dart';
 export 'src/infrastructure/engine/iam_variant_picker.dart';

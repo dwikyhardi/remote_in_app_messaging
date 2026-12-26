@@ -6,6 +6,7 @@ import '../../domain/entities/iam_cta.dart';
 import '../../domain/entities/iam_enums.dart';
 import '../../domain/entities/iam_message_state.dart';
 import '../../domain/entities/iam_trigger_context.dart';
+import '../../domain/entities/iam_trigger_context_ext.dart';
 import '../../domain/entities/in_app_message.dart';
 import '../../domain/iam_host_bindings.dart';
 import '../../presentation/renderers/bottom_sheet_iam_renderer.dart';
@@ -14,7 +15,6 @@ import '../../presentation/renderers/iam_renderer.dart';
 import '../../presentation/renderers/image_only_modal_iam_renderer.dart';
 import '../../presentation/renderers/modal_iam_renderer.dart';
 import '../state/iam_state_store.dart';
-import 'iam_analytics_mapper.dart';
 import 'iam_cta_dispatcher.dart';
 import 'iam_message_repository.dart';
 import 'in_app_messaging_engine.dart';
@@ -27,9 +27,6 @@ class InAppMessagingCoordinator {
     required InAppMessagingEngine engine,
     required IamStateStore store,
     Map<IamLayout, IamRenderer>? renderers,
-    IamMessageRepository? repository,
-    IamCtaDispatcher? ctaDispatcher,
-    IamAnalyticsMapper? analyticsMapper,
   }) : _bindings = bindings,
        _engine = engine,
        _store = store,
@@ -41,9 +38,8 @@ class InAppMessagingCoordinator {
              IamLayout.fullscreen: FullscreenIamRenderer(),
              IamLayout.imageOnlyModal: ImageOnlyModalIamRenderer(),
            },
-       _repository = repository ?? IamMessageRepository(bindings: bindings),
-       _ctaDispatcher = ctaDispatcher ?? IamCtaDispatcher(bindings: bindings),
-       _analyticsMapper = analyticsMapper ?? const IamAnalyticsMapper();
+       _repository = IamMessageRepository(bindings: bindings),
+       _ctaDispatcher = IamCtaDispatcher(bindings: bindings);
 
   final IamHostBindings _bindings;
   final InAppMessagingEngine _engine;
@@ -51,7 +47,6 @@ class InAppMessagingCoordinator {
   final Map<IamLayout, IamRenderer> _renderers;
   final IamMessageRepository _repository;
   final IamCtaDispatcher _ctaDispatcher;
-  final IamAnalyticsMapper _analyticsMapper;
 
   /// The navigator that shows a message now. A navigator that is gone took its
   /// message with it. Static, because a message can outlive its coordinator.
@@ -186,9 +181,21 @@ class InAppMessagingCoordinator {
     if (_tappedCta(result) case final cta?) {
       await _handleCta(eligible, ctx, cta, remember: resets == _resets);
     } else {
-      _track('iam_dismissed', _analyticsMapper.baseParams(eligible, ctx));
+      _track('iam_dismissed', _baseParams(eligible, ctx));
     }
   }
+
+  static Map<String, dynamic> _baseParams(
+    EligibleMessage eligible,
+    IamTriggerContext ctx,
+  ) => <String, dynamic>{
+    'message_id': eligible.message.id,
+    'variant_index': eligible.variantIndex,
+    'layout': eligible.message.layout.name,
+    'trigger_type': ctx.analyticsName,
+    'route_or_event': ctx.analyticsTarget,
+    'variant_title': eligible.variant.content.title,
+  };
 
   /// A host that fails to track must not stop the message or its button.
   void _track(String name, Map<String, dynamic> params) {
@@ -224,7 +231,7 @@ class InAppMessagingCoordinator {
       _bindings.logInfo('IAM skipped: the service or its navigator is gone');
       return null;
     }
-    _track('iam_message_shown', _analyticsMapper.baseParams(eligible, ctx));
+    _track('iam_message_shown', _baseParams(eligible, ctx));
 
     final result = await renderer.show(
       context: context,
@@ -260,7 +267,7 @@ class InAppMessagingCoordinator {
     IamCta cta, {
     required bool remember,
   }) async {
-    final params = _analyticsMapper.baseParams(eligible, ctx)
+    final params = _baseParams(eligible, ctx)
       ..addAll(<String, dynamic>{
         'cta_label': cta.label,
         'action': cta.action.name,

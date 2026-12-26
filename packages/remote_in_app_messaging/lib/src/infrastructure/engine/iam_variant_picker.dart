@@ -38,7 +38,9 @@ class IamVariantPicker {
     );
     if (totalWeight <= 0) return null;
 
-    final bucket = (stableHash('$userId|${message.id}') % totalWeight).abs();
+    // Spread, or a person's variant of one message tells the one of another.
+    final bucket =
+        spreadHash(stableHash('$userId|${message.id}')) % totalWeight;
     var acc = 0;
     for (var i = 0; i < message.variants.length; i++) {
       acc += message.variants[i].normalizedWeight;

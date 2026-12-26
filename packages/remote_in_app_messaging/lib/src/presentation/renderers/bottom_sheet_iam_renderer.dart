@@ -16,17 +16,13 @@ class BottomSheetIamRenderer implements IamRenderer {
     required BuildContext context,
     required IamContent content,
     bool showCloseButton = true,
-    bool isScrollControlled = true,
-    bool isDismissible = true,
-    bool showDragHandle = true,
   }) {
     final theme = Theme.of(context);
     final sheetTheme = theme.bottomSheetTheme;
     return showMessageRoute(
       (watch) => showModalBottomSheet<IamRenderResult>(
         context: context,
-        isScrollControlled: isScrollControlled,
-        isDismissible: isDismissible,
+        isScrollControlled: true,
         useSafeArea: true,
         // See [_DragHandle].
         showDragHandle: false,
@@ -37,29 +33,24 @@ class BottomSheetIamRenderer implements IamRenderer {
               theme.colorScheme.surfaceContainerLow,
         ),
         builder: (BuildContext ctx) {
-          final body = SafeArea(
-            child: buildDispatchedIamBody(
-              ctx,
-              content,
-              showCloseButton: showCloseButton,
-              surfacePaintsBackground: true,
-            ),
-          );
           return watch(
-            !showDragHandle
-                ? body
-                : Stack(
-                    alignment: Alignment.topCenter,
-                    children: [
-                      const _DragHandle(),
-                      Padding(
-                        padding: const EdgeInsets.only(
-                          top: kMinInteractiveDimension,
-                        ),
-                        child: body,
-                      ),
-                    ],
+            Stack(
+              alignment: Alignment.topCenter,
+              children: [
+                const _DragHandle(),
+                Padding(
+                  padding: const EdgeInsets.only(top: kMinInteractiveDimension),
+                  child: SafeArea(
+                    child: buildDispatchedIamBody(
+                      ctx,
+                      content,
+                      showCloseButton: showCloseButton,
+                      surfacePaintsBackground: true,
+                    ),
                   ),
+                ),
+              ],
+            ),
           );
         },
       ),

@@ -6,9 +6,8 @@ import '../parser/in_app_messages_parser.dart';
 class IamMessageRepository {
   IamMessageRepository({
     required IamHostBindings bindings,
-    InAppMessagesParser? parser,
   }) : _bindings = bindings,
-       _parser = parser ?? InAppMessagesParser.fromBindings(bindings);
+       _parser = InAppMessagesParser.fromBindings(bindings);
 
   final IamHostBindings _bindings;
   final InAppMessagesParser _parser;

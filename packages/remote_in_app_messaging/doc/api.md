@@ -18,9 +18,10 @@ IamService.instance?.dispose();           // tests / logout
 ```
 
 `HiveIamStateStore.open()` needs `Hive.init(...)` or `Hive.initFlutter(...)`
-first. The store keeps working when your app closes or deletes its Hive boxes. To
-use a box with a cipher or a folder of its own, open it yourself and pass it to
-the constructor, with a `reopen` function that opens it again:
+first. For `initFlutter`, add `hive_ce_flutter` to your own `pubspec.yaml`. The
+store keeps working when your app closes or deletes its Hive boxes. To use a box
+with a cipher or a folder of its own, open it yourself and pass it to the
+constructor, with a `reopen` function that opens it again:
 
 ```dart
 Future<Box<Map>> open() =>

@@ -10,3 +10,18 @@ int stableHash(String input) {
   }
   return hash;
 }
+
+/// Spreads [hash] over all 32 bits, with the last step of MurmurHash3.
+///
+/// The lowest bits of [stableHash] follow a pattern: whether it is even depends
+/// only on how many characters have an odd code.
+int spreadHash(int hash) {
+  var h = hash;
+  h = _multiply(h ^ (h >>> 16), 0x85EBCA6B);
+  h = _multiply(h ^ (h >>> 13), 0xC2B2AE35);
+  return h ^ (h >>> 16);
+}
+
+/// The low 32 bits of [a] times [b], in two parts for JavaScript too.
+int _multiply(int a, int b) =>
+    ((a & 0xFFFF) * b + (((a >>> 16) * b) & 0xFFFF) * 0x10000) & 0xFFFFFFFF;

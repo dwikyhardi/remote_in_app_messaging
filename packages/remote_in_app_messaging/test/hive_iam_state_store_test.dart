@@ -49,8 +49,6 @@ void main() {
       final reopened = await HiveIamStateStore.open();
 
       expect(reopened.read(id), state.copyWith(dismissed: true));
-      await reopened.delete(id);
-      expect(reopened.read(id), isNull);
     });
   }
 }

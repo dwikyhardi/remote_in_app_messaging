@@ -6,6 +6,8 @@ InAppMessage _msg(List<IamVariant> variants) => InAppMessage(
   variants: variants,
 );
 
+final Matcher _half = closeTo(0.5, 0.05);
+
 void main() {
   group('IamVariantPicker', () {
     const picker = IamVariantPicker();
@@ -64,7 +66,7 @@ void main() {
 
   // JavaScript rounds whole numbers above 2^53, so this only proves the web
   // with: fvm flutter test --platform chrome test/variant_picker_test.dart
-  test('the variant follows the exact FNV-1a hash on every platform', () {
+  test('the variant follows the exact hash on every platform', () {
     BigInt fnv1a(String input) {
       var hash = BigInt.from(0x811C9DC5);
       for (final unit in input.codeUnits) {
@@ -74,7 +76,17 @@ void main() {
       return hash;
     }
 
+    // The last step of MurmurHash3.
+    BigInt spread(BigInt input) {
+      var hash = input ^ (input >> 16);
+      hash = (hash * BigInt.from(0x85EBCA6B)).toUnsigned(32);
+      hash = hash ^ (hash >> 13);
+      hash = (hash * BigInt.from(0xC2B2AE35)).toUnsigned(32);
+      return hash ^ (hash >> 16);
+    }
+
     expect(fnv1a('foobar'), BigInt.from(0xBF9CF968));
+    expect(spread(BigInt.one), BigInt.from(0x514E28B7));
     final message = _msg(List<IamVariant>.filled(997, const IamVariant()));
     for (var i = 0; i < 200; i++) {
       final pick = const IamVariantPicker().pick(
@@ -82,10 +94,42 @@ void main() {
         userId: 'user-$i-é-界',
         state: const IamMessageState(),
       )!;
-      final hash = fnv1a('user-$i-é-界|m');
+      final hash = spread(fnv1a('user-$i-é-界|m'));
       expect(pick.index, (hash % BigInt.from(997)).toInt());
     }
   });
+
+  for (final weight in [1, 100]) {
+    test('the variant of one message says nothing about another one, weights '
+        '$weight and $weight', () {
+      const users = 4000;
+      List<int> picks(String id) => [
+        for (var i = 0; i < users; i++)
+          const IamVariantPicker()
+              .pick(
+                message: InAppMessage(
+                  id: id,
+                  variants: List.filled(2, IamVariant(weight: weight)),
+                ),
+                userId: 'user_$i',
+                state: const IamMessageState(),
+              )!
+              .index,
+      ];
+
+      final all = [for (var i = 0; i < 6; i++) picks('promo_$i')];
+      for (final (i, a) in all.indexed) {
+        expect(a.where((index) => index == 0).length / users, _half);
+        for (final b in all.skip(i + 1)) {
+          final same = [
+            for (var u = 0; u < users; u++)
+              if (a[u] == b[u]) u,
+          ];
+          expect(same.length / users, _half);
+        }
+      }
+    });
+  }
 
   group('IamVariantWeightExt.normalizedWeight', () {
     test('clamps negative + zero', () {
