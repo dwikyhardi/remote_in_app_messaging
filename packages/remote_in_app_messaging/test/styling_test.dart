@@ -95,6 +95,30 @@ void main() {
     }
   });
 
+  testWidgets('a title at the start stays in line with the body', (
+    tester,
+  ) async {
+    for (final align in [
+      IamCrossAxisAlignment.start,
+      IamCrossAxisAlignment.baseline,
+    ]) {
+      await _show(
+        tester,
+        const BottomSheetIamRenderer(),
+        IamContent(
+          title: 'T',
+          body: 'B',
+          style: IamBodyStyle(crossAxisAlignment: align),
+        ),
+      );
+      expect(
+        tester.getTopLeft(find.text('T')).dx,
+        tester.getTopLeft(find.text('B')).dx,
+        reason: align.name,
+      );
+    }
+  });
+
   testWidgets('the title keeps the full width when nothing is beside it', (
     tester,
   ) async {
