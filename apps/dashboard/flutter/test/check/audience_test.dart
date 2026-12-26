@@ -526,7 +526,7 @@ void main() {
           'Only shows when "plan" is "gold"; this event has "silver".',
           'Only shows when "first" is true; this event has no "first".',
           'Only shows when "coupon" is empty; this event has "SPRING".',
-          'It waits for a list or an object in "tags", which never matches.',
+          'Only shows when "tags" is []; this event has no "tags".',
         ],
       );
     });

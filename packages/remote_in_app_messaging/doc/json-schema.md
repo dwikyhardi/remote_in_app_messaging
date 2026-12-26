@@ -69,6 +69,8 @@ The smallest useful payload is in the
 - `content.backgroundColor` colors the primary button and `content.textColor` the
   text of the buttons. For the message itself use `style.backgroundColor`,
   `style.titleStyle` and `style.bodyStyle`: see [Styling via JSON](styling.md).
+- `eventParamsMatch` compares lists and objects by their content. Version 0.3.0
+  and older never match them.
 - `weight`, `delayMs` and `maxImpressions` are whole numbers. A fraction is cut,
   not rounded: a `weight` of `0.5` counts as `0` and is never picked.
 

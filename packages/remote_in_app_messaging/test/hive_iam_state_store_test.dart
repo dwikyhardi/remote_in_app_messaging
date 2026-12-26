@@ -37,4 +37,20 @@ void main() {
     expect(read, isNull);
     expect(errors, isNotEmpty);
   });
+
+  for (final id in ['a' * 256, '語' * 100, 'a' * 255]) {
+    test('an id of ${id.length} times ${id[0]} survives a restart', () async {
+      const state = IamMessageState(impressions: 1);
+      final store = await HiveIamStateStore.open();
+      await store.write(id, state);
+      await store.mutate(id, (s) => s.copyWith(dismissed: true));
+      await Hive.close();
+
+      final reopened = await HiveIamStateStore.open();
+
+      expect(reopened.read(id), state.copyWith(dismissed: true));
+      await reopened.delete(id);
+      expect(reopened.read(id), isNull);
+    });
+  }
 }

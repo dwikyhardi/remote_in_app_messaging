@@ -176,6 +176,24 @@ void main() {
       expect(parser.parse('{"version": 1}'), isEmpty);
     });
 
+    for (final (source, logged) in [
+      ('{"mesages": []}', 1),
+      ('{"messages": {}}', 1),
+      ('42', 1),
+      ('{}', 0),
+      ('null', 0),
+      ('[]', 0),
+    ]) {
+      test('$source is ${logged == 0 ? 'empty' : 'logged as unusable'}', () {
+        final errors = <Object>[];
+        final parser = InAppMessagesParser(
+          logError: (error, [stackTrace, context]) => errors.add(error),
+        );
+        expect(parser.parse(source), isEmpty);
+        expect(errors, hasLength(logged));
+      });
+    }
+
     test('bare list of messages is accepted via parseMap', () {
       const parser = InAppMessagesParser();
       final list = parser.parseMap([

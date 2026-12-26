@@ -44,7 +44,12 @@ class IamCtaDispatcher {
     if (url == null || url.isEmpty || isUnsafeAddress(url)) {
       return IamCtaResult.invalidPath;
     }
-    final ok = await opener(url);
-    return ok ? IamCtaResult.success : IamCtaResult.invalidPath;
+    try {
+      final ok = await opener(url);
+      return ok ? IamCtaResult.success : IamCtaResult.invalidPath;
+    } catch (e, st) {
+      _bindings.logError(e, st, 'IamCtaDispatcher: opening $url');
+      return IamCtaResult.invalidPath;
+    }
   }
 }

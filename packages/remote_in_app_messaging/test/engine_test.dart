@@ -154,6 +154,33 @@ void main() {
       );
       expect(res, isNull);
     });
+
+    test('event params match lists and objects by content', () async {
+      Future<EligibleMessage?> evaluate(Object? wanted, Object? sent) => _eval(
+        _baseMessage(
+          triggerType: IamTriggerType.onEvent,
+          eventName: 'order',
+          eventParamsMatch: {'items': wanted},
+        ),
+        ctx: IamTriggerContext.event('order', params: {'items': sent}),
+      );
+      expect(await evaluate(['a', 1], ['a', 1]), isNotNull);
+      expect(
+        await evaluate(
+          {
+            'a': [1],
+          },
+          {
+            'a': [1],
+          },
+        ),
+        isNotNull,
+      );
+      expect(await evaluate(3, 3.0), isNotNull);
+      expect(await evaluate(['a', 1], [1, 'a']), isNull);
+      expect(await evaluate({'a': 1}, {'a': 1, 'b': 2}), isNull);
+      expect(await evaluate(3, '3'), isNull);
+    });
   });
 
   group('InAppMessagingEngine - targeting', () {
@@ -325,6 +352,26 @@ void main() {
       );
       expect(res, isNull);
     });
+
+    test(
+      'a pick without a user id is not kept for the user who logs in',
+      () async {
+        final store = InMemoryIamStateStore();
+        final message = _baseMessage(
+          variants: const <IamVariant>[IamVariant(), IamVariant()],
+        );
+        final picks = <int>{};
+        for (var i = 0; i < 20; i++) {
+          await store.clear();
+          await _eval(message, store: store, user: const IamUserContext());
+          final user = IamUserContext(userId: 'user-$i');
+          picks.add(
+            (await _eval(message, store: store, user: user))!.variantIndex,
+          );
+        }
+        expect(picks, {0, 1});
+      },
+    );
 
     test('variant choice is sticky across evaluations', () async {
       final store = InMemoryIamStateStore();

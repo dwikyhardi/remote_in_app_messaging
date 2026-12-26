@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/widgets.dart';
 
 import '../../domain/entities/iam_cta.dart';
@@ -52,10 +54,16 @@ class InAppMessagingCoordinator {
   final IamAnalyticsMapper _analyticsMapper;
 
   /// The navigator that shows a message now. A navigator that is gone took its
-  /// message with it.
-  BuildContext? _shownOn;
+  /// message with it. Static, because a message can outlive its coordinator.
+  static BuildContext? _shownOn;
 
-  bool get _showing => _shownOn?.mounted ?? false;
+  static bool get _showing => _shownOn?.mounted ?? false;
+
+  /// Static for the same reason.
+  static int _resets = 0;
+
+  bool _disposed = false;
+  String? _lastRoute;
 
   /// The ids of the messages that wait for their `delayMs`.
   final Set<String> _waiting = <String>{};
@@ -65,10 +73,13 @@ class InAppMessagingCoordinator {
   ///
   /// Completes when the message is closed and its button is handled.
   Future<void> onTrigger(IamTriggerContext ctx) async {
-    if (_showing) return;
-    if (!_bindings.isEnabled()) return;
+    if (ctx case IamTriggerRoute(:final path)) _lastRoute = path;
+    if (_disposed || _showing) return;
 
     try {
+      if (!_bindings.isEnabled()) return;
+
+      final page = ctx is IamTriggerRoute ? _openPage(ctx.path) : null;
       final eligible = await _evaluate(await _repository.load(), ctx);
       if (eligible == null) return;
 
@@ -81,10 +92,30 @@ class InAppMessagingCoordinator {
         await Future<void>.delayed(Duration(milliseconds: delayMs));
         _waiting.remove(eligible.message.id);
       }
-      await _present(eligible, ctx);
+      // A host that reports only new pages does not report a way back. Without
+      // a delay another route says nothing: a host can report two in one go.
+      if (ctx is IamTriggerRoute &&
+          _openPage(ctx.path) == null &&
+          (page?.isActive == false ||
+              delayMs > 0 && _lastRoute != ctx.path)) {
+        _bindings.logInfo('IAM skipped: the user left ${ctx.path}');
+        return;
+      }
+      await _present(eligible.message, ctx);
     } catch (e, st) {
       _bindings.logError(e, st, 'InAppMessagingCoordinator.onTrigger');
     }
+  }
+
+  /// The page on top, when it is named [path]. A host may report other names
+  /// than its navigator uses, so `null` says nothing.
+  Route<dynamic>? _openPage(String path) {
+    Route<dynamic>? top;
+    _bindings.navigatorKey.currentState?.popUntil((route) {
+      top = route;
+      return true;
+    });
+    return top?.settings.name == path ? top : null;
   }
 
   Future<EligibleMessage?> _evaluate(
@@ -100,18 +131,28 @@ class InAppMessagingCoordinator {
   /// Forces re-parsing on the next trigger (e.g., Remote Config refresh).
   void invalidateCache() => _repository.invalidate();
 
+  /// Forgets what users did with every message, also with the one on screen.
+  Future<void> resetState() async {
+    _resets++;
+    invalidateCache();
+    await _store.clear();
+  }
+
+  /// Stops this coordinator. A message on screen stays.
+  void dispose() => _disposed = true;
+
   Future<void> _present(
-    EligibleMessage eligible,
+    InAppMessage message,
     IamTriggerContext ctx,
   ) async {
     // No `await` between this check and taking the place on screen.
-    if (_showing) return;
+    if (_disposed || _showing) return;
 
-    final renderer = _renderers[eligible.message.layout];
+    final renderer = _renderers[message.layout];
     if (renderer == null) {
       _bindings.logInfo(
         'IAM skipped: no renderer for layout',
-        data: <String, Object?>{'layout': eligible.message.layout.name},
+        data: <String, Object?>{'layout': message.layout.name},
       );
       return;
     }
@@ -122,30 +163,39 @@ class InAppMessagingCoordinator {
       return;
     }
 
-    final IamRenderResult? result;
+    final resets = _resets;
+    final (EligibleMessage, IamRenderResult)? shown;
     // Dialogs open on the root navigator, sheets and pages on the nearest one.
-    final layout = eligible.message.layout;
+    final layout = message.layout;
     final Object owner = _shownOn = Navigator.of(
       context,
       rootNavigator:
           layout == IamLayout.modal || layout == IamLayout.imageOnlyModal,
     ).context;
     try {
-      result = await _show(eligible, ctx, renderer, context);
+      shown = await _show(message, ctx, renderer, context, resets);
     } finally {
       // Before any host code runs below: it can take long, and it can open a
       // page that has a message of its own.
       if (identical(_shownOn, owner)) _shownOn = null;
     }
 
-    if (result == null || result.closedByApp) return;
+    if (shown == null) return;
+    final (eligible, result) = shown;
+    if (result.closedByApp) return;
     if (_tappedCta(result) case final cta?) {
-      await _handleCta(eligible, ctx, cta);
+      await _handleCta(eligible, ctx, cta, remember: resets == _resets);
     } else {
-      _bindings.trackEvent(
-        'iam_dismissed',
-        _analyticsMapper.baseParams(eligible, ctx),
-      );
+      _track('iam_dismissed', _analyticsMapper.baseParams(eligible, ctx));
+    }
+  }
+
+  /// A host that fails to track must not stop the message or its button.
+  void _track(String name, Map<String, dynamic> params) {
+    try {
+      _bindings.trackEvent(name, params);
+    } catch (e, st) {
+      _bindings.logError(e, st, 'InAppMessagingCoordinator.trackEvent');
     }
   }
 
@@ -154,34 +204,35 @@ class InAppMessagingCoordinator {
 
   /// Shows the message and stores what happened to it. Returns `null` when it
   /// did not show.
-  Future<IamRenderResult?> _show(
-    EligibleMessage eligible,
+  Future<(EligibleMessage, IamRenderResult)?> _show(
+    InAppMessage message,
     IamTriggerContext ctx,
     IamRenderer renderer,
     BuildContext context,
+    int resets,
   ) async {
-    // Another trigger may have shown this message since it was chosen.
-    if (await _evaluate([eligible.message], ctx) == null) return null;
+    // Since it was chosen, another trigger may have shown this message, or
+    // another user with another variant may have logged in.
+    final eligible = await _evaluate([message], ctx);
+    if (eligible == null) return null;
 
-    // Record impression + track `iam_message_shown` BEFORE awaiting display
-    // so dismiss analytics reflect the same session.
-    await _recordImpression(eligible);
-    _bindings.trackEvent(
-      'iam_message_shown',
-      _analyticsMapper.baseParams(eligible, ctx),
-    );
-
-    if (!context.mounted) {
-      _bindings.logInfo('IAM deferred: navigator context not mounted');
+    // Saved before the message shows: one that cannot be counted would come
+    // back without end.
+    await _countImpression(eligible, 1);
+    if (_disposed || !context.mounted) {
+      await _countImpression(eligible, -1);
+      _bindings.logInfo('IAM skipped: the service or its navigator is gone');
       return null;
     }
+    _track('iam_message_shown', _analyticsMapper.baseParams(eligible, ctx));
 
     final result = await renderer.show(
       context: context,
       content: eligible.variant.content,
       showCloseButton: eligible.message.showCloseButton,
     );
-    if (!result.closedByApp &&
+    if (resets == _resets &&
+        !result.closedByApp &&
         _tappedCta(result) == null &&
         eligible.message.frequency.dismissBehavior ==
             IamDismissBehavior.doNotShowAgain) {
@@ -190,42 +241,50 @@ class InAppMessagingCoordinator {
         (IamMessageState s) => s.copyWith(dismissed: true),
       );
     }
-    return result;
+    return (eligible, result);
   }
 
-  Future<void> _recordImpression(EligibleMessage eligible) async {
-    await _store.mutate(eligible.message.id, (IamMessageState s) {
-      return s.copyWith(
-        impressions: s.impressions + 1,
+  Future<void> _countImpression(EligibleMessage eligible, int change) async {
+    await _store.mutate(
+      eligible.message.id,
+      (IamMessageState s) => s.copyWith(
+        impressions: max(0, s.impressions + change),
         lastShownAt: DateTime.now(),
-        stickyVariantIndex: s.stickyVariantIndex ?? eligible.variantIndex,
-      );
-    });
+      ),
+    );
   }
 
   Future<void> _handleCta(
     EligibleMessage eligible,
     IamTriggerContext ctx,
-    IamCta cta,
-  ) async {
+    IamCta cta, {
+    required bool remember,
+  }) async {
     final params = _analyticsMapper.baseParams(eligible, ctx)
       ..addAll(<String, dynamic>{
         'cta_label': cta.label,
         'action': cta.action.name,
         if (cta.url != null) 'url': cta.url,
       });
-    _bindings.trackEvent('iam_cta_clicked', params);
+    _track('iam_cta_clicked', params);
 
-    await _store.mutate(
-      eligible.message.id,
-      (IamMessageState s) => s.copyWith(ctaClicked: true),
-    );
+    if (remember) {
+      try {
+        await _store.mutate(
+          eligible.message.id,
+          (IamMessageState s) => s.copyWith(ctaClicked: true),
+        );
+      } catch (e, st) {
+        // The user still gets the page they asked for.
+        _bindings.logError(e, st, 'InAppMessagingCoordinator.onTrigger');
+      }
+    }
 
     final outcome = await _ctaDispatcher.dispatch(
       IamCtaActionParams(cta: cta),
     );
     if (outcome == IamCtaResult.invalidPath) {
-      _bindings.trackEvent('iam_cta_invalid_path', params);
+      _track('iam_cta_invalid_path', params);
     }
   }
 }
