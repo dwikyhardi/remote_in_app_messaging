@@ -4,9 +4,6 @@ import 'in_app_messaging_engine.dart';
 
 /// Builds the analytics parameter maps shared across `iam_message_shown`,
 /// `iam_cta_clicked`, `iam_dismissed`, and `iam_cta_invalid_path` events.
-///
-/// Extracted from `InAppMessagingCoordinator` so the coordinator does not
-/// know the concrete event-key shape.
 class IamAnalyticsMapper {
   const IamAnalyticsMapper();
 

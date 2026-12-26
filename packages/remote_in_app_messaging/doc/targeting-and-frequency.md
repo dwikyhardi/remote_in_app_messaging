@@ -5,7 +5,6 @@ All three blocks are **optional**. When omitted (or set to an empty list /
 
 ## Targeting
 
-- All fields are optional. Empty list / `null` means "no constraint".
 - `minAppVersion` / `maxAppVersion` are numbers with dots (`1.13.0`), both
   included. Everything from the first `-` or `+` is ignored, so `2.0.0-beta`
   counts as `2.0.0`. A part that is not a number counts as 0, so `v1.2` is read

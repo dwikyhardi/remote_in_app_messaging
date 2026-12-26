@@ -2,8 +2,6 @@ import '../../domain/entities/iam_message_state.dart';
 import '../../domain/entities/iam_variant.dart';
 import '../../domain/entities/in_app_message.dart';
 
-/// Helper extension that clamps negative weights to `0`. Centralized so the
-/// picker, future debug tooling, and tests share one definition.
 extension IamVariantWeightExt on IamVariant {
   /// Effective weight used for variant selection. Negative or zero weights
   /// drop the variant from the bucket distribution.
@@ -28,8 +26,6 @@ class IamVariantPicker {
     required String userId,
     required IamMessageState state,
   }) {
-    if (message.variants.isEmpty) return null;
-
     final sticky = state.stickyVariantIndex;
     if (sticky != null && sticky >= 0 && sticky < message.variants.length) {
       return IamVariantPickResult(index: sticky, sticky: true);
@@ -43,15 +39,11 @@ class IamVariantPicker {
 
     final bucket = (_stableHash('$userId|${message.id}') % totalWeight).abs();
     var acc = 0;
-    var chosen = 0;
     for (var i = 0; i < message.variants.length; i++) {
       acc += message.variants[i].normalizedWeight;
-      if (bucket < acc) {
-        chosen = i;
-        break;
-      }
+      if (bucket < acc) return IamVariantPickResult(index: i, sticky: false);
     }
-    return IamVariantPickResult(index: chosen, sticky: false);
+    return const IamVariantPickResult(index: 0, sticky: false);
   }
 
   /// Stable FNV-1a 32-bit hash — deterministic across platforms and sessions.

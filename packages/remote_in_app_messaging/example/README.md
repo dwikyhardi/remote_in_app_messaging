@@ -28,17 +28,7 @@ fvm flutter run
 
 A scripted [Maestro](https://docs.maestro.dev/) walkthrough lives under
 [`maestro/`](maestro/README.md). It exercises every layout, trigger and CTA
-action for screen-recording purposes:
-
-```bash
-# iOS simulator
-maestro test    example/maestro/flow.yaml
-maestro record  example/maestro/flow.yaml
-
-# Android emulator
-maestro test    example/maestro/flow_android.yaml
-maestro record  example/maestro/flow_android.yaml
-```
+action for screen-recording purposes.
 
 See [`example/maestro/README.md`](maestro/README.md) for prerequisites and
 troubleshooting.

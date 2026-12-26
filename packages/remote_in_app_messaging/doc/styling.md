@@ -136,8 +136,7 @@ feature is fully backward compatible.
 
 ## `IamBodyStyle` fields
 
-All fields are optional. Omitting a field falls back to the widget-level
-value (if provided) and then to the built-in default.
+All fields are optional.
 
 | JSON field                | Type                    | Default                                   |
 |---------------------------|-------------------------|-------------------------------------------|

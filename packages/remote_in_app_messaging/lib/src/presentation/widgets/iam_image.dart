@@ -9,9 +9,7 @@ import 'package:material_ui/material_ui.dart';
 ///     otherwise raster `Image` (which natively handles `.png`, `.jpg`,
 ///     `.jpeg`, `.gif`, `.webp`, `.bmp`).
 ///
-/// Provides defensive error / placeholder builders so a bad path never
-/// crashes the host. The widget is intentionally Flutter-only and does not
-/// import anything from this package's domain or infrastructure layers.
+/// Shows a placeholder while the image loads and an error tile on a bad path.
 class IamImage extends StatelessWidget {
   const IamImage({
     super.key,
@@ -59,25 +57,14 @@ Widget buildIamImage({
       errorBuilder ?? (_, _, _) => _errorTile(height: height, width: width);
 
   if (isSvg) {
-    return isNetwork
-        ? SvgPicture.network(
-            path,
-            fit: fit,
-            height: height,
-            width: width,
-            errorBuilder: effErrorBuilder,
-            placeholderBuilder: (_) =>
-                _placeholder(height: height, width: width),
-          )
-        : SvgPicture.asset(
-            path,
-            fit: fit,
-            height: height,
-            width: width,
-            errorBuilder: effErrorBuilder,
-            placeholderBuilder: (_) =>
-                _placeholder(height: height, width: width),
-          );
+    return SvgPicture(
+      isNetwork ? SvgNetworkLoader(path) : SvgAssetLoader(path),
+      fit: fit,
+      height: height,
+      width: width,
+      errorBuilder: effErrorBuilder,
+      placeholderBuilder: (_) => _placeholder(height: height, width: width),
+    );
   }
 
   return isNetwork

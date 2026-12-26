@@ -3,12 +3,7 @@
 # Targets the iOS bundle identifier from
 # `example/ios/Runner.xcodeproj/project.pbxproj`.
 #
-# Usage (from the repo root):
-#   cd example
-#   fvm flutter run -d "iPhone 17 Pro"          # build + install once
-#   # then, in another terminal:
-#   maestro test    example/maestro/flow.yaml   # run + assertions only
-#   maestro record  example/maestro/flow.yaml   # run + screen recording
+# Usage: see README.md in this folder.
 
 appId: com.example.remoteInAppMessagingExample
 name: remote_in_app_messaging — iOS guided tour
@@ -17,8 +12,6 @@ tags:
   - record
   - ios
 ---
-# `_steps.yaml` is platform-agnostic — pass the iOS bundle id through so its
-# own `appId: ${APP_ID}` config section resolves correctly.
 - runFlow:
     file: _steps.yaml
     env:

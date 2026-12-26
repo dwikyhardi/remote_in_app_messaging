@@ -236,11 +236,4 @@ testing.
 
 ## Next steps
 
-- [Triggers](triggers.md) — how launch / route / event hooks behave.
-- [JSON schema](json-schema.md) — payload format and supported layouts.
-- [Targeting, frequency & schedule](targeting-and-frequency.md) —
-  audience and rate-limit controls + CTA actions.
-- [Styling via JSON](styling.md) — full visual customization from the
-  remote payload.
-- [Public API](api.md) — `IamService` and the full `IamHostBindings`
-  contract.
+See the [list of all documentation](../README.md#documentation).

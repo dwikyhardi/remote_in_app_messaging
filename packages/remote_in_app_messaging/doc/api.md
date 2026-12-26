@@ -30,22 +30,6 @@ final store = HiveIamStateStore(await open(), reopen: open);
 
 ## `IamHostBindings`
 
-The full contract the **host** must implement:
-
-```dart
-abstract class IamHostBindings {
-  Future<String> loadMessagesJson();
-  bool isEnabled();
-  IamUserContext currentUser();
-  GlobalKey<NavigatorState> get navigatorKey;
-
-  void trackEvent(String name, Map<String, dynamic> params);
-  Future<bool> openDeepLink(String url);
-  Future<bool> openExternalUrl(String url);
-
-  void logInfo(String message, {Map<String, Object?>? data});
-  void logError(Object error, [StackTrace? stackTrace, String? context]);
-}
-```
-
-See [Quick start](quick-start.md) for a worked implementation example.
+Your app implements this contract. Every member is explained in
+[`iam_host_bindings.dart`](../lib/src/domain/iam_host_bindings.dart), and
+[Quick start](quick-start.md) has a worked example.

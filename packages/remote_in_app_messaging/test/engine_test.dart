@@ -44,21 +44,34 @@ const IamUserContext _androidProdUser = IamUserContext(
   roles: <String>['member'],
 );
 
+Future<EligibleMessage?> _eval(
+  InAppMessage message, {
+  IamTriggerContext ctx = const IamTriggerContext.launch(),
+  IamStateStore? store,
+  DateTime? now,
+  IamUserContext user = _androidProdUser,
+}) {
+  final engine = InAppMessagingEngine(
+    stateStore: store ?? InMemoryIamStateStore(),
+    now: now == null ? null : () => now,
+  );
+  return engine.evaluate(
+    messages: <InAppMessage>[message],
+    triggerCtx: ctx,
+    user: user,
+    globallyEnabled: true,
+  );
+}
+
 Future<bool> _fits(
   List<IamTargetingRule> rules,
   Map<String, Object?> attributes,
-) async {
-  final engine = InAppMessagingEngine(stateStore: InMemoryIamStateStore());
-  final res = await engine.evaluate(
-    messages: <InAppMessage>[
+) async =>
+    await _eval(
       _baseMessage(targeting: IamTargeting(rules: rules)),
-    ],
-    triggerCtx: const IamTriggerContext.launch(),
-    user: _androidProdUser.copyWith(attributes: attributes),
-    globallyEnabled: true,
-  );
-  return res != null;
-}
+      user: _androidProdUser.copyWith(attributes: attributes),
+    ) !=
+    null;
 
 void main() {
   group('InAppMessagingEngine - gates', () {
@@ -74,44 +87,22 @@ void main() {
     });
 
     test('message.enabled=false → skipped', () async {
-      final engine = InAppMessagingEngine(stateStore: InMemoryIamStateStore());
-      final res = await engine.evaluate(
-        messages: <InAppMessage>[_baseMessage(enabled: false)],
-        triggerCtx: const IamTriggerContext.launch(),
-        user: _androidProdUser,
-        globallyEnabled: true,
-      );
+      final res = await _eval(_baseMessage(enabled: false));
       expect(res, isNull);
     });
 
     test('schedule: before startAt → skipped', () async {
-      final engine = InAppMessagingEngine(
-        stateStore: InMemoryIamStateStore(),
-        now: () => DateTime.utc(2024, 12, 31),
-      );
-      final res = await engine.evaluate(
-        messages: <InAppMessage>[
-          _baseMessage(startAt: DateTime.utc(2025)),
-        ],
-        triggerCtx: const IamTriggerContext.launch(),
-        user: _androidProdUser,
-        globallyEnabled: true,
+      final res = await _eval(
+        _baseMessage(startAt: DateTime.utc(2025)),
+        now: DateTime.utc(2024, 12, 31),
       );
       expect(res, isNull);
     });
 
     test('schedule: after endAt → skipped', () async {
-      final engine = InAppMessagingEngine(
-        stateStore: InMemoryIamStateStore(),
-        now: () => DateTime.utc(2026, 1, 2),
-      );
-      final res = await engine.evaluate(
-        messages: <InAppMessage>[
-          _baseMessage(endAt: DateTime.utc(2026)),
-        ],
-        triggerCtx: const IamTriggerContext.launch(),
-        user: _androidProdUser,
-        globallyEnabled: true,
+      final res = await _eval(
+        _baseMessage(endAt: DateTime.utc(2026)),
+        now: DateTime.utc(2026, 1, 2),
       );
       expect(res, isNull);
     });
@@ -119,67 +110,47 @@ void main() {
 
   group('InAppMessagingEngine - triggers', () {
     test('route path matches', () async {
-      final engine = InAppMessagingEngine(stateStore: InMemoryIamStateStore());
-      final res = await engine.evaluate(
-        messages: <InAppMessage>[
-          _baseMessage(triggerType: IamTriggerType.onRoute, routePath: '/home'),
-        ],
-        triggerCtx: const IamTriggerContext.route('/home'),
-        user: _androidProdUser,
-        globallyEnabled: true,
+      final res = await _eval(
+        _baseMessage(triggerType: IamTriggerType.onRoute, routePath: '/home'),
+        ctx: const IamTriggerContext.route('/home'),
       );
       expect(res, isNotNull);
     });
 
     test('route path mismatch → null', () async {
-      final engine = InAppMessagingEngine(stateStore: InMemoryIamStateStore());
-      final res = await engine.evaluate(
-        messages: <InAppMessage>[
-          _baseMessage(triggerType: IamTriggerType.onRoute, routePath: '/home'),
-        ],
-        triggerCtx: const IamTriggerContext.route('/other'),
-        user: _androidProdUser,
-        globallyEnabled: true,
+      final res = await _eval(
+        _baseMessage(triggerType: IamTriggerType.onRoute, routePath: '/home'),
+        ctx: const IamTriggerContext.route('/other'),
       );
       expect(res, isNull);
     });
 
     test('event name + params match', () async {
-      final engine = InAppMessagingEngine(stateStore: InMemoryIamStateStore());
-      final res = await engine.evaluate(
-        messages: <InAppMessage>[
-          _baseMessage(
-            triggerType: IamTriggerType.onEvent,
-            eventName: 'card_activated',
-            eventParamsMatch: const <String, dynamic>{'status': 'success'},
-          ),
-        ],
-        triggerCtx: const IamTriggerContext.event(
+      final res = await _eval(
+        _baseMessage(
+          triggerType: IamTriggerType.onEvent,
+          eventName: 'card_activated',
+          eventParamsMatch: const <String, dynamic>{'status': 'success'},
+        ),
+        ctx: const IamTriggerContext.event(
           'card_activated',
           params: <String, dynamic>{'status': 'success', 'extra': 1},
         ),
-        user: _androidProdUser,
-        globallyEnabled: true,
       );
       expect(res, isNotNull);
     });
 
     test('event params mismatch → null', () async {
-      final engine = InAppMessagingEngine(stateStore: InMemoryIamStateStore());
-      final res = await engine.evaluate(
-        messages: <InAppMessage>[
-          _baseMessage(
-            triggerType: IamTriggerType.onEvent,
-            eventName: 'card_activated',
-            eventParamsMatch: const <String, dynamic>{'status': 'success'},
-          ),
-        ],
-        triggerCtx: const IamTriggerContext.event(
+      final res = await _eval(
+        _baseMessage(
+          triggerType: IamTriggerType.onEvent,
+          eventName: 'card_activated',
+          eventParamsMatch: const <String, dynamic>{'status': 'success'},
+        ),
+        ctx: const IamTriggerContext.event(
           'card_activated',
           params: <String, dynamic>{'status': 'failure'},
         ),
-        user: _androidProdUser,
-        globallyEnabled: true,
       );
       expect(res, isNull);
     });
@@ -187,76 +158,46 @@ void main() {
 
   group('InAppMessagingEngine - targeting', () {
     test('platform mismatch', () async {
-      final engine = InAppMessagingEngine(stateStore: InMemoryIamStateStore());
-      final res = await engine.evaluate(
-        messages: <InAppMessage>[
-          _baseMessage(
-            targeting: const IamTargeting(platforms: <String>['ios']),
-          ),
-        ],
-        triggerCtx: const IamTriggerContext.launch(),
-        user: _androidProdUser,
-        globallyEnabled: true,
+      final res = await _eval(
+        _baseMessage(
+          targeting: const IamTargeting(platforms: <String>['ios']),
+        ),
       );
       expect(res, isNull);
     });
 
     test('app version below minAppVersion', () async {
-      final engine = InAppMessagingEngine(stateStore: InMemoryIamStateStore());
-      final res = await engine.evaluate(
-        messages: <InAppMessage>[
-          _baseMessage(
-            targeting: const IamTargeting(minAppVersion: '2.0.0'),
-          ),
-        ],
-        triggerCtx: const IamTriggerContext.launch(),
-        user: _androidProdUser,
-        globallyEnabled: true,
+      final res = await _eval(
+        _baseMessage(
+          targeting: const IamTargeting(minAppVersion: '2.0.0'),
+        ),
       );
       expect(res, isNull);
     });
 
     test('organization allow-list excludes user', () async {
-      final engine = InAppMessagingEngine(stateStore: InMemoryIamStateStore());
-      final res = await engine.evaluate(
-        messages: <InAppMessage>[
-          _baseMessage(
-            targeting: const IamTargeting(organizations: <String>['orgB']),
-          ),
-        ],
-        triggerCtx: const IamTriggerContext.launch(),
-        user: _androidProdUser,
-        globallyEnabled: true,
+      final res = await _eval(
+        _baseMessage(
+          targeting: const IamTargeting(organizations: <String>['orgB']),
+        ),
       );
       expect(res, isNull);
     });
 
     test('denyUserIds blocks match', () async {
-      final engine = InAppMessagingEngine(stateStore: InMemoryIamStateStore());
-      final res = await engine.evaluate(
-        messages: <InAppMessage>[
-          _baseMessage(
-            targeting: const IamTargeting(denyUserIds: <String>['u1']),
-          ),
-        ],
-        triggerCtx: const IamTriggerContext.launch(),
-        user: _androidProdUser,
-        globallyEnabled: true,
+      final res = await _eval(
+        _baseMessage(
+          targeting: const IamTargeting(denyUserIds: <String>['u1']),
+        ),
       );
       expect(res, isNull);
     });
 
     test('role overlap passes', () async {
-      final engine = InAppMessagingEngine(stateStore: InMemoryIamStateStore());
-      final res = await engine.evaluate(
-        messages: <InAppMessage>[
-          _baseMessage(
-            targeting: const IamTargeting(roles: <String>['admin', 'member']),
-          ),
-        ],
-        triggerCtx: const IamTriggerContext.launch(),
-        user: _androidProdUser,
-        globallyEnabled: true,
+      final res = await _eval(
+        _baseMessage(
+          targeting: const IamTargeting(roles: <String>['admin', 'member']),
+        ),
       );
       expect(res, isNotNull);
     });
@@ -343,14 +284,9 @@ void main() {
         'm1',
         const IamMessageState(impressions: 3),
       );
-      final engine = InAppMessagingEngine(stateStore: store);
-      final res = await engine.evaluate(
-        messages: <InAppMessage>[
-          _baseMessage(frequency: const IamFrequency(maxImpressions: 3)),
-        ],
-        triggerCtx: const IamTriggerContext.launch(),
-        user: _androidProdUser,
-        globallyEnabled: true,
+      final res = await _eval(
+        _baseMessage(frequency: const IamFrequency(maxImpressions: 3)),
+        store: store,
       );
       expect(res, isNull);
     });
@@ -358,31 +294,20 @@ void main() {
     test('dismissed + doNotShowAgain → skipped', () async {
       final store = InMemoryIamStateStore();
       await store.write('m1', const IamMessageState(dismissed: true));
-      final engine = InAppMessagingEngine(stateStore: store);
-      final res = await engine.evaluate(
-        messages: <InAppMessage>[_baseMessage()],
-        triggerCtx: const IamTriggerContext.launch(),
-        user: _androidProdUser,
-        globallyEnabled: true,
-      );
+      final res = await _eval(_baseMessage(), store: store);
       expect(res, isNull);
     });
 
     test('dismissed + allowRetry → still eligible', () async {
       final store = InMemoryIamStateStore();
       await store.write('m1', const IamMessageState(dismissed: true));
-      final engine = InAppMessagingEngine(stateStore: store);
-      final res = await engine.evaluate(
-        messages: <InAppMessage>[
-          _baseMessage(
-            frequency: const IamFrequency(
-              dismissBehavior: IamDismissBehavior.allowRetry,
-            ),
+      final res = await _eval(
+        _baseMessage(
+          frequency: const IamFrequency(
+            dismissBehavior: IamDismissBehavior.allowRetry,
           ),
-        ],
-        triggerCtx: const IamTriggerContext.launch(),
-        user: _androidProdUser,
-        globallyEnabled: true,
+        ),
+        store: store,
       );
       expect(res, isNotNull);
     });
@@ -390,19 +315,13 @@ void main() {
 
   group('InAppMessagingEngine - variants', () {
     test('total weight zero → ineligible', () async {
-      final engine = InAppMessagingEngine(stateStore: InMemoryIamStateStore());
-      final res = await engine.evaluate(
-        messages: <InAppMessage>[
-          _baseMessage(
-            variants: const <IamVariant>[
-              IamVariant(weight: 0, content: IamContent(title: 'A')),
-              IamVariant(weight: 0, content: IamContent(title: 'B')),
-            ],
-          ),
-        ],
-        triggerCtx: const IamTriggerContext.launch(),
-        user: _androidProdUser,
-        globallyEnabled: true,
+      final res = await _eval(
+        _baseMessage(
+          variants: const <IamVariant>[
+            IamVariant(weight: 0, content: IamContent(title: 'A')),
+            IamVariant(weight: -5, content: IamContent(title: 'B')),
+          ],
+        ),
       );
       expect(res, isNull);
     });
@@ -422,27 +341,14 @@ void main() {
 
     test('variant choice is sticky across evaluations', () async {
       final store = InMemoryIamStateStore();
-      final engine = InAppMessagingEngine(stateStore: store);
       final msg = _baseMessage(
         variants: const <IamVariant>[
           IamVariant(weight: 50, content: IamContent(title: 'A')),
           IamVariant(weight: 50, content: IamContent(title: 'B')),
         ],
       );
-      final r1 = await engine.evaluate(
-        messages: <InAppMessage>[msg],
-        triggerCtx: const IamTriggerContext.launch(),
-        user: _androidProdUser,
-        globallyEnabled: true,
-      );
-      final r2 = await engine.evaluate(
-        messages: <InAppMessage>[msg],
-        triggerCtx: const IamTriggerContext.launch(),
-        user: _androidProdUser,
-        globallyEnabled: true,
-      );
-      expect(r1, isNotNull);
-      expect(r2, isNotNull);
+      final r1 = await _eval(msg, store: store);
+      final r2 = await _eval(msg, store: store);
       expect(r1!.variantIndex, equals(r2!.variantIndex));
       expect(store.read('m1')?.stickyVariantIndex, equals(r1.variantIndex));
     });

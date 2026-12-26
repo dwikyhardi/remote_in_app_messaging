@@ -28,8 +28,5 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   freezed: ^3.2.3
-  hive_ce_generator: ^1.10.0
   json_serializable: ^6.11.1
   pedantic_mono: ^1.34.0
-
-flutter:
