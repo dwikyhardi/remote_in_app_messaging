@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:iam_dashboard_shared/iam_dashboard_shared.dart';
 import 'package:material_ui/material_ui.dart';
@@ -138,11 +139,23 @@ void main() {
   testWidgets('image-only ignores texts and a disabled button', (
     tester,
   ) async {
+    const imageUrl = 'https://example.com/a.png';
+    // Loads at once. Without its image the message closes.
+    final image = (await tester.runAsync(
+      () => createTestImage(width: 100, height: 100, cache: false),
+    ))!;
+    imageCache.putIfAbsent(
+      const NetworkImage(imageUrl),
+      () => OneFrameImageStreamCompleter(
+        SynchronousFuture(ImageInfo(image: image)),
+      ),
+    );
+    addTearDown(imageCache.clear);
     final results = await show(
       tester,
       {
         'body': 'Hidden',
-        'imageUrl': 'assets/none.png',
+        'imageUrl': imageUrl,
         'primaryCta': button({
           'style': {'enabled': false},
         }),

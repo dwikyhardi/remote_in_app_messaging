@@ -194,11 +194,11 @@ class _PhoneState extends State<Phone> {
     _imageUrl = url;
     _imageNote = null;
     if (url == null || url.isEmpty) return;
-    if (!url.startsWith('http://') && !url.startsWith('https://')) {
+    if (!RegExp('^https?://', caseSensitive: false).hasMatch(url)) {
       _imageNote =
           'This picture is a file inside your app, so the preview shows a grey '
           'box. Its real size can differ.';
-    } else if (url.toLowerCase().endsWith('.svg')) {
+    } else if (RegExp(r'\.svg($|[?#])', caseSensitive: false).hasMatch(url)) {
       unawaited(_checkSvg(url));
     } else {
       // The same request the package makes, so this does not load it twice.

@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Picks the right rendering path based on:
 ///   * source — `http://` / `https://` prefix → network, otherwise asset;
-///   * format — `.svg` extension (case-insensitive) → `flutter_svg`,
+///   * format — `.svg`, also before a `?` or `#` → `flutter_svg`,
 ///     otherwise raster `Image` (which natively handles `.png`, `.jpg`,
 ///     `.jpeg`, `.gif`, `.webp`, `.bmp`).
 ///
@@ -17,6 +17,7 @@ class IamImage extends StatelessWidget {
     this.fit = BoxFit.contain,
     this.height,
     this.width,
+    this.errorBuilder,
   });
 
   /// Asset path (e.g. `assets/parrot.jpg`) or full `http(s)://` URL.
@@ -31,9 +32,18 @@ class IamImage extends StatelessWidget {
   /// Optional explicit width; defaults to `null` so the parent decides.
   final double? width;
 
+  /// Replaces the error tile that is shown when the image cannot be loaded.
+  final ImageErrorWidgetBuilder? errorBuilder;
+
   @override
   Widget build(BuildContext context) {
-    return buildIamImage(path: path, fit: fit, height: height, width: width);
+    return buildIamImage(
+      path: path,
+      fit: fit,
+      height: height,
+      width: width,
+      errorBuilder: errorBuilder,
+    );
   }
 }
 
@@ -51,23 +61,13 @@ Widget buildIamImage({
   double? width,
   ImageErrorWidgetBuilder? errorBuilder,
 }) {
-  final isNetwork = path.startsWith('http://') || path.startsWith('https://');
-  final isSvg = path.toLowerCase().endsWith('.svg');
+  final isNetwork = RegExp('^https?://', caseSensitive: false).hasMatch(path);
+  // Signed links carry a query after the file name.
+  final isSvg = RegExp(r'\.svg($|[?#])', caseSensitive: false).hasMatch(path);
   final effErrorBuilder =
       errorBuilder ?? (_, _, _) => _errorTile(height: height, width: width);
 
-  if (isSvg) {
-    return SvgPicture(
-      isNetwork ? SvgNetworkLoader(path) : SvgAssetLoader(path),
-      fit: fit,
-      height: height,
-      width: width,
-      errorBuilder: effErrorBuilder,
-      placeholderBuilder: (_) => _placeholder(height: height, width: width),
-    );
-  }
-
-  return Image(
+  Widget raster() => Image(
     image: isNetwork ? NetworkImage(path) : AssetImage(path),
     fit: fit,
     height: height,
@@ -86,6 +86,22 @@ Widget buildIamImage({
       return _placeholder(height: height, width: width);
     },
   );
+
+  if (isSvg) {
+    return SvgPicture(
+      isNetwork ? SvgNetworkLoader(path) : SvgAssetLoader(path),
+      fit: fit,
+      height: height,
+      width: width,
+      // An image service can answer `logo.svg?fm=png` with a PNG.
+      errorBuilder: path.toLowerCase().endsWith('.svg')
+          ? effErrorBuilder
+          : (_, _, _) => raster(),
+      placeholderBuilder: (_) => _placeholder(height: height, width: width),
+    );
+  }
+
+  return raster();
 }
 
 Widget _placeholder({double? height, double? width, double? progress}) {

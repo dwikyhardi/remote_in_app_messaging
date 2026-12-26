@@ -8,11 +8,12 @@ import '../../domain/entities/iam_style.dart';
 /// fall back to other defaults.
 Color? parseIamColor(String? hex) {
   if (hex == null || hex.isEmpty) return null;
-  final cleaned = hex.replaceFirst('#', '').trim();
-  if (cleaned.length != 6 && cleaned.length != 8) return null;
-  final value = int.tryParse(cleaned, radix: 16);
-  if (value == null) return null;
-  return Color(cleaned.length == 6 ? (0xFF000000 | value) : value);
+  final digits = RegExp(
+    r'^\s*#?\s*([0-9a-fA-F]{6}|[0-9a-fA-F]{8})\s*$',
+  ).firstMatch(hex)?[1];
+  if (digits == null) return null;
+  final value = int.parse(digits, radix: 16);
+  return Color(digits.length == 6 ? (0xFF000000 | value) : value);
 }
 
 extension IamEdgeInsetsExt on IamEdgeInsets {
@@ -34,10 +35,8 @@ extension IamEdgeInsetsExt on IamEdgeInsets {
 }
 
 extension IamSizeExt on IamSize {
-  Size toSize() {
-    // With only a height this equals [Size.fromHeight].
-    return Size(width ?? double.infinity, height ?? 0);
-  }
+  /// The minimum size of a button. Without a height it stays easy to tap.
+  Size toSize() => Size(width ?? double.infinity, height ?? 44);
 }
 
 extension IamBorderRadiusExt on IamBorderRadius {

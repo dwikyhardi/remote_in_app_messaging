@@ -160,8 +160,12 @@ class IamCtaButton extends StatelessWidget {
                       : AlwaysStoppedAnimation<Color>(effFg),
                 ),
               ))
-        : (labelBuilder?.call(context, cta) ??
-              Text(cta.label, style: effTextStyle));
+        // Not part of the ButtonStyle: there it would replace the text style of
+        // the theme, with its font and size.
+        : DefaultTextStyle.merge(
+            style: effTextStyle,
+            child: labelBuilder?.call(context, cta) ?? Text(cta.label),
+          );
 
     final child = (icon == null || isLoading)
         ? label
@@ -182,7 +186,6 @@ class IamCtaButton extends StatelessWidget {
       padding: effPadding,
       shape: shape,
       elevation: effElevation,
-      textStyle: effTextStyle,
     );
 
     if (isPrimary) {
@@ -208,7 +211,6 @@ class IamCtaButton extends StatelessWidget {
     required EdgeInsetsGeometry? padding,
     required OutlinedBorder? shape,
     required double? elevation,
-    required TextStyle? textStyle,
   }) {
     final base = primary
         ? ElevatedButton.styleFrom(
@@ -218,14 +220,12 @@ class IamCtaButton extends StatelessWidget {
             padding: padding,
             shape: shape,
             elevation: elevation,
-            textStyle: textStyle,
           )
         : TextButton.styleFrom(
             foregroundColor: fg,
             minimumSize: minimumSize,
             padding: padding,
             shape: shape,
-            textStyle: textStyle,
           );
     if (overlay == null) return base;
     return base.copyWith(overlayColor: WidgetStatePropertyAll<Color>(overlay));

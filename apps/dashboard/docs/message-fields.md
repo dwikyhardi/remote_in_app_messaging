@@ -204,8 +204,8 @@ Images:
 - An address that starts with `javascript:`, `data:`, `vbscript:` or `file:` is
   an error, and apps leave such an image out.
 - PNG, JPEG, WebP, GIF, BMP and SVG work. `.webm` is a video and does not.
-- SVG is recognized by the last four letters of the address. `logo.svg?v=2` is
-  not recognized.
+- SVG is recognized by `.svg` at the end of the file name. Apps with package
+  version 0.3.0 or older do not recognize `logo.svg?v=2`.
 
 ## Buttons (`primaryCta`, `secondaryCta`)
 
@@ -243,6 +243,9 @@ message's `showCloseButton`:
 - A tap on the image is a tap on `primaryCta`, even when that button has
   `enabled: false`. Its `label` is not shown, but goes to analytics.
 - The image is never higher than 70% of the screen.
+- When the image cannot be loaded, the message closes itself. It counts as shown,
+  also for `maxImpressions`, but not as closed by that person. The other layouts
+  show the rest of the message without the image.
 - People who get a variant without `imageUrl` do not see the message. It does not
   count as shown, and the next message that fits gets its turn.
 
@@ -323,7 +326,8 @@ Either `{"all": 8}`, or any of `topLeft`, `topRight`, `bottomLeft` and
 ### Size
 
 `{"width": 200, "height": 48}`. Without `width` the button is as wide as
-possible. Without `height` the smallest height is 0, not 44.
+possible. Without `height` the smallest height is 44. In apps with package version
+0.3.0 or older it is 0.
 
 ### Place of the close button
 
