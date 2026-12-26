@@ -3,20 +3,11 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'iam_style.freezed.dart';
 part 'iam_style.g.dart';
 
-// ---------------------------------------------------------------------------
-// Shared JSON-friendly primitives used by `IamCtaButtonStyle` and
-// `IamBodyStyle`.
-//
-// These mirror a minimal subset of Flutter styling types so the whole visual
-// configuration of the IAM widgets can travel in the remote JSON payload
-// (e.g. Firebase Remote Config) without pulling in `dart:ui` / `flutter` types.
-//
-// Conversion to Flutter types happens in `lib/src/presentation/widgets/...`
-// via extension methods declared next to the widgets.
-// ---------------------------------------------------------------------------
+// JSON-friendly mirrors of Flutter styling types, so the IAM visual
+// configuration needs no `dart:ui` / `flutter` types. The converters to Flutter
+// types are extensions in `lib/src/presentation/widgets/`.
 
-/// JSON enum mirroring Flutter's `BoxFit`. Only the common cases are
-/// exposed.
+/// JSON enum mirroring Flutter's `BoxFit`.
 enum IamBoxFit {
   @JsonValue('fill')
   fill,
@@ -219,11 +210,6 @@ abstract class IamTextStyle with _$IamTextStyle {
       _$IamTextStyleFromJson(json);
 }
 
-// ---------------------------------------------------------------------------
-// IamCtaButtonStyle — JSON counterpart of the styling parameters exposed by
-// `IamCtaButton`.
-// ---------------------------------------------------------------------------
-
 /// All visual parameters of `IamCtaButton` that can be expressed in JSON.
 ///
 /// Widget-level constructor arguments on `IamCtaButton` always win over these
@@ -232,33 +218,22 @@ abstract class IamTextStyle with _$IamTextStyle {
 @freezed
 abstract class IamCtaButtonStyle with _$IamCtaButtonStyle {
   const factory IamCtaButtonStyle({
-    // Colors
     String? backgroundColor,
     String? foregroundColor,
     String? overlayColor,
-    // Text
     IamTextStyle? textStyle,
-    // Spacing / sizing
     IamEdgeInsets? padding,
     IamSize? minimumSize,
-    // Shape
     IamBorderRadius? borderRadius,
     IamBorderSide? border,
     double? elevation,
-    // Icon
     IamCtaIconAlignmentJson? iconAlignment,
-    // Behavior
     bool? enabled,
   }) = _IamCtaButtonStyle;
 
   factory IamCtaButtonStyle.fromJson(Map<String, dynamic> json) =>
       _$IamCtaButtonStyleFromJson(json);
 }
-
-// ---------------------------------------------------------------------------
-// IamBodyStyle — JSON counterpart of the layout / styling parameters exposed
-// by `IamBody`.
-// ---------------------------------------------------------------------------
 
 /// All visual parameters of `IamBody` that can be expressed in JSON.
 ///
@@ -268,7 +243,6 @@ abstract class IamCtaButtonStyle with _$IamCtaButtonStyle {
 @freezed
 abstract class IamBodyStyle with _$IamBodyStyle {
   const factory IamBodyStyle({
-    // Layout / spacing
     IamEdgeInsets? padding,
     double? imageBottomSpacing,
     double? titleBottomSpacing,
@@ -277,23 +251,18 @@ abstract class IamBodyStyle with _$IamBodyStyle {
     IamCrossAxisAlignment? crossAxisAlignment,
     IamTextAlign? textAlign,
     bool? scrollable,
-    // Background
     String? backgroundColor,
-    // Text styles
     IamTextStyle? titleStyle,
     IamTextStyle? bodyStyle,
-    // Image
     IamBoxFit? imageFit,
     double? imageHeight,
     double? imageWidth,
     IamBorderRadius? imageBorderRadius,
-    // Close button
     bool? showCloseButton,
     String? closeIconColor,
     String? closeButtonBackgroundColor,
     IamAlignment? closeButtonAlignment,
     String? closeButtonTooltip,
-    // CTA passthrough
     IamCtaButtonStyle? primaryCtaStyle,
     IamCtaButtonStyle? secondaryCtaStyle,
     IamSize? ctaMinimumSize,

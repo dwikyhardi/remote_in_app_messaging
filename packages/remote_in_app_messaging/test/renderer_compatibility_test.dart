@@ -95,7 +95,7 @@ void main() {
     final isImage = entry.value is ImageOnlyModalIamRenderer;
     final content = isImage ? _imageContent : _content;
 
-    testWidgets('${entry.key} inherits modern theme and localizations', (
+    Future<(GlobalKey<NavigatorState>, Future<IamRenderResult>)> open(
       WidgetTester tester,
     ) async {
       final key = await _mountApp(tester);
@@ -104,10 +104,16 @@ void main() {
         content: content,
       );
       await tester.pumpAndSettle();
+      return (key, result);
+    }
+
+    testWidgets('${entry.key} inherits modern theme and localizations', (
+      WidgetTester tester,
+    ) async {
+      final (key, result) = await open(tester);
 
       final close = find.byType(IconButton);
       final context = tester.element(close);
-      expect(MaterialLocalizations.of(context).closeButtonTooltip, 'Tutup');
       expect(tester.widget<IconButton>(close).tooltip, 'Tutup');
       expect(Theme.of(context).colorScheme, _theme.colorScheme);
       if (!isImage) {
@@ -146,12 +152,7 @@ void main() {
     testWidgets('${entry.key} returns CTA before host navigation', (
       WidgetTester tester,
     ) async {
-      final key = await _mountApp(tester);
-      final result = entry.value.show(
-        context: key.currentContext!,
-        content: content,
-      );
-      await tester.pumpAndSettle();
+      final (key, result) = await open(tester);
       await tester.tap(isImage ? find.byType(IamImage) : find.text('Continue'));
       await tester.pumpAndSettle();
 
@@ -171,12 +172,7 @@ void main() {
     testWidgets('${entry.key} treats system back as dismissal', (
       WidgetTester tester,
     ) async {
-      final key = await _mountApp(tester);
-      final result = entry.value.show(
-        context: key.currentContext!,
-        content: content,
-      );
-      await tester.pumpAndSettle();
+      final (key, result) = await open(tester);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect((await result).outcome, IamRenderOutcome.dismissed);
@@ -187,12 +183,7 @@ void main() {
       testWidgets('${entry.key} returns the secondary close CTA', (
         WidgetTester tester,
       ) async {
-        final key = await _mountApp(tester);
-        final result = entry.value.show(
-          context: key.currentContext!,
-          content: content,
-        );
-        await tester.pumpAndSettle();
+        final (key, result) = await open(tester);
         await tester.tap(find.text('Later'));
         await tester.pumpAndSettle();
         final resolved = await result;
@@ -206,12 +197,7 @@ void main() {
       testWidgets('${entry.key} localizes barrier and returns dismissal', (
         WidgetTester tester,
       ) async {
-        final key = await _mountApp(tester);
-        final result = entry.value.show(
-          context: key.currentContext!,
-          content: content,
-        );
-        await tester.pumpAndSettle();
+        final (key, result) = await open(tester);
         final barriers = tester.widgetList<ModalBarrier>(
           find.byType(ModalBarrier),
         );

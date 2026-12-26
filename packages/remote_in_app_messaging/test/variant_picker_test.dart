@@ -28,7 +28,6 @@ void main() {
         userId: 'u',
         state: const IamMessageState(stickyVariantIndex: 1),
       );
-      expect(res, isNotNull);
       expect(res!.index, 1);
       expect(res.sticky, true);
     });
@@ -39,7 +38,6 @@ void main() {
         userId: 'u',
         state: const IamMessageState(stickyVariantIndex: 99),
       );
-      expect(res, isNotNull);
       expect(res!.sticky, false);
       expect(res.index, 0);
     });
@@ -65,7 +63,6 @@ void main() {
         userId: 'u',
         state: const IamMessageState(),
       );
-      expect(res, isNotNull);
       expect(res!.sticky, false);
       expect(res.index, inInclusiveRange(0, 1));
     });

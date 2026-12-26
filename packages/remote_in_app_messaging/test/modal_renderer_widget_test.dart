@@ -2,6 +2,20 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:remote_in_app_messaging/remote_in_app_messaging.dart';
 
+Future<void> _pumpBody(WidgetTester tester, IamContent content) =>
+    tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: IamBody(
+            content: content,
+            onPrimaryCta: () {},
+            onSecondaryCta: () {},
+            onClose: () {},
+          ),
+        ),
+      ),
+    );
+
 void main() {
   testWidgets(
     'ModalIamRenderer renders title/body/CTAs and returns CTA result',
@@ -60,29 +74,11 @@ void main() {
   testWidgets('ModalIamRenderer close button returns dismissed', (
     WidgetTester tester,
   ) async {
-    late Future<IamRenderResult> resultFuture;
-
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Builder(
-          builder: (BuildContext context) {
-            return Scaffold(
-              body: ElevatedButton(
-                onPressed: () {
-                  resultFuture = const ModalIamRenderer().show(
-                    context: context,
-                    content: const IamContent(title: 'Hi', body: 'Body'),
-                  );
-                },
-                child: const Text('open'),
-              ),
-            );
-          },
-        ),
-      ),
+    await tester.pumpWidget(const MaterialApp(home: Scaffold()));
+    final resultFuture = const ModalIamRenderer().show(
+      context: tester.element(find.byType(Scaffold)),
+      content: const IamContent(title: 'Hi', body: 'Body'),
     );
-
-    await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byIcon(Icons.close));
@@ -102,18 +98,7 @@ void main() {
         imageUrl: 'https://example.com/x.png',
       );
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: IamBody(
-              content: content,
-              onPrimaryCta: () {},
-              onSecondaryCta: () {},
-              onClose: () {},
-            ),
-          ),
-        ),
-      );
+      await _pumpBody(tester, content);
 
       // The close icon must be wrapped in a Material circle ancestor with a
       // non-null fill color so it stays visible over the image.
@@ -135,22 +120,11 @@ void main() {
 
   testWidgets(
     'IamBody without imageUrl does NOT add the circular chip (no '
-    'visual regression for legacy text-only modals)',
+    'visual regression for text-only modals)',
     (WidgetTester tester) async {
       const content = IamContent(title: 'Hi', body: 'Body');
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: IamBody(
-              content: content,
-              onPrimaryCta: () {},
-              onSecondaryCta: () {},
-              onClose: () {},
-            ),
-          ),
-        ),
-      );
+      await _pumpBody(tester, content);
 
       final iconButtonFinder = find.byIcon(Icons.close);
       expect(iconButtonFinder, findsOneWidget);
@@ -177,18 +151,7 @@ void main() {
         style: IamBodyStyle(closeButtonBackgroundColor: '#ff112233'),
       );
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: IamBody(
-              content: content,
-              onPrimaryCta: () {},
-              onSecondaryCta: () {},
-              onClose: () {},
-            ),
-          ),
-        ),
-      );
+      await _pumpBody(tester, content);
 
       final materialFinder = find.ancestor(
         of: find.byIcon(Icons.close),

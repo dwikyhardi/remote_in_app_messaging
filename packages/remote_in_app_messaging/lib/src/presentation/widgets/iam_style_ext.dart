@@ -35,8 +35,7 @@ extension IamEdgeInsetsExt on IamEdgeInsets {
 
 extension IamSizeExt on IamSize {
   Size toSize() {
-    // `double.infinity` keeps parity with [Size.fromHeight] when only one
-    // dimension is supplied.
+    // With only a height this equals [Size.fromHeight].
     return Size(width ?? double.infinity, height ?? 0);
   }
 }
@@ -63,13 +62,7 @@ extension IamBorderSideExt on IamBorderSide {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Enum lookup tables
-// ---------------------------------------------------------------------------
-//
-// Replace the previous boilerplate `switch` statements with const Map lookups.
-// Coverage is enforced statically by the round-trip tests in
-// `test/iam_style_test.dart` (every variant must be present here).
+// Lookups use `!`, so every enum value needs an entry in these maps.
 
 const Map<IamNamedAlignment, Alignment> _kNamedAlignment =
     <IamNamedAlignment, Alignment>{
