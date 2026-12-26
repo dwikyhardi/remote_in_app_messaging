@@ -1,4 +1,4 @@
-## Unreleased
+## 0.4.0
 
 - **Breaking:** the package no longer brings `hive_ce_flutter`. If your app calls
   `Hive.initFlutter()` or uses `path_provider`, add that package to your own
@@ -30,6 +30,9 @@
   start new tests with a new message `id` once most people have this version.
   Before, two messages with the weights 1 and 1 went to exactly the same groups,
   or exactly the opposite ones, so one test changed the result of the other.
+
+## 0.3.1
+
 - Fix: two triggers at the same moment show one message. They used to show two on
   top of each other, or one message more often than `maxImpressions`.
 - Fix: messages keep showing while `openDeepLink` or `openExternalUrl` is still
