@@ -19,15 +19,6 @@
 4. Host handles side-effects (analytics, deep links, URLs, logs) via a single
    `IamHostBindings` contract.
 
-```text
- ┌────────┐  JSON   ┌──────────────────────────┐  show()   ┌─────────┐
- │  Host  │ ──────▶ │ remote_in_app_messaging  │ ────────▶ │  User   │
- └────────┘         │  parse → target → render │           └─────────┘
-      ▲             └──────────────────────────┘
-      │  analytics / deep links / logs  (IamHostBindings)
-      └────────────────────────────────────────────────
-```
-
 ## Why this package
 
 - **Host-agnostic.** Zero dependency on Firebase, analytics, or navigation
@@ -38,7 +29,8 @@
 - **Tolerant parser.** Unknown fields are ignored; malformed entries are
   skipped and logged via `IamHostBindings.logError`.
 - **Backward compatible by design.** Adding a field is always optional with
-  a safe default. Widget-level args always win over JSON.
+  a safe default, so existing JSON keeps working across versions.
+  Widget-level args always win over JSON.
 
 ## Features
 
@@ -133,20 +125,20 @@ And the smallest useful payload:
 
 ## Documentation
 
-Full reference docs live under [`docs/`](doc):
+Full reference docs live under [`doc/`](doc):
 
 - [Quick start (5 minutes)](doc/quick-start.md) — implement
   `IamHostBindings`, initialize `IamService`, wire triggers.
 - [Triggers](doc/triggers.md) — `onAppLaunch` / `onRoute` / `onEvent` and
   where to call them from.
-- [JSON schema](doc/json-schema.md) — minimum and full payload, layouts
+- [JSON schema](doc/json-schema.md) — full payload, layouts
   (including `image_only_modal`), enums, optional fields.
 - [Targeting, frequency & schedule](doc/targeting-and-frequency.md) —
   audience filters, rate limits, time windows, and CTA actions.
 - [Styling via JSON](doc/styling.md) — `IamBodyStyle` /
   `IamCtaButtonStyle` fields, JSON style primitives, enum values,
   precedence rules.
-- [Public API](doc/api.md) — `IamService` surface and the full
+- [Public API](doc/api.md) — `IamService` surface and where to find the
   `IamHostBindings` contract.
 - [Automated releases](doc/releasing.md) — CI, release tags, and pub.dev setup.
 
@@ -160,24 +152,8 @@ A 1-minute walkthrough of the package in action:
 
 ## Example app
 
-The [`example/`](./example) directory contains a runnable demo covering:
-
-- local JSON payload,
-- simulated Remote Config refresh,
-- route & event triggers,
-- targeting + frequency edge cases,
-- all three layouts with styled variants.
-
-```bash
-cd example
-fvm flutter run
-```
-
-## Status
-
-Published on [pub.dev](https://pub.dev/packages/remote_in_app_messaging).
-Backward-compatible by policy: new fields are always optional with a safe
-default — existing JSON keeps working across versions.
+The [example app](example/README.md) shows every layout, the triggers, targeting
+and frequency.
 
 ## License
 

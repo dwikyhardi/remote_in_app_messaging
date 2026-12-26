@@ -9,8 +9,7 @@ import 'package:material_ui/material_ui.dart';
 ///     otherwise raster `Image` (which natively handles `.png`, `.jpg`,
 ///     `.jpeg`, `.gif`, `.webp`, `.bmp`).
 ///
-/// Raster images show a placeholder while loading and an error tile on a bad
-/// path. The SVG branch has no error tile.
+/// Shows a placeholder while the image loads and an error tile on a bad path.
 class IamImage extends StatelessWidget {
   const IamImage({
     super.key,

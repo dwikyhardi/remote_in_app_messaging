@@ -136,7 +136,7 @@ class IamBody extends StatelessWidget {
   /// Corner radius applied to the image (uses [ClipRRect]).
   final BorderRadius? imageBorderRadius;
 
-  /// Error builder for raster images, not SVG. Defaults to a broken-image tile.
+  /// Error builder for the image. Defaults to a broken-image tile.
   final ImageErrorWidgetBuilder? imageErrorBuilder;
 
   /// Full custom builder for the image slot. Replaces [buildIamImage].

@@ -43,7 +43,7 @@ class IamVariantPicker {
       acc += message.variants[i].normalizedWeight;
       if (bucket < acc) return IamVariantPickResult(index: i, sticky: false);
     }
-    return null;
+    return const IamVariantPickResult(index: 0, sticky: false);
   }
 
   /// Stable FNV-1a 32-bit hash — deterministic across platforms and sessions.
