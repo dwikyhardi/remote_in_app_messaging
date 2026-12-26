@@ -7,7 +7,8 @@ import '../../domain/entities/iam_cta.dart';
 
 /// Outcome of showing an IAM surface.
 enum IamRenderOutcome {
-  /// User dismissed the message (tap outside / back / close CTA).
+  /// The message closed without a tap on a CTA: the × button, a tap outside, a
+  /// swipe or back. Also when [IamRenderResult.closedByApp] is true.
   dismissed,
 
   /// User tapped the primary or secondary CTA (the coordinator handles the
@@ -16,16 +17,33 @@ enum IamRenderOutcome {
 }
 
 class IamRenderResult {
-  const IamRenderResult({required this.outcome, this.cta});
+  const IamRenderResult({
+    required this.outcome,
+    this.cta,
+    this.closedByApp = false,
+  });
 
   const IamRenderResult.dismissed()
     : outcome = IamRenderOutcome.dismissed,
-      cta = null;
+      cta = null,
+      closedByApp = false;
 
-  const IamRenderResult.cta(this.cta) : outcome = IamRenderOutcome.ctaTapped;
+  /// The app closed the message, for example by replacing the page under it.
+  const IamRenderResult.closedByApp()
+    : outcome = IamRenderOutcome.dismissed,
+      cta = null,
+      closedByApp = true;
+
+  const IamRenderResult.cta(this.cta)
+    : outcome = IamRenderOutcome.ctaTapped,
+      closedByApp = false;
 
   final IamRenderOutcome outcome;
   final IamCta? cta;
+
+  /// Whether the message went away without an action of the user. The
+  /// coordinator then does not count it as dismissed.
+  final bool closedByApp;
 }
 
 /// Contract every IAM renderer (modal / bottom sheet / fullscreen) satisfies.

@@ -22,6 +22,7 @@ class IamMessageRepository {
 
   List<InAppMessage>? _cachedMessages;
   Future<List<InAppMessage>>? _inFlight;
+  int _generation = 0;
 
   /// Returns the parsed messages, fetching + parsing on first call.
   ///
@@ -40,18 +41,22 @@ class IamMessageRepository {
   }
 
   Future<List<InAppMessage>> _fetch() async {
+    final generation = _generation;
     try {
       final raw = await _bindings.loadMessagesJson();
       final parsed = _parser.parse(raw);
-      _cachedMessages = parsed;
+      if (generation == _generation) _cachedMessages = parsed;
       return parsed;
     } finally {
-      _inFlight = null;
+      if (generation == _generation) _inFlight = null;
     }
   }
 
-  /// Drops the cache, forcing the next [load] to refetch and re-parse.
+  /// Drops the cache, forcing the next [load] to refetch and re-parse. A load
+  /// that is still running is not cached.
   void invalidate() {
+    _generation++;
     _cachedMessages = null;
+    _inFlight = null;
   }
 }

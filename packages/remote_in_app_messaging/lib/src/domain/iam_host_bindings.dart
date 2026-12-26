@@ -36,6 +36,9 @@ abstract class IamHostBindings {
 
   /// Navigates to an in-app deep link (e.g., `/card`). Returns `true` on
   /// success; `false` triggers an `iam_cta_invalid_path` event.
+  ///
+  /// May complete late, for example when the opened page is closed. Other
+  /// messages can show in the meantime.
   Future<bool> openDeepLink(String url);
 
   /// Opens an external URL via the platform browser. Returns `true` on

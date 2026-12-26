@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/iam_content.dart';
 import 'iam_body_dispatcher.dart';
+import 'iam_message_route.dart';
 import 'iam_renderer.dart';
 
 /// Renders an [IamContent] as a fullscreen takeover route.
@@ -13,27 +14,28 @@ class FullscreenIamRenderer implements IamRenderer {
     required BuildContext context,
     required IamContent content,
     bool showCloseButton = true,
-  }) async {
-    final result = await Navigator.of(context).push<IamRenderResult>(
+  }) => showMessageRoute(
+    (watch) => Navigator.of(context).push<IamRenderResult>(
       MaterialPageRoute<IamRenderResult>(
         fullscreenDialog: true,
-        builder: (BuildContext ctx) => Scaffold(
-          backgroundColor: surfaceBackground(
-            content,
-            Theme.of(ctx).scaffoldBackgroundColor,
-          ),
-          body: SafeArea(
-            child: buildDispatchedIamBody(
-              ctx,
+        builder: (BuildContext ctx) => watch(
+          Scaffold(
+            backgroundColor: surfaceBackground(
               content,
-              showCloseButton: showCloseButton,
-              fullscreen: true,
-              surfacePaintsBackground: true,
+              Theme.of(ctx).scaffoldBackgroundColor,
+            ),
+            body: SafeArea(
+              child: buildDispatchedIamBody(
+                ctx,
+                content,
+                showCloseButton: showCloseButton,
+                fullscreen: true,
+                surfacePaintsBackground: true,
+              ),
             ),
           ),
         ),
       ),
-    );
-    return resolveResult(result);
-  }
+    ),
+  );
 }
