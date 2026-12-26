@@ -4,7 +4,7 @@
 
 ```dart
 // Bootstrap (once, at app start).
-IamService.init(bindings, store: HiveIamStateStore(...));
+IamService.init(bindings, store: await HiveIamStateStore.open());
 
 // Triggers.
 IamService.instance?.onAppLaunch();
@@ -15,6 +15,17 @@ IamService.instance?.onEvent('card_activated', {'status': 'success'});
 IamService.instance?.invalidateCache();   // after Remote Config activation
 await IamService.instance?.resetState();  // on logout / dev tooling
 IamService.instance?.dispose();           // tests / logout
+```
+
+`HiveIamStateStore.open()` needs `Hive.init(...)` or `Hive.initFlutter(...)`
+first. The store keeps working when your app closes or deletes its Hive boxes. To
+use a box with a cipher or a folder of its own, open it yourself and pass it to
+the constructor, with a `reopen` function that opens it again:
+
+```dart
+Future<Box<Map>> open() =>
+    Hive.openBox<Map>('iam_state', encryptionCipher: cipher);
+final store = HiveIamStateStore(await open(), reopen: open);
 ```
 
 ## `IamHostBindings`

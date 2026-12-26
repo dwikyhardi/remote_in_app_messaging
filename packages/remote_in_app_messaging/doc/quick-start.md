@@ -60,7 +60,7 @@ void main() async {
   IamService.init(
     MyIamHostBindings(remoteConfig, analytics, navKey),
     // Optional: inject a Hive-backed store for production persistence.
-    // store: HiveIamStateStore(...),
+    // store: await HiveIamStateStore.open(), after Hive.init(...).
   );
 
   runApp(MyApp(navigatorKey: navKey));

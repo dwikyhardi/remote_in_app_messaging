@@ -6,6 +6,7 @@ import '../../domain/entities/iam_user_context.dart';
 import '../../domain/entities/iam_variant.dart';
 import '../../domain/entities/in_app_message.dart';
 import '../../domain/iam_address.dart';
+import '../state/hive_iam_state_store.dart';
 import '../state/iam_state_store.dart';
 import '../util/semver.dart';
 import 'iam_variant_picker.dart';
@@ -58,6 +59,7 @@ class InAppMessagingEngine {
     required bool globallyEnabled,
   }) async {
     if (!globallyEnabled) return null;
+    if (_store case final HiveIamStateStore store) await store.ensureOpen();
     final now = _now();
 
     for (final message in messages) {

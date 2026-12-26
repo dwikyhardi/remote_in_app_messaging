@@ -116,9 +116,9 @@ class IamBody extends StatelessWidget {
   /// Falls back to [IamContent.style]`.textAlign` then to [TextAlign.center].
   final TextAlign? textAlign;
 
-  /// Whether the content is wrapped in a [SingleChildScrollView]. When `null`
-  /// (default), scrolling is enabled only when [fullscreen] is true (legacy
-  /// behavior).
+  /// Content that does not fit always scrolls, whatever this says. On
+  /// [fullscreen], where it defaults to `true`, `false` puts the content at the
+  /// top instead of in the middle.
   final bool? scrollable;
 
   /// Background color behind the body. Ignored if [decoration] is provided.
@@ -313,9 +313,14 @@ class IamBody extends StatelessWidget {
 
     final Widget padded = Padding(padding: effPadding, child: column);
 
+    // Always scrolls when it does not fit. The buttons would be out of reach.
+    final scroll = SingleChildScrollView(
+      primary: useScroll ? null : false,
+      child: padded,
+    );
     final content0 = useScroll
-        ? Center(child: SingleChildScrollView(child: padded))
-        : padded;
+        ? Center(heightFactor: fullscreen ? null : 1, child: scroll)
+        : scroll;
 
     final Widget stacked = Stack(
       children: <Widget>[

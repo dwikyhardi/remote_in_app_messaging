@@ -70,7 +70,8 @@ Then use those names in a message:
 - `dismissBehavior` decides what happens after the user dismisses the message
   with the ×, a tap outside, a swipe or the back gesture. A tap on a CTA is not
   a dismiss, not even with the action `close`, so the message can return after
-  it. Use `maxImpressions` to limit that.
+  it. Use `maxImpressions` to limit that. It is not a dismiss either when your
+  app closes the message, for example by replacing the page under it.
   - `do_not_show_again` — the message is locked out for the user.
   - `allow_retry` — the message is eligible again on the next trigger.
 

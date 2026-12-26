@@ -4,7 +4,7 @@ import '../../domain/entities/iam_content.dart';
 import '../../domain/iam_address.dart';
 import '../widgets/iam_image.dart';
 import '../widgets/iam_style_ext.dart';
-import 'iam_body_dispatcher.dart';
+import 'iam_message_route.dart';
 import 'iam_renderer.dart';
 
 /// Renders an [IamContent] as an image-only modal: the image fills the
@@ -17,7 +17,7 @@ import 'iam_renderer.dart';
 ///
 /// Empty / null `content.imageUrl` resolves synchronously to
 /// [IamRenderResult.dismissed] without opening a dialog, so the campaign
-/// cannot wedge the coordinator's `_showing` lock. `InAppMessagingEngine` skips
+/// does not keep other messages from showing. `InAppMessagingEngine` skips
 /// such a message before it gets here.
 class ImageOnlyModalIamRenderer implements IamRenderer {
   const ImageOnlyModalIamRenderer({this.barrierDismissible = true});
@@ -44,52 +44,55 @@ class ImageOnlyModalIamRenderer implements IamRenderer {
     final styledHeight = style?.imageHeight;
     final styledWidth = style?.imageWidth;
 
-    final result = await showDialog<IamRenderResult>(
-      context: context,
-      barrierDismissible: barrierDismissible,
-      builder: (BuildContext ctx) {
-        final maxImageHeight = MediaQuery.of(ctx).size.height * 0.7;
-        return Dialog(
-          insetPadding: const EdgeInsets.all(24),
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(16),
-            child: Stack(
-              children: [
-                ConstrainedBox(
-                  constraints: BoxConstraints(maxHeight: maxImageHeight),
-                  child: _MaybeTappable(
-                    onTap: content.primaryCta == null
-                        ? null
-                        : () => Navigator.of(ctx).pop(
-                            IamRenderResult.cta(content.primaryCta),
-                          ),
-                    child: IamImage(
-                      path: imageUrl,
-                      fit: fit,
-                      height: styledHeight,
-                      width: styledWidth,
-                    ),
-                  ),
-                ),
-                if (showCloseButton && (style?.showCloseButton ?? true))
-                  Positioned(
-                    top: 8,
-                    right: 8,
-                    child: _CloseChip(
-                      onTap: () => Navigator.of(ctx).pop(
-                        const IamRenderResult.dismissed(),
+    return showMessageRoute(
+      (watch) => showDialog<IamRenderResult>(
+        context: context,
+        barrierDismissible: barrierDismissible,
+        builder: (BuildContext ctx) {
+          final maxImageHeight = MediaQuery.of(ctx).size.height * 0.7;
+          return watch(
+            Dialog(
+              insetPadding: const EdgeInsets.all(24),
+              backgroundColor: Colors.transparent,
+              elevation: 0,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: Stack(
+                  children: [
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxHeight: maxImageHeight),
+                      child: _MaybeTappable(
+                        onTap: content.primaryCta == null
+                            ? null
+                            : () => Navigator.of(ctx).pop(
+                                IamRenderResult.cta(content.primaryCta),
+                              ),
+                        child: IamImage(
+                          path: imageUrl,
+                          fit: fit,
+                          height: styledHeight,
+                          width: styledWidth,
+                        ),
                       ),
                     ),
-                  ),
-              ],
+                    if (showCloseButton && (style?.showCloseButton ?? true))
+                      Positioned(
+                        top: 8,
+                        right: 8,
+                        child: _CloseChip(
+                          onTap: () => Navigator.of(ctx).pop(
+                            const IamRenderResult.dismissed(),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
-    return resolveResult(result);
   }
 }
 
