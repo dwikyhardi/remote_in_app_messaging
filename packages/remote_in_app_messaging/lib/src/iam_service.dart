@@ -2,15 +2,18 @@ import 'domain/entities/iam_trigger_context.dart';
 import 'domain/iam_host_bindings.dart';
 import 'infrastructure/engine/in_app_messaging_coordinator.dart';
 import 'infrastructure/engine/in_app_messaging_engine.dart';
+import 'infrastructure/state/default_iam_state_store.dart';
 import 'infrastructure/state/iam_state_store.dart';
 
 /// Thin host-facing facade over the IAM coordinator. Use [IamService.init] in
 /// app bootstrap, then dispatch triggers from the host wiring via
 /// [onAppLaunch], [onRoute], and [onEvent].
 class IamService {
-  /// Initializes the service with host [bindings]. Optional [store] overrides
-  /// persistence (defaults to an in-memory store; production hosts should
-  /// inject a Hive-backed store).
+  /// Initializes the service with host [bindings].
+  ///
+  /// What users did with each message is saved on the device. Pass a [store] to
+  /// save it elsewhere, or an [InMemoryIamStateStore] to forget it when the app
+  /// restarts, for example in tests.
   ///
   /// Subsequent calls replace the singleton and [dispose] the previous
   /// instance.
@@ -19,7 +22,12 @@ class IamService {
     IamStateStore? store,
   }) {
     _instance?.dispose();
-    final actualStore = store ?? InMemoryIamStateStore();
+    final actualStore =
+        store ??
+        DefaultIamStateStore(
+          logError: (error, [stackTrace, context]) =>
+              bindings.logError(error, stackTrace, context),
+        );
     final engine = InAppMessagingEngine(
       stateStore: actualStore,
       logInfo: (String message) => bindings.logInfo(message),

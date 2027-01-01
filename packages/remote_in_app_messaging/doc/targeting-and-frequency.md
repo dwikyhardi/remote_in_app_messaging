@@ -67,8 +67,10 @@ Then use those names in a message:
 ## Frequency
 
 The package counts per device, not per user. People who share a phone share its
-counts, dismissals, taps and variants. `IamService.resetState()` clears them for
-everybody on that phone, for example on logout.
+counts, dismissals, taps and variants. They are
+[saved on the device](api.md#where-the-state-is-saved).
+`IamService.resetState()` clears them for everybody on that phone, for example on
+logout.
 
 - `maxImpressions` caps the number of times a message is shown.
 - `dismissBehavior` decides what happens after the user dismisses the message

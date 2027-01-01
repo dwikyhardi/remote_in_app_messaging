@@ -61,11 +61,9 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final navKey = GlobalKey<NavigatorState>();
 
-  IamService.init(
-    MyIamHostBindings(remoteConfig, analytics, navKey),
-    // Optional: inject a Hive-backed store for production persistence.
-    // store: await HiveIamStateStore.open(), after Hive.init(...).
-  );
+  // Dismissals, taps and counts are saved on the device. In widget tests, add
+  // `store: InMemoryIamStateStore()`.
+  IamService.init(MyIamHostBindings(remoteConfig, analytics, navKey));
 
   runApp(MyApp(navigatorKey: navKey));
 }
