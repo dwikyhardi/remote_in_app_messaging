@@ -46,7 +46,7 @@ works too.
 
 | Field | Type | Default | What it does |
 |---|---|---|---|
-| `id` | text, required | | Name of the message. Phones remember under this name how often it was shown and whether it was closed. A new id starts again from zero for everybody |
+| `id` | text, required | | Name of the message. Phones remember under this name how often it was shown and whether it was closed or a button was tapped. A new id starts again from zero for everybody |
 | `enabled` | true or false | `true` | `false` hides the message from everybody |
 | `layout` | `modal`, `bottom_sheet`, `fullscreen`, `image_only_modal` | `modal` | How it looks. See [Layouts](#layouts) |
 | `showCloseButton` | true or false | `true` | The × button, for all variants. See [Closing a message](#closing-a-message) |
@@ -158,15 +158,15 @@ of points. The app decides what it reports, and under which names: see
 | `maxImpressions` | whole number | no limit | How often one person may see it. 0 or less means never |
 | `dismissBehavior` | `do_not_show_again`, `allow_retry` | `do_not_show_again` | What happens after the person closes it |
 
-- **Tapping a button is not closing**, not even a button with the action `close`.
-  With `do_not_show_again` the message still returns after a button tap, until
-  `maxImpressions` is reached. Set `maxImpressions` on every message with a
-  button.
+- **Tapping a button stops the message for good**, also with `allow_retry` and also
+  a button with the action `close`. Apps with package version 0.4.0 or older show
+  it again after a tap, until `maxImpressions` is reached. Set `maxImpressions` on
+  every message with a button while people still use such an app.
 - Closing means the × button, a tap next to the message, a swipe down on a bottom
   sheet, or the back gesture.
-- Counting happens on the phone, and only lasts when the app gives the package a
-  lasting store such as `HiveIamStateStore`. The default store forgets everything
-  when the app stops.
+- Counting happens on the phone, and lasts when the app restarts. In apps with
+  package version 0.4.0 or older it only lasts when the app gives the package a
+  lasting store such as `HiveIamStateStore`.
 
 ## `variants`
 

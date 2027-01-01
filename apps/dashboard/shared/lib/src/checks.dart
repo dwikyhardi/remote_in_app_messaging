@@ -553,15 +553,16 @@ void _checkVariants(_Findings found, Map<String, dynamic> message) {
     found.warn(
       'no_limit',
       'frequency.maxImpressions',
-      'People see this message again every time it is triggered, forever. Set '
-          'maxImpressions to limit how often.',
+      'People who close this message see it again every time it is '
+          'triggered, forever. Set maxImpressions to limit how often.',
     );
   } else if (canTap) {
     found.warn(
       'no_limit',
       'frequency.maxImpressions',
-      'Tapping a button, even one that closes, does not stop this message '
-          'from coming back. Set maxImpressions to limit how often it shows.',
+      'Apps with version 0.4.0 or older of the package show this message '
+          'again after a tap on a button, even one that closes. Set '
+          'maxImpressions to limit how often it shows.',
     );
   }
 }

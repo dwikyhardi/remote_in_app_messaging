@@ -324,7 +324,9 @@ const messageWords = FieldWords(
             'do_not_show_again': 'Never show it again',
             'allow_retry': 'It may show again',
           },
-          help: 'A tap on a button does not count as closing.',
+          help:
+              'A tap on a button always stops the message. Apps with version '
+              '0.4.0 or older of the package show it again after a tap.',
         ),
       },
     ),
