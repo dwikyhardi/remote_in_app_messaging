@@ -100,8 +100,9 @@ maestro --device emulator-5554    record example/maestro/flow_android.yaml
 
 - **"App not installed"** — run `fvm flutter run` once on the target device
   before invoking Maestro; Maestro does not build Flutter apps for you.
-- **Welcome modal does not appear** — the example keeps its counts in memory, so restart
-  the app and try again.
+- **Welcome modal does not appear** — a message does not come back after a
+  tap on its button. Press _Show tapped messages again_ in the app, or let the flow
+  start it with `clearState: true`.
 - **Targeting miss flow fails** — the demo defaults `env=development`,
   `organizationId=acme`, `roles=[admin]`. The flow flips `env` to
   `production` to force the miss; if you've changed the defaults in

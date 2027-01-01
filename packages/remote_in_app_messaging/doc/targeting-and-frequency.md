@@ -67,17 +67,19 @@ Then use those names in a message:
 ## Frequency
 
 The package counts per device, not per user. People who share a phone share its
-counts, dismissals and variants. `IamService.resetState()` clears them for
+counts, dismissals, taps and variants. `IamService.resetState()` clears them for
 everybody on that phone, for example on logout.
 
 - `maxImpressions` caps the number of times a message is shown.
 - `dismissBehavior` decides what happens after the user dismisses the message
-  with the ×, a tap outside, a swipe or the back gesture. A tap on a CTA is not
-  a dismiss, not even with the action `close`, so the message can return after
-  it. Use `maxImpressions` to limit that. It is not a dismiss either when your
-  app closes the message, for example by replacing the page under it.
+  with the ×, a tap outside, a swipe or the back gesture. It is not a dismiss
+  when your app closes the message, for example by replacing the page under it.
   - `do_not_show_again` — the message does not show again. The default.
   - `allow_retry` — the message is eligible again on the next trigger.
+- A tap on a CTA stops the message for good, whatever `dismissBehavior` says. This
+  goes for every button, also one with the action `close` or with a link that
+  cannot be opened. To let people see a message again later, use `allow_retry`
+  and let them close it with the ×.
 
 ## Schedule
 
@@ -101,7 +103,7 @@ everybody on that phone, for example on logout.
 
 | Action         | Behavior                                                          |
 |----------------|-------------------------------------------------------------------|
-| `close`        | Closes the message. Does not count as a dismiss: see above.       |
+| `close`        | Closes the message. It does not show again: see above.            |
 | `deep_link`    | Calls `IamHostBindings.openDeepLink(url)` (in-app route).         |
 | `external_url` | Calls `IamHostBindings.openExternalUrl(url)` (system browser).    |
 

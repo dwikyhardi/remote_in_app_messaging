@@ -179,7 +179,7 @@ class InAppMessagingCoordinator {
     final (eligible, result) = shown;
     if (result.closedByApp) return;
     if (_tappedCta(result) case final cta?) {
-      await _handleCta(eligible, ctx, cta, remember: resets == _resets);
+      await _handleCta(eligible, ctx, cta);
     } else {
       _track('iam_dismissed', _baseParams(eligible, ctx));
     }
@@ -238,11 +238,21 @@ class InAppMessagingCoordinator {
       content: eligible.variant.content,
       showCloseButton: eligible.message.showCloseButton,
     );
-    if (resets == _resets &&
-        !result.closedByApp &&
-        _tappedCta(result) == null &&
-        eligible.message.frequency.dismissBehavior ==
-            IamDismissBehavior.doNotShowAgain) {
+    // Saved while the message still holds its place, so that no trigger can
+    // show it again in between.
+    if (resets != _resets || result.closedByApp) return (eligible, result);
+    if (_tappedCta(result) != null) {
+      try {
+        await _store.mutate(
+          eligible.message.id,
+          (IamMessageState s) => s.copyWith(ctaClicked: true),
+        );
+      } catch (e, st) {
+        // The user still gets the page they asked for.
+        _bindings.logError(e, st, 'InAppMessagingCoordinator.onTrigger');
+      }
+    } else if (eligible.message.frequency.dismissBehavior ==
+        IamDismissBehavior.doNotShowAgain) {
       await _store.mutate(
         eligible.message.id,
         (IamMessageState s) => s.copyWith(dismissed: true),
@@ -264,9 +274,8 @@ class InAppMessagingCoordinator {
   Future<void> _handleCta(
     EligibleMessage eligible,
     IamTriggerContext ctx,
-    IamCta cta, {
-    required bool remember,
-  }) async {
+    IamCta cta,
+  ) async {
     final params = _baseParams(eligible, ctx)
       ..addAll(<String, dynamic>{
         'cta_label': cta.label,
@@ -274,18 +283,6 @@ class InAppMessagingCoordinator {
         if (cta.url != null) 'url': cta.url,
       });
     _track('iam_cta_clicked', params);
-
-    if (remember) {
-      try {
-        await _store.mutate(
-          eligible.message.id,
-          (IamMessageState s) => s.copyWith(ctaClicked: true),
-        );
-      } catch (e, st) {
-        // The user still gets the page they asked for.
-        _bindings.logError(e, st, 'InAppMessagingCoordinator.onTrigger');
-      }
-    }
 
     final outcome = await _ctaDispatcher.dispatch(
       IamCtaActionParams(cta: cta),

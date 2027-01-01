@@ -87,7 +87,7 @@ class InAppMessagingEngine {
         _log(
           'IAM skipped ${message.id}: frequency cap '
           '(impressions=${state.impressions}/${message.frequency.maxImpressions}, '
-          'dismissed=${state.dismissed}, '
+          'dismissed=${state.dismissed}, tapped=${state.ctaClicked}, '
           'behavior=${message.frequency.dismissBehavior.name})',
         );
         continue;
@@ -193,6 +193,7 @@ class InAppMessagingEngine {
   }
 
   bool _passesFrequency(InAppMessage m, IamMessageState state) {
+    if (state.ctaClicked) return false;
     if (state.dismissed &&
         m.frequency.dismissBehavior == IamDismissBehavior.doNotShowAgain) {
       return false;
