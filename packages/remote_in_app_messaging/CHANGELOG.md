@@ -1,3 +1,25 @@
+## 0.5.0
+
+- **Breaking:** dismissals, view counts and variants are now saved on the device
+  when you pass no `store` to `IamService.init`. Before, they were lost when the
+  app restarted, so a dismissed message came back.
+  - Nothing changes for apps that pass a `store`. Keep passing it: the default
+    uses another folder on phones and computers.
+  - `maxImpressions` now counts across restarts for everyone else.
+  - Widget tests that call `IamService.init` without a `store` must pass
+    `store: InMemoryIamStateStore()`. A widget test does not wait for files, so no
+    message would show.
+  - When nothing can be saved, `logError` gets the error and messages show as
+    before.
+- **Breaking:** a message does not show again once someone tapped one of its
+  buttons, also with `allow_retry` and also for a button with the action `close`.
+  It used to come back after each tap until `maxImpressions`. Taps that an older
+  version saved count too. To let a message come back, people close it with the ×
+  and it has `allow_retry`.
+- Add the dependency `path_provider`, which finds the folder to save in. It is not
+  used on the web. `hive_ce_flutter` stays out.
+- Add `path` to `HiveIamStateStore.open`, for a box outside the `Hive.init` folder.
+
 ## 0.4.0
 
 - **Breaking:** the package no longer brings `hive_ce_flutter`. If your app calls

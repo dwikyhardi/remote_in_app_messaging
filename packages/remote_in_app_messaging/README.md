@@ -51,7 +51,7 @@
 
 ```yaml
 dependencies:
-  remote_in_app_messaging: ^0.4.0
+  remote_in_app_messaging: ^0.5.0
 ```
 
 Requirements: **Flutter ≥ 3.47**, **Dart ≥ 3.13**.
