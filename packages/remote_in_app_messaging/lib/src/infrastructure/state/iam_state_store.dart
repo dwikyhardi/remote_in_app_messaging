@@ -24,7 +24,8 @@ abstract class IamStateStore {
 
 /// In-memory implementation of [IamStateStore].
 ///
-/// Default store of `IamService.init`. State is lost when the app restarts.
+/// State is lost when the app restarts. Useful in tests: the default store of
+/// `IamService.init` writes files.
 class InMemoryIamStateStore implements IamStateStore {
   final Map<String, IamMessageState> _data = <String, IamMessageState>{};
 

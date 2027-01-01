@@ -100,7 +100,6 @@ void main() {
         message(
           'm',
           trigger: {'type': 'on_launch', 'delayMs': 1000},
-          link: '/details',
         ),
       ]);
       await pumpApp(tester, host);
@@ -111,11 +110,11 @@ void main() {
       unawaited(service.onAppLaunch());
       await tester.pump(const Duration(milliseconds: 500));
       await tester.pump();
-      await tester.tap(find.text('Go'));
+      await tester.tap(find.byTooltip('Close'));
       await tester.pump(const Duration(milliseconds: 500));
       await tester.pumpAndSettle();
 
-      expect(host.events, ['iam_message_shown', 'iam_cta_clicked']);
+      expect(host.events, ['iam_message_shown', 'iam_dismissed']);
 
       unawaited(service.onAppLaunch());
       await tester.pump(const Duration(seconds: 1));

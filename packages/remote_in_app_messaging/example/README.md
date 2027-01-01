@@ -14,6 +14,8 @@ Runnable demo for the
   matching `eventParamsMatch`.
 - **Targeting playground** — edit `platform`, `env`, `appVersion`,
   `organizationId` and `roles` at runtime to see targeting decisions.
+- **Reset** — a message does not come back after a tap on its button, also after
+  a restart. _Show tapped messages again_ calls `IamService.resetState()`.
 - **Global kill-switch** — toggles `IamHostBindings.isEnabled`.
 
 ## Run

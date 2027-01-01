@@ -338,6 +338,18 @@ void main() {
       );
       expect(res, isNotNull);
     });
+
+    for (final behavior in IamDismissBehavior.values) {
+      test('tapped + ${behavior.name} → skipped', () async {
+        final store = InMemoryIamStateStore();
+        await store.write('m1', const IamMessageState(ctaClicked: true));
+        final res = await _eval(
+          _baseMessage(frequency: IamFrequency(dismissBehavior: behavior)),
+          store: store,
+        );
+        expect(res, isNull);
+      });
+    }
   });
 
   group('InAppMessagingEngine - variants', () {

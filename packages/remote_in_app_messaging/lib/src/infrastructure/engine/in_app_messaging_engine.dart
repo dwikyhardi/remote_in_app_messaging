@@ -9,6 +9,7 @@ import '../../domain/entities/iam_user_context.dart';
 import '../../domain/entities/iam_variant.dart';
 import '../../domain/entities/in_app_message.dart';
 import '../../domain/iam_address.dart';
+import '../state/default_iam_state_store.dart';
 import '../state/hive_iam_state_store.dart';
 import '../state/iam_state_store.dart';
 import '../util/semver.dart';
@@ -58,7 +59,12 @@ class InAppMessagingEngine {
     required bool globallyEnabled,
   }) async {
     if (!globallyEnabled) return null;
-    if (_store case final HiveIamStateStore store) await store.ensureOpen();
+    switch (_store) {
+      case final HiveIamStateStore store:
+        await store.ensureOpen();
+      case final DefaultIamStateStore store:
+        await store.ensureOpen();
+    }
     final now = _now();
 
     for (final message in messages) {
@@ -87,7 +93,7 @@ class InAppMessagingEngine {
         _log(
           'IAM skipped ${message.id}: frequency cap '
           '(impressions=${state.impressions}/${message.frequency.maxImpressions}, '
-          'dismissed=${state.dismissed}, '
+          'dismissed=${state.dismissed}, tapped=${state.ctaClicked}, '
           'behavior=${message.frequency.dismissBehavior.name})',
         );
         continue;
@@ -193,6 +199,7 @@ class InAppMessagingEngine {
   }
 
   bool _passesFrequency(InAppMessage m, IamMessageState state) {
+    if (state.ctaClicked) return false;
     if (state.dismissed &&
         m.frequency.dismissBehavior == IamDismissBehavior.doNotShowAgain) {
       return false;

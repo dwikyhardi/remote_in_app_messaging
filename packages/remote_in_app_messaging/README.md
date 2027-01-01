@@ -41,6 +41,7 @@
 | Targeting         | Platform · env · app-version range · orgs · roles · allow / deny user ids · your own attributes |
 | A/B               | Weighted random variants, **sticky per device + message**                  |
 | Frequency         | `maxImpressions` + `dismissBehavior` (`do_not_show_again` / `allow_retry`) |
+| Saved on device   | Views, dismissals, taps and variants, without setup                        |
 | Schedule          | `startAt` / `endAt` (ISO-8601 with `Z` or an offset)                       |
 | CTA actions       | `close`, `deep_link`, `external_url`                                       |
 | Styling           | Full `IamBody` + `IamCtaButton` styling from JSON                          |
@@ -50,7 +51,7 @@
 
 ```yaml
 dependencies:
-  remote_in_app_messaging: ^0.4.0
+  remote_in_app_messaging: ^0.5.0
 ```
 
 Requirements: **Flutter ≥ 3.47**, **Dart ≥ 3.13**.
@@ -122,6 +123,22 @@ And the smallest useful payload:
   ]
 }
 ```
+
+### What is saved
+
+The package saves on the device how often each message was shown, whether it was
+closed or its button was tapped, and its variant. This works without setup and
+survives a restart:
+
+- A message that someone closed does not come back, unless its `dismissBehavior`
+  is `allow_retry`.
+- A message whose button someone tapped does not come back at all. This goes for
+  every button, also one with the action `close`.
+- `IamService.instance?.resetState()` forgets all of it, for example on logout.
+
+To save it elsewhere, pass a `store` to `IamService.init`. In widget tests, pass
+`store: InMemoryIamStateStore()`, because a test does not wait for files. See
+[Public API](doc/api.md#where-the-state-is-saved).
 
 ## Documentation
 

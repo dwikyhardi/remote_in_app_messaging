@@ -329,6 +329,12 @@ class _HomePageState extends State<HomePage> {
                   icon: Icon(icon),
                   label: Text(label),
                 ),
+              // A message does not come back after a tap on its button.
+              ElevatedButton.icon(
+                onPressed: () => IamService.instance?.resetState(),
+                icon: const Icon(Icons.restart_alt),
+                label: const Text('Show tapped messages again'),
+              ),
             ],
           ),
           const SizedBox(height: 24),

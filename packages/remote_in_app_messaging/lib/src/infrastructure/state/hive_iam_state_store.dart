@@ -52,14 +52,17 @@ class HiveIamStateStore implements IamStateStore {
   static final Expando<bool> _openedHere = Expando<bool>();
 
   /// Convenience factory: opens (or reuses) the Hive box with [boxName] and
-  /// returns a ready-to-use store. The host is responsible for calling
-  /// `Hive.init(...)` / `Hive.initFlutter(...)` before invoking this.
+  /// returns a ready-to-use store. Without a [path], the host is responsible
+  /// for calling `Hive.init(...)` / `Hive.initFlutter(...)` before invoking this.
+  ///
+  /// [path] is the folder of a box that is not open yet. Browsers ignore it.
   static Future<HiveIamStateStore> open({
     String boxName = defaultIamStateBoxName,
+    String? path,
     HiveIamStoreErrorLogger? logError,
   }) async {
     Future<Box<dynamic>> openBox() async {
-      final box = await Hive.openBox<dynamic>(boxName);
+      final box = await Hive.openBox<dynamic>(boxName, path: path);
       _openedHere[box] = true;
       return box;
     }

@@ -125,9 +125,11 @@ appId: ${APP_ID}
 
 # 7. CTA actions. Only 7.a follows an external_url; the others close the message.
 - scrollUntilVisible:
-    element: "close (targeted bottom_sheet)"
+    element: "Show tapped messages again"
     direction: DOWN
     timeout: 5000
+# Step 6 tapped the buttons of some of these messages.
+- tapOn: "Show tapped messages again"
 
 # 7.a CTA external_url (modal). primaryCta="Open pub.dev".
 - tapOn: "external_url (modal)"
@@ -159,6 +161,8 @@ appId: ${APP_ID}
 - takeScreenshot: 10_targeting_match
 - tapOn:
     id: "iam-primary-cta"
+# Otherwise the tap, and not the targeting, would keep it away in step 8.
+- tapOn: "Show tapped messages again"
 
 # 8. Targeting — miss path: change `env` away from `development` and re-fire.
 - scrollUntilVisible:
